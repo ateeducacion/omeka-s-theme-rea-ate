@@ -162,15 +162,43 @@ const freedomScripts = () => {
         });
     }
 
-    // Add class to properties with dcterms:relation field-term
+    // The AdvancedResourceTemplate metadata block prints the term only as
+    // "(dcterms:relation)" text. Expose it as data-term, like
+    // common/resource-values does, so styles can target a property, and keep
+    // the dcterms-relation class the item page styles use.
     const properties = document.querySelectorAll('.property');
 
     properties.forEach((property) => {
         const fieldTerm = property.querySelector('dt .field-term');
-        if (fieldTerm && fieldTerm.textContent.includes('dcterms:relation')) {
+        if (!fieldTerm) {
+            return;
+        }
+        const term = fieldTerm.textContent.trim().replace(/^\(|\)$/g, '');
+        if (!property.hasAttribute('data-term')) {
+            property.setAttribute('data-term', term);
+        }
+        if (term === 'dcterms:relation') {
             property.classList.add('dcterms-relation');
         }
     });
+
+    // The item hero already shows the display title. Hide the metadata title
+    // only when it repeats exactly that: a single value equal to the h1.
+    // Further titles, or a template that takes its title from another
+    // property, stay visible. Without JavaScript the title simply repeats.
+    const heroTitle = document.querySelector('.item-hero__title');
+    if (heroTitle) {
+        const normalize = (text) => text.replace(/\s+/g, ' ').trim();
+        const shown = normalize(heroTitle.textContent);
+        document.querySelectorAll('.block-metadata .property[data-term="dcterms:title"]').forEach((property) => {
+            // .value is a dd or li; .value-content leaves out the locale tag.
+            const values = property.querySelectorAll('.value');
+            const content = values.length === 1 ? (values[0].querySelector('.value-content') || values[0]) : null;
+            if (content && normalize(content.textContent) === shown) {
+                property.classList.add('is-duplicate-title');
+            }
+        });
+    }
 
     // Prevent empty search form submission
     document.querySelectorAll('.main-header__search-form form').forEach(function(form) {
