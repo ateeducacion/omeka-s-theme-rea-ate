@@ -26,13 +26,15 @@ $countLabel = function (string $term, int $n) use ($countWords, $alignedLabels, 
     return $translate($alignedLabels[$term] ?? $term) . ' (' . $n . ')';
 };
 
-// Icono de cada término literal de la tarjeta de datos; «info» para el resto.
+// One distinct icon per known literal term: the icon names the term, so its
+// label is for screen readers only. Any other configured term gets «info»
+// and keeps a visible label, or two such terms would look the same.
 $factIcons = [
     'lrmi:timeRequired'    => 'schedule',
     'lrmi:educationalRole' => 'group',
     'lrmi:educationalUse'  => 'lightbulb',
     'dcterms:rights'       => 'copyright',
-    'dcterms:audience'     => 'group',
+    'dcterms:audience'     => 'diversity_3',
 ];
 
 // Un código puede aparecer en dos tarjetas: el id del tooltip lleva un contador.
@@ -107,21 +109,21 @@ $this->headScript()->appendFile($this->assetUrl('js/curriculum-anchor.js'), 'tex
 
     <?php if ($flatBlocks): ?>
     <?php // Literal terms are facts, not destinations: one dashed card with an
-          // icon and the value; the term label is for screen readers only. ?>
+          // icon and the value. ?>
     <dl class="sidebar-facts">
         <?php foreach ($flatBlocks as $term => $data):
             $values = [];
             foreach ($data['values'] as $value) {
                 $values[] = $value->asHtml();
             }
+            $factIcon = $factIcons[$term] ?? null;
         ?>
-        <div class="sidebar-fact <?php echo $escapeAttr(str_replace(':', '-', $term)); ?>">
+        <div class="sidebar-fact<?php echo $factIcon ? '' : ' sidebar-fact--labelled'; ?> <?php echo $escapeAttr(str_replace(':', '-', $term)); ?>">
             <dt class="sidebar-fact__label">
                 <span class="sidebar-row__media sidebar-row__media--soft">
-                    <span class="material-symbols-outlined" aria-hidden="true"><?php echo $escape($factIcons[$term] ?? 'info'); ?></span>
+                    <span class="material-symbols-outlined" aria-hidden="true"><?php echo $escape($factIcon ?? 'info'); ?></span>
                 </span>
-                <?php // Shown only to screen readers: the icon names the term. ?>
-                <span class="sidebar-fact__name"><?php echo $escape($translate($data['label'])); ?></span>
+                <span class="sidebar-fact__name<?php echo $factIcon ? ' sidebar-fact__name--sr' : ''; ?>"><?php echo $escape($translate($data['label'])); ?></span>
             </dt>
             <dd class="sidebar-fact__value sidebar-row__title"><?php echo implode(', ', $values); ?></dd>
         </div>

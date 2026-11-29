@@ -116,8 +116,10 @@ if ($curriculumAnchor) {
         <div class="resource-body resource-metadata">
             <?php if (strlen($body)): ?>
             <?php // On one line: .description uses white-space: pre-line, so
-            // template indentation would render as a blank first line. ?>
-            <div class="description"><?= $escapeValueOrGetHtml($body, $allowHtml) ?></div>
+            // template indentation would render as a blank first line.
+            // Plain text is clamped to three lines; HTML is not, since a
+            // clipped link would stay keyboard-focusable but hidden. ?>
+            <div class="description<?= $allowHtml ? '' : ' description--clamped' ?>"><?= $escapeValueOrGetHtml($body, $allowHtml) ?></div>
             <?php endif; ?>
             <?php if ($showProperties): ?>
             <dl class="properties">

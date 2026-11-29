@@ -180,6 +180,15 @@ $sidebar-row-media: 40px;
 
     & + & { border-top: 1px solid var(--ate-hairline-soft); }
 
+    // Term without an icon of its own: visible label above the value.
+    &--labelled {
+        grid-template-areas:
+            "media name"
+            "media value";
+
+        .sidebar-fact__name { grid-area: name; }
+    }
+
     // dt only groups the icon and the label for the markup; the grid places
     // them.
     &__label {
@@ -196,8 +205,15 @@ $sidebar-row-media: 40px;
         .material-symbols-outlined { font-size: 18px; }
     }
 
-    // The term label stays for screen readers only; the icon names it.
+    // Visible label for terms without an icon of their own (fallback «info»).
     &__name {
+        font-size: 12.5px;
+        line-height: 1.35;
+        color: var(--ate-text-muted);
+    }
+
+    // Known terms: the icon names the term, the label is for screen readers.
+    &__name--sr {
         position: absolute;
         width: 1px;
         height: 1px;

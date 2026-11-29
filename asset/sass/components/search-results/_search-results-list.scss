@@ -269,13 +269,18 @@ ul.resource-list.search-result-list.list > li.resource.item,
             font-size: 0.9rem;
             line-height: 1.45;
             color: $color__gray-33;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 3;
-            line-clamp: 3;
-            overflow: hidden;
             // Paragraph breaks would spend the three lines on blank space.
             white-space: normal;
+
+            // Plain text only (results.phtml): clamping HTML would hide links
+            // that keyboard focus still reaches.
+            &--clamped {
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 3;
+                line-clamp: 3;
+                overflow: hidden;
+            }
         }
 
         // ---- Linked-resource metadata (full-width rows) ----

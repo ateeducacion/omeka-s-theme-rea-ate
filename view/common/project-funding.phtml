@@ -73,7 +73,7 @@ $isExternal = $urlStr !== '';
             <?php if ($name): ?>
             <span class="sidebar-row__title"><?php echo $escape((string) $name); ?></span>
             <?php endif; ?>
-            <span class="sidebar-row__meta"><?php echo $escape($translate($isExternal ? 'Web del proyecto' : 'Ficha del proyecto')); ?></span>
+            <span class="sidebar-row__meta"><?php echo $escape($isExternal ? $translate('Web del proyecto') : $translate('Ficha del proyecto')); ?></span>
         </span>
         <span class="sidebar-row__chevron material-symbols-outlined" aria-hidden="true"><?php echo $isExternal ? 'open_in_new' : 'chevron_right'; ?></span>
     </a>

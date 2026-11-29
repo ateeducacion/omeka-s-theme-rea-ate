@@ -37,7 +37,9 @@ class LicenseBadge extends AbstractHelper
             'CC BY-NC 4.0', 'by-nc.svg', 'Uso no comercial, citando la autoría', // @translate
         ],
         'creativecommons.org/licenses/by-nc-sa/4.0' => [
-            'CC BY-NC-SA 4.0', 'by-nc-sa.svg', 'Uso no comercial, con la misma licencia', // @translate
+            'CC BY-NC-SA 4.0',
+            'by-nc-sa.svg',
+            'Uso no comercial, citando la autoría y con la misma licencia', // @translate
         ],
     ];
 

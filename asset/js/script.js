@@ -182,6 +182,24 @@ const freedomScripts = () => {
         }
     });
 
+    // The item hero already shows the display title. Hide the metadata title
+    // only when it repeats exactly that: a single value equal to the h1.
+    // Further titles, or a template that takes its title from another
+    // property, stay visible. Without JavaScript the title simply repeats.
+    const heroTitle = document.querySelector('.item-hero__title');
+    if (heroTitle) {
+        const normalize = (text) => text.replace(/\s+/g, ' ').trim();
+        const shown = normalize(heroTitle.textContent);
+        document.querySelectorAll('.block-metadata .property[data-term="dcterms:title"]').forEach((property) => {
+            // .value is a dd or li; .value-content leaves out the locale tag.
+            const values = property.querySelectorAll('.value');
+            const content = values.length === 1 ? (values[0].querySelector('.value-content') || values[0]) : null;
+            if (content && normalize(content.textContent) === shown) {
+                property.classList.add('is-duplicate-title');
+            }
+        });
+    }
+
     // Prevent empty search form submission
     document.querySelectorAll('.main-header__search-form form').forEach(function(form) {
         form.addEventListener('submit', function(e) {

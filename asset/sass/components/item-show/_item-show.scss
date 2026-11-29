@@ -225,8 +225,9 @@ body.item.resource.show {
     }
 
     // The hero already shows the title; the metadata block repeated it as a
-    // grey line above the description. data-term is set by script.js.
-    .block-metadata .property[data-term="dcterms:title"] {
+    // grey line above the description. script.js marks the property only
+    // when its single value equals the hero title.
+    .block-metadata .property.is-duplicate-title {
         display: none;
     }
 
