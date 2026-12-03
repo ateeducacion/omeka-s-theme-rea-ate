@@ -1153,6 +1153,27 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 
 ---
 
+## [2026-12-03] PROPOSED — Cycle 8 backlog: launch of the educational-resources channel
+
+**Context:** The Servicios Web meeting of 2026-11-30 set the launch strategy of the channel. The REA site becomes the single channel of the Consejería's educational resources, open or not, with a seal on the open ones. Search starts from four plain facets instead of the curricular anchoring. The full list of requests, the open questions (Q1–Q4) and the conflicts on the module side are in OERManager's `docs/superpowers/specs/2026-11-30-channel-launch-meeting-requests.md` (TASK-081 to TASK-089). Curriculum, vocabularies, migration and WordPress stay pending analysis in `memoria-rea-ate`.
+
+**Decision:** Add six items to the backlog of cycle 8. They are requests, not accepted designs. **Every item starts with a gate:** read the decisions and requirements it lists, record any conflict, and get the product owner's decision as a new entry in this log before changing code. Several items contradict entries accepted in this log.
+
+| # | Item | Description | Gate before implementing | Status |
+|---|------|-------------|--------------------------|--------|
+| 1 | Typography and cropped images | The public mediateca was seen rendering with a serif font, unfit for Infantil; the font size needs adjusting, and images are cropped since the last update. | Developer [2026-05-04] «Inter como fuente única» and `DESIGN.md`: Inter loads from Google Fonts in `view/layout/layout.phtml`, so a serif fallback points to a blocked or failed font load (network, CSP; phase 2 «fuentes» of `.project/docs/security-review-2026-10.md`). First confirm which site and theme showed it (rea-ate or freedom-ate), on which browser, and whether it reproduces. | Pending |
+| 2 | REA seal on the card and the item page, not in the header | A visible mark on open resources, so the channel can hold non-open ones. | `requirements.md` «Recursos educativos» says the repository hosts REA: needs an update approved by the owner. `.agents/skills/rea-metadata-search` (badges) and the `LicenseBadge` helper. The seal reads a stable signal from OERManager TASK-085, never a licence label. | Blocked by OERManager TASK-085 (Q2) |
+| 3 | First-layer facets | Facets «Etapa y nivel» (a tree: a whole stage or one course), «Área / materia / ámbito» (grouped, stable across laws), «Temática» (the new axes) and «Tipo de recurso» (simplified). The curricular anchoring moves to a collapsed advanced filter marked experimental. Rename the current «Temática» label, which today is `schema:about` (`cur:MateriaCurso`) in `item-set/browse.phtml`. | `requirements.md` «Búsqueda facetada» (the five confirmed facets change: needs the owner's approval); architect [2026-09-01] and [2026-11-25] (curricular facets on the `cur:` model); `.project/docs/advanced-search.md`; OERManager ADR-0022 addendum 1 (`lrmi:educationalAlignment`). Keep facet query semantics on stable terms (AGENTS.md). Stages and courses with no results may stay hidden in search. | Blocked by OERManager TASK-086, TASK-087 and the vocabularies (Q1) |
+| 4 | Cleaner item page | At the top: description, stage and level, area, at most three axes, and the licence. The curricular anchoring goes to the side panel, without repetitions. | Developer [2026-09-30] «Anclaje curricular de la ficha agrupado por materia» and architect [2026-11-25]; the JSON-LD contract of the item page (validated `LearningResource`) must not lose properties. | Pending (layout); the axes part waits for OERManager TASK-086 |
+| 5 | Home page of the channel | A main message, the channel's new name and logo, and shortcuts to collections (REF, ADC learning objects, projects). No shortcuts by audience: the families website links to a pre-filtered search instead. | `requirements.md` «Audiencias» (three audiences: Profesorado, Alumnado, Familias) conflicts with dropping audience shortcuts; the header requirements and `DESIGN.md` for the logo. | Blocked by the name, logo and message (owner, Q3) |
+| 6 | Download with a readable file name | Omeka stores files under a hash; the download should be named after the resource title. | Check what Omeka 4.2 exposes (the media's original source name) and reuse `SafeUrl`; do not change the stored file name or the stable media URL. | Pending |
+
+**Order:** #1 and #6 can start after their gate. #4 can do its layout part. #2, #3 and #5 wait for OERManager and the owner's answers to Q1–Q3.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
@@ -1174,5 +1195,6 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 | #8 Revisión del `README.md` | ✅ Fusionado (PR #61) |
 | #9 Revisión profunda de seguridad | ✅ Fusionado (PR #60); fases 2 (CSP, scripts inline, fuentes) y 4 (instancia) quedan como plan en `.project/docs/security-review-2026-10.md` |
 | #10 Revisión profunda del código | ✅ Fusionado (PR #62); 23 de 42 hallazgos corregidos, el resto propuestos en `.project/docs/code-review-2026-10.md` |
+| Cycle 8 — channel launch (#1–#6) | 📋 Proposed on 2026-12-03; each item has a gate on the decisions and requirements before code |
 
 **Agente:** orchestrator
