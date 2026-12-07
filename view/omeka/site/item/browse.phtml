@@ -275,6 +275,7 @@ $displayValue = function ($value) use ($valueLang) {
                         <h2 class="resource-card__title">
                             <a href="<?php echo $escapeAttr($resourceUrl); ?>"><?php echo $escape($title); ?></a>
                         </h2>
+                        <?php echo $this->partial('common/rea-seal', ['resource' => $item, 'class' => 'rea-seal--card']); ?>
 
                         <div class="resource-card__meta">
                             <?php if ($educationalLevel): ?>
@@ -331,6 +332,7 @@ $displayValue = function ($value) use ($valueLang) {
 
                     <div class="resource-row__body">
                         <div class="resource-row__header">
+                            <?php echo $this->partial('common/rea-seal', ['resource' => $item]); ?>
                             <?php if ($resourceType): ?>
                                 <?php echo $this->partial('common/resource-type-badge', [
                                     'resourceTypeValue' => $resourceType,

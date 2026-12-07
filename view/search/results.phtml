@@ -105,6 +105,7 @@ if ($curriculumAnchor) {
     <li class="resource <?= $resourceType ?><?= $resourceThumbnail || $allThumbnail ? '' : ' no-thumbnail' ?>" data-id="<?= $resource->id() ?>">
         <div class="resource-heading">
             <?= $hyperlink->raw($escapeValueOrGetHtml($heading), $resourceUrl, ['class' => 'resource-link']) ?>
+            <?= $this->partial('common/rea-seal', ['resource' => $resource, 'class' => 'rea-seal--card']) ?>
         </div>
         <?php if (!$noThumbnail): ?>
         <div class="resource-thumbnail<?= $resourceThumbnail ? '' : ($allThumbnail ? ' default-thumbnail' : '') ?>">
@@ -134,6 +135,10 @@ if ($curriculumAnchor) {
                 <?php foreach ($properties as $property):
                     if (in_array($property, $curriculumTerms, true)) {
                         // Los pinta la píldora compuesta del anclaje curricular.
+                        continue;
+                    }
+                    if ($property === \OmekaTheme\Helper\ReaSeal::TERM && $this->plugin('ReaSeal')($resource)) {
+                        // The seal pill under the title already says it.
                         continue;
                     }
                     $values = $resource->value($property, ['all' => true, 'lang' => $langValue]);

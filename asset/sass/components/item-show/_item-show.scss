@@ -224,10 +224,10 @@ body.item.resource.show {
         display: none;
     }
 
-    // The hero already shows the title; the metadata block repeated it as a
-    // grey line above the description. script.js marks the property only
-    // when its single value equals the hero title.
-    .block-metadata .property.is-duplicate-title {
+    // The hero already shows the title and the REA seal; the metadata block
+    // repeated them. script.js marks a property only when its single value
+    // equals what the hero shows (dcterms:title, schema:additionalType).
+    .block-metadata .property.is-hero-duplicate {
         display: none;
     }
 

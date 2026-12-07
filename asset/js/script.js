@@ -186,6 +186,20 @@ const freedomScripts = () => {
     // only when it repeats exactly that: a single value equal to the h1.
     // Further titles, or a template that takes its title from another
     // property, stay visible. Without JavaScript the title simply repeats.
+    // Same for the REA seal: the hero pill already says it, so hide the
+    // schema:additionalType row when its single value is the seal.
+    const heroSeal = document.querySelector('.item-hero .rea-seal');
+    if (heroSeal) {
+        const sealText = heroSeal.textContent.replace(/\s+/g, ' ').trim();
+        document.querySelectorAll('.block-metadata .property[data-term="schema:additionalType"]').forEach((property) => {
+            const values = property.querySelectorAll('.value');
+            const content = values.length === 1 ? (values[0].querySelector('.value-content') || values[0]) : null;
+            if (content && content.textContent.replace(/\s+/g, ' ').trim() === sealText) {
+                property.classList.add('is-hero-duplicate');
+            }
+        });
+    }
+
     const heroTitle = document.querySelector('.item-hero__title');
     if (heroTitle) {
         const normalize = (text) => text.replace(/\s+/g, ' ').trim();
@@ -195,7 +209,7 @@ const freedomScripts = () => {
             const values = property.querySelectorAll('.value');
             const content = values.length === 1 ? (values[0].querySelector('.value-content') || values[0]) : null;
             if (content && normalize(content.textContent) === shown) {
-                property.classList.add('is-duplicate-title');
+                property.classList.add('is-hero-duplicate');
             }
         });
     }
