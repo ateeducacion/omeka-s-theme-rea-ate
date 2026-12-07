@@ -175,6 +175,7 @@ unset($_resolve, $_jl, $_desc, $_prop, $_term, $_v, $_r, $_tVals, $_t, $_aVals, 
     <div class="item-hero__left">
 
         <div class="item-hero__eyebrow">
+            <?php echo $this->partial('common/rea-seal', ['resource' => $item]); ?>
             <?php echo $this->partial('common/resource-type-badge', ['resource' => $item]); ?>
 
             <?php foreach ($item->itemSets() as $itemSet): ?>

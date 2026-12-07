@@ -1211,11 +1211,35 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 
 ---
 
+## [2026-12-07] ACCEPTED — Cycle 8 #2: REA seal design
+
+**Context:** The gate of #2 passed earlier today (owner's approval to update `requirements.md`). The owner then chose the design among options: placement on the card and on the item page, and the symbol.
+
+**Decision:**
+
+- **Signal.** The `ReaSeal` helper is true when `schema:additionalType` has a literal equal to «Recurso educativo abierto», the value OERManager derives (TASK-085; same constant as the module's `Service/Seal/ReaSeal::LABEL`). A licence label or URI never grants it, and neither does a linked resource with that title. Resources without the seal get no mark.
+- **Placement (owner):**
+  - On result cards, the seal goes on its own line under the title: AdvancedSearch `results.phtml`, and the grid card of `item/browse.phtml`.
+  - On the item page, it is the first pill of the hero eyebrow, before the resource type.
+  - In the list row of `item/browse.phtml`, it is the first pill of the row header.
+  - It is never in the site header.
+  - If the search configuration lists `schema:additionalType`, the result card skips that row, and `script.js` hides a metadata row that only repeats the hero seal.
+- **Look:** a solid brand-yellow pill with navy text and the Material Symbols `lock_open` icon (owner: Material icon over the UNESCO OER logo or text only).
+  - **Not navy:** the first proposal was a navy pill. In the browse cards it looked identical to the navy level pill, so it changed to yellow.
+  - **Contrast:** navy on `#FFB300` is about 6.9:1.
+- **Requirements.** `requirements.md` «Recursos educativos» now describes the channel and the seal.
+
+**Consequences:** Item 63346 in development already carries the derived seal and renders it on the browse card and the item page. The facet on `schema:additionalType` is still a deployment step (OERManager TASK-071), not theme code.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
 |---------|--------|
-| Fase | CICLO 8 — EN CURSO (#6 en curso; #2 en diseño; #1 pendiente de reproducir). Ciclo 7: #1 (QA búsqueda avanzada) sigue abierto |
+| Fase | CICLO 8 — EN CURSO (#6 fusionado; #2 implementado, en revisión; #1 pendiente de reproducir). Ciclo 7: #1 (QA búsqueda avanzada) sigue abierto |
 | Releases v0.1.0 → 0.13.1 | ✅ Publicadas (v0.13.0, 2026-10-01; última: 0.13.1, 2026-10-06) |
 | Release v0.14.0 | 🔵 Preparada; pendiente de etiquetar. Incluye los PR #53, #54, #57, #58, #60–#64. Primera ejecución del `release.yml` reforzado: revisar el ZIP y las notas |
 | JSON-LD `LearningResource` | ✅ Validado (0 errores, 0 advertencias); `license` emite la URI de `dcterms:license` |
@@ -1232,6 +1256,6 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 | #8 Revisión del `README.md` | ✅ Fusionado (PR #61) |
 | #9 Revisión profunda de seguridad | ✅ Fusionado (PR #60); fases 2 (CSP, scripts inline, fuentes) y 4 (instancia) quedan como plan en `.project/docs/security-review-2026-10.md` |
 | #10 Revisión profunda del código | ✅ Fusionado (PR #62); 23 de 42 hallazgos corregidos, el resto propuestos en `.project/docs/code-review-2026-10.md` |
-| Cycle 8 — channel launch (#1–#6) | 🔵 Started on 2026-12-07. In progress: #6 (`DownloadName`). Gate passed: #2 (seal design next). To reproduce: #1 (public mediateca). Pending: #4 (layout). Blocked: #3 (TASK-086), #5 (name, logo, message) |
+| Cycle 8 — channel launch (#1–#6) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80). In review: #2 (`ReaSeal`, yellow pill on cards and hero). To reproduce: #1 (public mediateca). Pending: #4 (layout). Blocked: #3 (TASK-086), #5 (name, logo, message) |
 
 **Agente:** orchestrator

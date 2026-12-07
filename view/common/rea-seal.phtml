@@ -1,0 +1,19 @@
+<?php
+/**
+ * REA seal (cycle 8, item #2): a solid pill on resources that OERManager marks
+ * as open educational resources. Prints nothing otherwise; resources without
+ * the seal get no «not open» mark.
+ *
+ * @var \Omeka\Api\Representation\AbstractResourceEntityRepresentation $resource
+ * @var string|null $class Extra classes (context modifiers).
+ */
+if (!$this->plugin('ReaSeal')($resource ?? null)) {
+    return;
+}
+$escape     = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+?>
+<span class="<?php echo $escapeAttr(trim('rea-seal ' . ($class ?? ''))); ?>">
+    <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
+    <?php echo $escape($this->translate('Recurso educativo abierto')); ?>
+</span>

@@ -24,8 +24,16 @@ _Documento vivo. Se actualiza conforme se confirman o refinan requisitos._
 - **Motor de búsqueda**: índice interno de Advanced Search (sin Solr ni Elasticsearch por ahora).
 
 ### Recursos educativos
-- El repositorio aloja Recursos Educativos Abiertos descritos con un 
-  modelo de metadatos basado en LRMI / Schema.org.
+- El sitio es el canal de los recursos educativos de la Consejería, abiertos
+  o no, descritos con un modelo de metadatos basado en LRMI / Schema.org.
+  Actualizado el 2026-12-07 (ciclo 8, #2, aprobado por el responsable de
+  producto); antes decía que el repositorio aloja solo REA.
+- Los recursos abiertos llevan el **sello REA**: el literal público «Recurso
+  educativo abierto» en `schema:additionalType`, que OERManager deriva al
+  guardar (TASK-085: licencia abierta, autor y titular de derechos). El tema
+  solo lo lee (`helper/ReaSeal.php`); nunca lo deduce de la licencia. Se
+  muestra en la tarjeta de resultado y en la cabecera de la ficha, no en la
+  cabecera del sitio. Los recursos sin sello no llevan ninguna marca.
 - Ver `metadata_model.md` para el modelo de referencia.
 
 ### Bloque de visibilidad institucional (cofinanciación de proyectos)

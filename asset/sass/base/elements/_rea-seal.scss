@@ -1,0 +1,33 @@
+// ── REA seal (cycle 8, item #2) ──────────────────────────────────
+// Solid brand-yellow pill with navy text: apart from the pale resource-type
+// pill and from the solid navy level pill of the browse cards, and in tune
+// with the yellow rule under the item title. Navy on #FFB300 is about 6.9:1.
+// Shown only when OERManager derived the seal (helper/ReaSeal.php).
+.rea-seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: max-content;
+    max-width: 100%;
+    background: var(--ate-color-brand-yellow);
+    border: 1px solid var(--ate-color-brand-yellow);
+    border-radius: var(--ate-radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--ate-color-brand-blue-dark);
+    padding: 3px 10px 3px 7px;
+    white-space: nowrap;
+
+    .material-symbols-outlined {
+        font-size: 14px;
+        color: var(--ate-color-brand-blue-dark);
+    }
+
+    // Under the card title, on its own line.
+    &--card {
+        display: flex;
+        margin-top: 6px;
+    }
+}
