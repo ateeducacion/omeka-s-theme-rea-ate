@@ -1174,6 +1174,27 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 
 ---
 
+## [2026-12-07] ACCEPTED — Cycle 8 status after OERManager ADR-0027 and TASK-085
+
+**Context:** The cycle 8 entry [2026-12-03] blocked three items on OERManager. Since then OERManager answered the channel launch questions in ADR-0027 (2026-12-05) and its addendum 1 (2026-12-06), and finished TASK-085 (2026-12-06). Its `docs/backlog.md` and `docs/open-questions.md` record both. The [2026-12-03] entry stays as written; this entry updates the status of its items.
+
+**Decision:** Update the status of the cycle 8 items as follows. The gates of [2026-12-03] still apply: no item changes code before the owner's decision is recorded in this log.
+
+| # | Item | Status on 2026-12-03 | Status now | Why |
+|---|------|----------------------|------------|-----|
+| 1 | Typography and cropped images | Pending | Pending | Unchanged. First reproduce it: which site, which theme (rea-ate or freedom-ate), which browser. |
+| 2 | REA seal | Blocked by TASK-085 (Q2) | Pending (gate) | TASK-085 is done: the seal is the public literal «Recurso educativo abierto» in `schema:additionalType`, derived on save from an open licence (CC0/PDM, CC BY, CC BY-SA), a `dcterms:creator` and a `dcterms:rightsHolder` (ADR-0027 Q2 and addendum 1). The theme reads that value, never a licence label. Still needed: the owner's approval to update `requirements.md` «Recursos educativos». No REA in development carries the seal yet, because no rights holder is filled; the facet on `schema:additionalType` is a deployment step (OERManager TASK-071). |
+| 3 | First-layer facets | Blocked by TASK-086, TASK-087 (Q1) | Blocked by TASK-086 | ADR-0027 Q1: two vocabularies. «Temática» is the redefined axes vocabulary (TASK-086), and «Materia» stays curricular; how they are shown is the theme's choice. TASK-087 moved to after 1.0 and no longer blocks. Waiting for the content team's axes vocabulary. |
+| 4 | Cleaner item page | Pending (layout); axes wait for TASK-086 | Pending (layout); axes wait for TASK-086 | Unchanged. PR #75 already removed repetitions from the side panel (licence, curriculum anchoring and project as rows). |
+| 5 | Home page | Blocked by name, logo and message (Q3) | Blocked by name, logo and message | ADR-0027 Q3: «REA» stays the internal name and only the labels change. The channel's name, logo and message are still the owner's. The conflict with `requirements.md` «Audiencias» stays. |
+| 6 | Download with a readable file name | Pending | Pending | Unchanged. |
+
+**Order:** #6 and #2 can start once their gate is recorded. #1 needs a reproduction first. #4 can do its layout part. #3 and #5 wait for the content team and the owner.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
@@ -1195,6 +1216,6 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 | #8 Revisión del `README.md` | ✅ Fusionado (PR #61) |
 | #9 Revisión profunda de seguridad | ✅ Fusionado (PR #60); fases 2 (CSP, scripts inline, fuentes) y 4 (instancia) quedan como plan en `.project/docs/security-review-2026-10.md` |
 | #10 Revisión profunda del código | ✅ Fusionado (PR #62); 23 de 42 hallazgos corregidos, el resto propuestos en `.project/docs/code-review-2026-10.md` |
-| Cycle 8 — channel launch (#1–#6) | 📋 Proposed on 2026-12-03; each item has a gate on the decisions and requirements before code |
+| Cycle 8 — channel launch (#1–#6) | 📋 Proposed on 2026-12-03; status updated on 2026-12-07. Pending: #1, #2 (TASK-085 done; gate on `requirements.md`), #4 (layout), #6. Blocked: #3 (TASK-086), #5 (name, logo, message) |
 
 **Agente:** orchestrator
