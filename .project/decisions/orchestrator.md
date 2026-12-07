@@ -1195,11 +1195,27 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 
 ---
 
+## [2026-12-07] ACCEPTED — Cycle 8 starts: owner's answers to the gates of #1, #2 and #6
+
+**Context:** The [2026-12-07] status entry left #1, #2 and #6 able to start once their gate was recorded. The product owner answered the gate questions on 2026-12-07.
+
+**Decision:**
+
+- **#6 Download with a readable file name — accepted, in progress.** The browser saves the file as the resource title plus the extension. When the resource has several files, the media title follows («Title - media title.ext»), unless it repeats the resource title or is the source file name. Production serves `/files/original/` from the site's own domain (owner), so the `download` attribute is enough: no `Content-Disposition` on the server and no module change. The stored file and its URL do not change. Implemented as the `DownloadName` helper (pure, unit-tested) used by the download link of `media-embeds.phtml`; when no usable title remains, the bare `download` attribute stays.
+- **#2 REA seal — gate passed.** The owner approves updating `requirements.md` «Recursos educativos»: the site is the channel of the Consejería's educational resources, open or not, and the open ones carry a seal. The seal reads the public literal «Recurso educativo abierto» in `schema:additionalType` that OERManager derives (TASK-085), never a licence label. It shows on the result card and the item page, not in the header. Next: the designer's proposal for the seal before code.
+- **#1 Typography and cropped images — reproduction pending.** The owner saw it on the public mediateca, which uses this theme (rea-ate). Next: reproduce it there, recording browser, URL and whether Inter loads from Google Fonts, before changing styles.
+
+**Order:** #6 first (small, unblocked), then the #2 design proposal; #1 when reproduced. #3, #4 (axes) and #5 stay as in the status entry.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
 |---------|--------|
-| Fase | CICLO 7 — EN CURSO (#1 abierto) |
+| Fase | CICLO 8 — EN CURSO (#6 en curso; #2 en diseño; #1 pendiente de reproducir). Ciclo 7: #1 (QA búsqueda avanzada) sigue abierto |
 | Releases v0.1.0 → 0.13.1 | ✅ Publicadas (v0.13.0, 2026-10-01; última: 0.13.1, 2026-10-06) |
 | Release v0.14.0 | 🔵 Preparada; pendiente de etiquetar. Incluye los PR #53, #54, #57, #58, #60–#64. Primera ejecución del `release.yml` reforzado: revisar el ZIP y las notas |
 | JSON-LD `LearningResource` | ✅ Validado (0 errores, 0 advertencias); `license` emite la URI de `dcterms:license` |
@@ -1216,6 +1232,6 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 | #8 Revisión del `README.md` | ✅ Fusionado (PR #61) |
 | #9 Revisión profunda de seguridad | ✅ Fusionado (PR #60); fases 2 (CSP, scripts inline, fuentes) y 4 (instancia) quedan como plan en `.project/docs/security-review-2026-10.md` |
 | #10 Revisión profunda del código | ✅ Fusionado (PR #62); 23 de 42 hallazgos corregidos, el resto propuestos en `.project/docs/code-review-2026-10.md` |
-| Cycle 8 — channel launch (#1–#6) | 📋 Proposed on 2026-12-03; status updated on 2026-12-07. Pending: #1, #2 (TASK-085 done; gate on `requirements.md`), #4 (layout), #6. Blocked: #3 (TASK-086), #5 (name, logo, message) |
+| Cycle 8 — channel launch (#1–#6) | 🔵 Started on 2026-12-07. In progress: #6 (`DownloadName`). Gate passed: #2 (seal design next). To reproduce: #1 (public mediateca). Pending: #4 (layout). Blocked: #3 (TASK-086), #5 (name, logo, message) |
 
 **Agente:** orchestrator

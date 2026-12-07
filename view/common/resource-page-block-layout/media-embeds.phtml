@@ -109,9 +109,16 @@ foreach ($resourceMedia as $media) {
                         <?php
                         $downloadLabel = $this->translate('Descargar') . ': ' . $media->displayTitle();
                         $tipId = 'media-' . $media->id() . '-tip-';
+                        // Save the file under the resource title, not the stored
+                        // hash; the media title tells several files apart.
+                        $downloadName = $this->plugin('DownloadName')(
+                            (string) $resource->displayTitle(),
+                            count($resourceMedia) > 1 ? (string) $media->displayTitle() : null,
+                            $media->extension()
+                        );
                         ?>
                         <div class="media-actions" data-copy-fallback-message="<?php echo $escAttr($this->translate('Copy this text:')); ?>">
-                            <a href="<?php echo $escAttr($media->originalUrl()); ?>" download class="media-action media-download"
+                            <a href="<?php echo $escAttr($media->originalUrl()); ?>" download<?php echo $downloadName ? '="' . $escAttr($downloadName) . '"' : ''; ?> class="media-action media-download"
                                 aria-label="<?php echo $escAttr($downloadLabel); ?>"
                                 aria-describedby="<?php echo $tipId; ?>download">
                                 <span class="material-symbols-outlined" aria-hidden="true">download</span>
