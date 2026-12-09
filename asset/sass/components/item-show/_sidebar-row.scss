@@ -7,7 +7,7 @@
 //   └──────────────────────────────────────┘
 //
 // .sidebar-row--link        whole row is a link (licence, project)
-// .sidebar-row--disclosure  <details>; the <summary> is the row (subjects)
+// .curriculum-card          subject card: title link + <details> line below
 // .sidebar-facts            dashed card of plain facts, no action
 //
 // Secondary text sits under the title, not in a right-hand column: the
@@ -27,8 +27,7 @@ $sidebar-row-media: 40px;
     transition: border-color 0.15s ease;
 
     // The row layout lives on the link itself or on the <summary>.
-    &--link,
-    &__summary {
+    &--link {
         display: flex;
         align-items: center;
         gap: 12px;
@@ -36,27 +35,14 @@ $sidebar-row-media: 40px;
     }
 
     &--link:hover,
-    &--link:focus-visible,
-    &--disclosure:has(> .sidebar-row__summary:hover),
-    &--disclosure:has(> .sidebar-row__summary:focus-visible),
-    &--disclosure[open] {
+    &--link:focus-visible {
         border-color: var(--ate-color-brand-blue-dark);
         text-decoration: none;
     }
 
-    &--link:focus-visible,
-    &__summary:focus-visible {
+    &--link:focus-visible {
         outline: 2px solid var(--ate-color-brand-blue-dark);
         outline-offset: 2px;
-    }
-
-    &__summary {
-        cursor: pointer;
-        list-style: none;
-        border-radius: 10px;
-
-        &::-webkit-details-marker { display: none; }
-        &::marker { content: none; }
     }
 
     // ── Media tile ─────────────────────────────────────────
@@ -141,19 +127,83 @@ $sidebar-row-media: 40px;
     }
 
     &--link:hover &__chevron { transform: translateX(2px); }
-    &--disclosure[open] > &__summary &__chevron { transform: rotate(180deg); }
-
-    // ── Disclosure panel ───────────────────────────────────
-    &__panel {
-        padding: 2px 14px 14px;
-        // Aligns the panel with the text column, past the media tile.
-        padding-left: calc(14px + #{$sidebar-row-media} + 12px);
-    }
 
     @media (prefers-reduced-motion: reduce) {
         &,
         &__chevron { transition: none; }
     }
+}
+
+// ── Subject card (curriculum anchoring) ──────────────────
+//
+//   ┌──────────────────────────────────────┐
+//   │ [media]  Lengua Castellana y Lit.    │  ← link: the subject's resources
+//   │          3º ESO, 4º ESO              │  ← <summary>: opens the detail
+//   │          2 criterios, 4 saberes   ⌄  │
+//   │          (panel: course links, codes)│
+//   └──────────────────────────────────────┘
+//
+// Two controls side by side, never nested: a link inside a <summary> would be
+// an interactive element inside another.
+.curriculum-card.sidebar-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 12px 12px 14px;
+
+    &:has(.curriculum-card__details[open]),
+    &:has(.curriculum-card__subject:hover),
+    &:has(.curriculum-card__toggle:hover) {
+        border-color: var(--ate-color-brand-blue-dark);
+    }
+}
+
+.curriculum-card {
+    &__body {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        // Title next to the vertical centre of the media tile.
+        padding-top: 2px;
+    }
+
+    a.curriculum-card__subject {
+        text-decoration: none;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    a.curriculum-card__subject:focus-visible,
+    &__toggle:focus-visible {
+        outline: 2px solid var(--ate-color-brand-blue-dark);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    &__toggle {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker { display: none; }
+        &::marker { content: none; }
+    }
+
+    &__toggle-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__details[open] > &__toggle .sidebar-row__chevron { transform: rotate(180deg); }
+
+    &__panel { padding-top: 8px; }
 }
 
 // Rows stack with a small gap inside each sidebar section.

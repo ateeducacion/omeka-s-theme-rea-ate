@@ -103,12 +103,25 @@ if ($subjectTerm !== '' && isset($blocks[$subjectTerm], $blocks[$levelTerm])) {
     }
 }
 
+// «Temática»: the thematic axes (dcterms:relation), above the anchoring and
+// inside this block so it moves with it. Same locale filter as the rest.
+$themeValues = $resource->value('dcterms:relation', ['all' => true]) ?: [];
+if ($filterLocale && $lang) {
+    $themeValues = array_values(array_filter($themeValues, function ($v) use ($lang) {
+        $vl = $v->lang();
+        return $vl === '' || strcasecmp($vl, $lang) === 0;
+    }));
+}
+$themes = $this->partial('common/item-themes', ['values' => $themeValues]);
+
 if (!$blocks && !$groupedRows) {
+    echo $themes;
     return;
 }
 
 $termClass = fn(string $term): string => str_replace(':', '-', $term);
 ?>
+<?php echo $themes; ?>
 <?php if ($groupedRows): ?>
 <?php echo $this->partial('common/curriculum-anchor-card', [
     'rows' => $groupedRows,
