@@ -1,0 +1,79 @@
+<?php
+/**
+ * «Temática» of the item page: the thematic axes (dcterms:relation, OERManager
+ * ADR-0004) as one sidebar row, above the curriculum anchoring. Rendered by the
+ * «Simple block for theme» block (block.phtml), so a site administrator can move
+ * it with the rest of the block.
+ *
+ * Each theme links to the resources with that theme (the same search the
+ * AdvancedSearch metadata-search-link builds) and keeps the icon to the axis
+ * item. Its definition shows in the same tooltip as the curriculum codes
+ * (.curriculum-card__tip, Esc closes it), instead of the «+» info panel.
+ *
+ * @var \Omeka\Api\Representation\ValueRepresentation[] $values
+ */
+if (!$values) {
+    return;
+}
+$escape     = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$translate  = $this->plugin('translate');
+
+// Escape closes the tooltip (WCAG 1.4.13); HeadScript skips a file already added.
+$this->headScript()->appendFile($this->assetUrl('js/curriculum-anchor.js'), 'text/javascript', ['defer' => 'defer']);
+
+$themes = [];
+foreach ($values as $value) {
+    $linked = $value->valueResource();
+    if ($linked) {
+        // Definition first, as for the curriculum codes, then the description.
+        $description = $linked->value('skos:definition') ?: $linked->value('dcterms:description');
+        $themes[] = [
+            'label'       => (string) $linked->displayTitle(),
+            'url'         => $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [
+                'query' => ['property' => [['property' => 'dcterms:relation', 'type' => 'res', 'text' => (string) $linked->id()]]],
+            ], true),
+            'itemUrl'     => $linked->siteUrl(),
+            'description' => $description ? trim(strip_tags((string) $description)) : '',
+        ];
+    } elseif (trim((string) $value) !== '') {
+        $themes[] = ['label' => trim((string) $value), 'url' => null, 'itemUrl' => null, 'description' => ''];
+    }
+}
+if (!$themes) {
+    return;
+}
+?>
+<section class="item-themes" aria-labelledby="item-themes-title">
+    <h2 class="item-themes__title" id="item-themes-title">
+        <span class="material-symbols-outlined" aria-hidden="true">sell</span>
+        <?php echo $escape($translate('Temática')); ?>
+    </h2>
+    <div class="sidebar-row item-themes__row">
+        <span class="sidebar-row__media sidebar-row__media--soft">
+            <span class="material-symbols-outlined" aria-hidden="true">category</span>
+        </span>
+        <ul class="item-themes__list">
+            <?php foreach ($themes as $i => $theme):
+                $tipId = $theme['description'] !== '' ? 'item-theme-tip-' . $i : null;
+                $describedBy = $tipId ? ' aria-describedby="' . $tipId . '"' : '';
+            ?>
+            <li class="item-themes__item curriculum-card__code-item">
+                <span class="item-themes__pill">
+                <?php if ($theme['url']): ?>
+                <a class="item-themes__link" href="<?php echo $escapeAttr($theme['url']); ?>"<?php echo $describedBy; ?>><?php echo $escape($theme['label']); ?></a>
+                <a class="item-themes__item-link" href="<?php echo $escapeAttr($theme['itemUrl']); ?>" aria-label="<?php
+                    echo $escapeAttr(sprintf($translate('Ver la ficha de %s'), $theme['label']));
+                ?>"><span class="o-icon-items" aria-hidden="true"></span></a>
+                <?php else: ?>
+                <span class="item-themes__link"<?php echo $tipId ? ' tabindex="0"' . $describedBy : ''; ?>><?php echo $escape($theme['label']); ?></span>
+                <?php endif; ?>
+                </span>
+                <?php if ($tipId): ?>
+                <span class="curriculum-card__tip" id="<?php echo $tipId; ?>" role="tooltip"><?php echo $escape($theme['description']); ?></span>
+                <?php endif; ?>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+</section>

@@ -192,6 +192,41 @@ class CurriculumAnchorTest extends TestCase
         $this->assertSame(['1º Primaria', '2º Primaria'], array_column($rows[0]['levels'], 'label'));
     }
 
+    /**
+     * Cada fila recuerda las materias_curso (schema:about) que agrupa, para
+     * enlazar desde el título de la materia a sus recursos.
+     */
+    public function testCadaFilaRecuerdaSusMateriasCurso(): void
+    {
+        $subjects = [
+            ['id' => 501, 'label' => 'Lengua Castellana y Literatura', 'levelIds' => [24563]],
+            ['id' => 502, 'label' => 'Lengua Castellana y Literatura', 'levelIds' => [24564]],
+            ['id' => 503, 'label' => 'Literatura Canaria', 'levelIds' => [24560]],
+            // Repeated value: counted once.
+            ['id' => 503, 'label' => 'Literatura Canaria', 'levelIds' => [24560]],
+        ];
+        $declared = [24563 => '3º ESO', 24564 => '4º ESO', 24560 => '2º Bachillerato', 24999 => '1º ESO'];
+        $stage = [24563 => 3, 24564 => 3, 24560 => 4, 24999 => 3];
+
+        $rows = CurriculumAnchor::groupRows($subjects, $declared, $stage, 'Otros niveles');
+
+        $this->assertSame([501, 502], $rows[0]['subjectIds']);
+        $this->assertSame([503], $rows[1]['subjectIds']);
+        // «Otros niveles» is not a subject: nothing to link.
+        $this->assertTrue($rows[2]['orphan']);
+        $this->assertSame([], $rows[2]['subjectIds']);
+    }
+
+    /** Una materia literal, sin ítem detrás, no tiene materia_curso que enlazar. */
+    public function testMateriaLiteralNoTieneMateriaCurso(): void
+    {
+        $subjects = [['id' => null, 'label' => 'Matemáticas', 'levelIds' => []]];
+
+        $rows = CurriculumAnchor::groupRows($subjects, [24571 => '1º Primaria'], [24571 => 2], 'Otros niveles');
+
+        $this->assertSame([], $rows[0]['subjectIds']);
+    }
+
     /** Sin materias no hay nada que pintar. */
     public function testSinMateriasDevuelveVacio(): void
     {

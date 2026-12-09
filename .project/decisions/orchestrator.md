@@ -1235,11 +1235,48 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 
 ---
 
+## [2026-12-09] ACCEPTED — Cycle 8 #4: «Temática» in the sidebar block, anchoring subject titles link to the subject
+
+**Context:** A first approach to #4 put a summary of key facts (stage and level, area, themes, licence) under the description, and moved the licence out of the sidebar. After seeing it on the page, the owner rejected it and asked to start again from `master`. That work was not committed.
+
+**Decision (owner):**
+
+- **The resource information stays in the right sidebar.**
+  - It is the «Simple block for theme» block of BlockPlus (`view/common/resource-page-block-layout/block.phtml`), so a site administrator can still move it.
+  - The licence section stays where it was.
+- **«Temática» goes inside that block, before «Anclaje curricular».**
+  - It is one sidebar row (`common/item-themes.phtml`, `_item-themes.scss`), in the style of the other rows, holding the `dcterms:relation` values (the thematic axes, OERManager ADR-0004).
+  - Each theme links to the resources with that theme, the same `dcterms:relation` search the AdvancedSearch `metadata-search-link` builds, and keeps the icon to the axis item.
+  - Its definition (`skos:definition`, else `dcterms:description`) shows in the same tooltip as the curriculum codes, `.curriculum-card__tip`, which Esc closes. That replaces the «+» info panel of `resource-link-info` (owner). The tooltip styles moved to the top level of `_anclaje-curricular.scss` so both blocks share them.
+  - The metadata block's «Relación» row in the main column hides when the sidebar shows «Temática» (CSS `:has`, on the `dcterms-relation` class that `script.js` sets).
+- **The subject title of each anchoring card links to the resources of that subject.**
+  - The link searches `schema:about` for the row's materias_curso (`cur:MateriaCurso`), joined with «or». The card for «Lengua Castellana y Literatura (ESO)» finds the resources of Lengua 3º ESO or 4º ESO.
+  - The course links keep searching by course, `lrmi:educationalLevel` (owner: they already led correctly to that course's resources across subjects).
+  - `CurriculumAnchor::groupRows()` records the subject items of each row (`subjectIds`), and `__invoke()` adds `subjectUrl`. «Otros niveles» and literal subjects get no link.
+  - This supersedes the earlier rule that the subject in the anchoring is a label without a search link.
+  - **Card markup:** to keep the title a link without nesting it inside the `<summary>` that toggles the card, the card is now:
+    - a title link;
+    - a `<details>` whose `<summary>` is the line of courses and counts with the chevron, its accessible name prefixed with «Detalle de {materia}:».
+  - The `.sidebar-row--disclosure` variant is gone from `_sidebar-row.scss`. The search-results pill is unchanged.
+
+**Consequences:** checked locally:
+- On items 40427, 46154 and 63346, «Temática» shows before the anchoring.
+- The subject titles link to their materias_curso.
+- Keyboard: title link, then the detail line (Enter opens it), then the course links.
+- Items 4175 and 2761, without themes, render as before.
+- `CurriculumAnchorTest` covers `subjectIds` (two new tests). Locally, an «or» search over two materias_curso returns the union of both.
+
+Limiting the axes to two or three per REA still waits for OERManager TASK-086.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
 |---------|--------|
-| Fase | CICLO 8 — EN CURSO (#6 fusionado; #2 implementado, en revisión; #1 pendiente de reproducir). Ciclo 7: #1 (QA búsqueda avanzada) sigue abierto |
+| Fase | CICLO 8 — EN CURSO (#6 y #2 fusionados; #4 en revisión; #1 pendiente de reproducir). Ciclo 7: #1 (QA búsqueda avanzada) sigue abierto |
 | Releases v0.1.0 → 0.13.1 | ✅ Publicadas (v0.13.0, 2026-10-01; última: 0.13.1, 2026-10-06) |
 | Release v0.14.0 | 🔵 Preparada; pendiente de etiquetar. Incluye los PR #53, #54, #57, #58, #60–#64. Primera ejecución del `release.yml` reforzado: revisar el ZIP y las notas |
 | JSON-LD `LearningResource` | ✅ Validado (0 errores, 0 advertencias); `license` emite la URI de `dcterms:license` |
@@ -1256,6 +1293,6 @@ La tabla de estado, además, seguía dando `v0.13.0` como pendiente de etiquetar
 | #8 Revisión del `README.md` | ✅ Fusionado (PR #61) |
 | #9 Revisión profunda de seguridad | ✅ Fusionado (PR #60); fases 2 (CSP, scripts inline, fuentes) y 4 (instancia) quedan como plan en `.project/docs/security-review-2026-10.md` |
 | #10 Revisión profunda del código | ✅ Fusionado (PR #62); 23 de 42 hallazgos corregidos, el resto propuestos en `.project/docs/code-review-2026-10.md` |
-| Cycle 8 — channel launch (#1–#6) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80). In review: #2 (`ReaSeal`, yellow pill on cards and hero). To reproduce: #1 (public mediateca). Pending: #4 (layout). Blocked: #3 (TASK-086), #5 (name, logo, message) |
+| Cycle 8 — channel launch (#1–#6) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80), #2 (`ReaSeal`, PR #81). In review: #4 («Temática» in the sidebar block; anchoring subject titles link to their materias_curso; axes limit waits for TASK-086). To reproduce: #1 (public mediateca). Blocked: #3 (TASK-086), #5 (name, logo, message) |
 
 **Agente:** orchestrator

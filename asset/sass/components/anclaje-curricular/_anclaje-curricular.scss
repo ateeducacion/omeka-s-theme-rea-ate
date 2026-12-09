@@ -277,41 +277,44 @@
         }
     }
 
-    .curriculum-card__tip {
-        position: absolute;
-        left: 0;
-        right: 0;
-        z-index: 10;
-        display: block;
-        padding: 8px 10px;
-        background: var(--ate-color-brand-blue-dark);
-        color: var(--ate-text-on-dark);
-        border-radius: var(--ate-radius-md);
-        font-size: 12px;
-        font-weight: 400;
-        line-height: 1.45;
-        visibility: hidden;
-        opacity: 0;
-        transition: opacity 0.12s;
-        pointer-events: none;
-    }
-
-    .curriculum-card__code-item:hover .curriculum-card__tip,
-    .curriculum-card__code-item:focus-within .curriculum-card__tip {
-        visibility: visible;
-        opacity: 1;
-    }
-
-    // Cerrado con Esc (asset/js/curriculum-anchor.js).
-    .curriculum-card__code-item.curriculum-card__code-item--dismissed .curriculum-card__tip {
-        visibility: hidden;
-        opacity: 0;
-    }
-
     // Términos literales (uso educativo, rol…) bajo las tarjetas.
     .curriculum-cards + .property {
         margin-top: 14px;
         padding-top: 14px;
         border-top: 1px solid var(--ate-hairline);
     }
+}
+
+// Tooltip of a curriculum code or a theme (curriculum-anchor-card.phtml,
+// item-themes.phtml). Top level so both blocks share it; the item that holds
+// the code and its tip carries .curriculum-card__code-item.
+.curriculum-card__tip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: block;
+    padding: 8px 10px;
+    background: var(--ate-color-brand-blue-dark);
+    color: var(--ate-text-on-dark);
+    border-radius: var(--ate-radius-md);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.12s;
+    pointer-events: none;
+}
+
+.curriculum-card__code-item:hover .curriculum-card__tip,
+.curriculum-card__code-item:focus-within .curriculum-card__tip {
+    visibility: visible;
+    opacity: 1;
+}
+
+// Cerrado con Esc (asset/js/curriculum-anchor.js).
+.curriculum-card__code-item.curriculum-card__code-item--dismissed .curriculum-card__tip {
+    visibility: hidden;
+    opacity: 0;
 }

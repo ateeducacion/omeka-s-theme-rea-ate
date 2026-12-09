@@ -125,8 +125,13 @@ class CurriculumAnchor extends AbstractHelper
             return null;
         }
 
-        // Enlace por nivel: el mismo filtro que ya genera el módulo.
+        // Enlace por nivel: el mismo filtro que ya genera el módulo. Enlace por
+        // materia: sus materias_curso (schema:about) unidas con «o», es decir,
+        // los recursos de esa materia en cualquiera de sus cursos.
         foreach ($rows as &$row) {
+            $row['subjectUrl'] = $row['subjectIds']
+                ? $this->searchUrl($subjectTerm, ...$row['subjectIds'])
+                : null;
             foreach ($row['levels'] as &$level) {
                 $level['url'] = $this->searchUrl($levelTerm, $level['id']);
             }
@@ -523,18 +528,21 @@ class CurriculumAnchor extends AbstractHelper
         return $value->valueResource();
     }
 
-    private function searchUrl(string $term, int $id): string
+    /** Items linked to any of the ids in $term (several ids are joined with «or»). */
+    private function searchUrl(string $term, int ...$ids): string
     {
+        $property = [];
+        foreach ($ids as $i => $id) {
+            $condition = ['property' => $term, 'type' => 'res', 'text' => (string) $id];
+            if ($i > 0) {
+                $condition = ['joiner' => 'or'] + $condition;
+            }
+            $property[] = $condition;
+        }
         return $this->getView()->url(
             'site/resource',
             ['controller' => 'item', 'action' => 'browse'],
-            [
-                'query' => [
-                    'property' => [
-                        ['property' => $term, 'type' => 'res', 'text' => (string) $id],
-                    ],
-                ],
-            ],
+            ['query' => ['property' => $property]],
             true
         );
     }
@@ -542,11 +550,16 @@ class CurriculumAnchor extends AbstractHelper
     /**
      * Capa pura: sin dependencias de Omeka, para poder probarla en PHPUnit.
      *
-     * @param array $subjects       [['label' => string, 'levelIds' => int[]], ...]
+     * @param array $subjects       [['id' => ?int, 'label' => string, 'levelIds' => int[]], ...]
+     *                              id: the subject item (cur:MateriaCurso), null for a literal
      * @param array $declaredLevels [int $levelId => string $label] niveles del recurso
      * @param array $levelStage     [int $levelId => int $position] posición de la etapa
      * @param string $orphanLabel   rótulo para los niveles que ninguna materia reclama
-     * @return array [['label' => string, 'orphan' => bool, 'levels' => [['id' => int, 'label' => string], ...]], ...]
+     * @return array [['label' => string, 'orphan' => bool, 'subjectIds' => int[],
+     *                 'levels' => [['id' => int, 'label' => string], ...]], ...]
+     *                subjectIds: the subject items (cur:MateriaCurso) the row groups, to
+     *                link from the subject title to their resources; empty for
+     *                «Otros niveles» and for literal subjects.
      */
     public static function groupRows(
         array $subjects,
@@ -563,7 +576,11 @@ class CurriculumAnchor extends AbstractHelper
             $key = self::groupKey($label);
             if (!isset($groups[$key])) {
                 // Se conserva la primera forma vista de la etiqueta.
-                $groups[$key] = ['label' => $label, 'levelIds' => []];
+                $groups[$key] = ['label' => $label, 'levelIds' => [], 'subjectIds' => []];
+            }
+            $subjectId = $subject['id'] ?? null;
+            if ($subjectId !== null && !in_array($subjectId, $groups[$key]['subjectIds'], true)) {
+                $groups[$key]['subjectIds'][] = $subjectId;
             }
             foreach ($subject['levelIds'] ?? [] as $levelId) {
                 // Intersección: solo sobreviven los niveles que el recurso declara.
@@ -620,6 +637,7 @@ class CurriculumAnchor extends AbstractHelper
             $rows[] = [
                 'label' => $group['label'],
                 'orphan' => false,
+                'subjectIds' => $group['subjectIds'],
                 'levels' => $expand($sortLevels($group['levelIds'])),
             ];
         }
@@ -642,6 +660,7 @@ class CurriculumAnchor extends AbstractHelper
             $rows[] = [
                 'label' => $orphanLabel,
                 'orphan' => true,
+                'subjectIds' => [],
                 'levels' => $expand($sortLevels($orphans)),
             ];
         }

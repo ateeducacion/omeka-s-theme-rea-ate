@@ -50,32 +50,43 @@ $this->headScript()->appendFile($this->assetUrl('js/curriculum-anchor.js'), 'tex
     </h2>
     <ul class="curriculum-cards">
         <?php foreach ($rows as $row):
-            // Closed row: the stage subject as title, its courses and the
-            // aligned-term counts as secondary text. Open: course links and codes.
+            // The card has two controls side by side, never one inside the other:
+            // the subject title links to its resources (schema:about, every
+            // materia_curso of the row joined with «or»), and the line below it,
+            // with the courses and the aligned-term counts, opens the detail.
             $levelLabels = array_column($row['levels'], 'label');
             $counts = [];
             foreach ($row['aligned'] as $term => $entries) {
                 $counts[] = $countLabel($term, count($entries));
             }
+            $subjectUrl = $row['subjectUrl'] ?? null;
         ?>
-        <li class="curriculum-card<?php echo $row['orphan'] ? ' curriculum-card--orphan' : ''; ?>">
-            <details class="sidebar-row sidebar-row--disclosure">
-                <summary class="sidebar-row__summary">
-                    <span class="sidebar-row__media sidebar-row__media--soft">
-                        <span class="material-symbols-outlined" aria-hidden="true">school</span>
-                    </span>
-                    <span class="sidebar-row__text">
-                        <span class="sidebar-row__title curriculum-card__subject"><?php echo $escape($row['label']); ?></span>
-                        <?php if ($levelLabels): ?>
-                        <span class="sidebar-row__meta"><?php echo $escape(implode(', ', $levelLabels)); ?></span>
-                        <?php endif; ?>
-                        <?php if ($counts): ?>
-                        <span class="sidebar-row__meta"><?php echo $escape(implode(', ', $counts)); ?></span>
-                        <?php endif; ?>
-                    </span>
-                    <span class="sidebar-row__chevron material-symbols-outlined" aria-hidden="true">expand_more</span>
-                </summary>
-                <div class="sidebar-row__panel">
+        <li class="curriculum-card sidebar-row<?php echo $row['orphan'] ? ' curriculum-card--orphan' : ''; ?>">
+            <span class="sidebar-row__media sidebar-row__media--soft">
+                <span class="material-symbols-outlined" aria-hidden="true">school</span>
+            </span>
+            <div class="curriculum-card__body">
+                <?php if ($subjectUrl): ?>
+                <a class="sidebar-row__title curriculum-card__subject" href="<?php echo $escapeAttr($subjectUrl); ?>"><?php echo $escape($row['label']); ?></a>
+                <?php else: ?>
+                <span class="sidebar-row__title curriculum-card__subject"><?php echo $escape($row['label']); ?></span>
+                <?php endif; ?>
+                <details class="curriculum-card__details">
+                    <summary class="curriculum-card__toggle">
+                        <?php // Names what opens: the visible line alone («3º ESO,
+                              // 2 criterios…») would not say which subject. ?>
+                        <span class="screen-reader-text"><?php echo $escape(sprintf($translate('Detalle de %s:'), $row['label'])); ?></span>
+                        <span class="curriculum-card__toggle-text">
+                            <?php if ($levelLabels): ?>
+                            <span class="sidebar-row__meta"><?php echo $escape(implode(', ', $levelLabels)); ?></span>
+                            <?php endif; ?>
+                            <?php if ($counts): ?>
+                            <span class="sidebar-row__meta"><?php echo $escape(implode(', ', $counts)); ?></span>
+                            <?php endif; ?>
+                        </span>
+                        <span class="sidebar-row__chevron material-symbols-outlined" aria-hidden="true">expand_more</span>
+                    </summary>
+                <div class="curriculum-card__panel">
                     <?php if ($row['levels']): ?>
                     <ul class="curriculum-card__levels">
                         <?php foreach ($row['levels'] as $level): ?>
@@ -102,7 +113,8 @@ $this->headScript()->appendFile($this->assetUrl('js/curriculum-anchor.js'), 'tex
                     </div>
                     <?php endforeach; ?>
                 </div>
-            </details>
+                </details>
+            </div>
         </li>
         <?php endforeach; ?>
     </ul>

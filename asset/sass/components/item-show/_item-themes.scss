@@ -1,0 +1,106 @@
+// ═══════════════════════════════════════════════════════════
+// Item themes — «Temática» row of the item sidebar (cycle 8, #4)
+//
+//   ◆ TEMÁTICA
+//   ┌──────────────────────────────────────┐
+//   │ [▣]  Cultura  Historia  Patrimonio   │
+//   │      Sostenibilidad …                │
+//   └──────────────────────────────────────┘
+//
+// One sidebar row (_sidebar-row.scss) holding the dcterms:relation values.
+// Each theme links to its search and to the axis item; its definition shows
+// in the anchoring tooltip (.curriculum-card__tip, _anclaje-curricular.scss).
+// ═══════════════════════════════════════════════════════════
+
+.item-themes {
+    // Same heading as «Anclaje curricular» below it.
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+        color: var(--ate-color-brand-blue-dark);
+
+        .material-symbols-outlined {
+            font-size: 15px;
+            color: var(--ate-color-brand-yellow);
+        }
+    }
+
+    // Doubled class: .sidebar-row (display: block) loads after this file.
+    // Positioned: the tooltip spans the card, as in the anchoring cards.
+    &__row.sidebar-row {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 12px 12px 14px;
+    }
+
+    // Inline items, as the curriculum codes: the tooltip (a block) then
+    // opens under the line of its theme.
+    &__list {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        line-height: 1;
+    }
+
+    &__item {
+        display: inline;
+        margin: 0;
+    }
+
+    &__pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        margin: 0 4px 6px 0;
+        padding: 5px 10px;
+        border-radius: var(--ate-radius-pill);
+        background: var(--ate-surface-soft);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+        vertical-align: top;
+    }
+
+    &__link {
+        color: var(--ate-color-brand-blue-dark);
+        text-decoration: none;
+        overflow-wrap: anywhere;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    // Icon to the axis item: quiet until hovered, as on the result cards.
+    &__item-link {
+        display: inline-flex;
+        color: var(--ate-text-muted);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible { color: var(--ate-color-brand-blue-dark); }
+    }
+
+    &__link:focus-visible,
+    &__item-link:focus-visible {
+        outline: 2px solid var(--ate-color-brand-blue-dark);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+}
+
+// The themes are in the sidebar block: the metadata block's «Relación» row in
+// the main column would repeat them. script.js sets the dcterms-relation class;
+// without JavaScript the row simply stays.
+.item-body:has(.item-themes) .block-metadata .property.dcterms-relation {
+    display: none;
+}
