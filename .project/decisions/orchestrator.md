@@ -1272,6 +1272,20 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-09] PROPOSED — Cycle 8 #7: cleaner result card in faceted search
+
+**Context:** The cycle 8 entry [2026-12-03] did not include the result card. The meeting of 2026-11-30 did discuss it, while looking at the INTEF repository (minutes 00:27–00:30): the card shows the description and its relation to what was filtered (stage, level, area), «and nothing more». Today the AdvancedSearch card (`view/search/results.phtml`) shows the title, the REA seal (#2), the clamped description, the curriculum anchoring pill (`common/curriculum-anchor`, `CurriculumAnchor`) and the properties listed in the search configuration.
+
+**Decision:** Add item #7 to cycle 8. It is a request, not an accepted design, and it starts with a gate like the other items.
+
+| # | Item | Description | Gate before implementing | Status |
+|---|------|-------------|--------------------------|--------|
+| 7 | Cleaner result card (`resource item` in faceted search) | The card keeps the title, the REA seal, a short description, stage and level, area / subject, and the licence. The curriculum anchoring leaves the card. Open question for the owner: show only the stage, level and area that match the active filters (as INTEF does) or all of the resource's. The meeting did not settle it. | Cycle 7 #4 «Anclaje curricular agrupado en resultados» (PR #41) and the spec `.project/docs/specs/2026-09-01-anclaje-curricular-busqueda-facetada-design.md` put the anchoring on the card: the owner must revoke them in a new entry. `results.phtml` overrides the AdvancedSearch template and must be rebased when the module is updated. The search configuration decides which properties render: check what is configuration and what is template. Keep the seal placement of [2026-12-07] #2, the card's accessibility (heading level, link text) and the stable facet query semantics (AGENTS.md). | Pending (gate); «Área / materia» as a grouped value waits for OERManager TASK-087, after 1.0 |
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
@@ -1293,6 +1307,6 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 | #8 Revisión del `README.md` | ✅ Fusionado (PR #61) |
 | #9 Revisión profunda de seguridad | ✅ Fusionado (PR #60); fases 2 (CSP, scripts inline, fuentes) y 4 (instancia) quedan como plan en `.project/docs/security-review-2026-10.md` |
 | #10 Revisión profunda del código | ✅ Fusionado (PR #62); 23 de 42 hallazgos corregidos, el resto propuestos en `.project/docs/code-review-2026-10.md` |
-| Cycle 8 — channel launch (#1–#6) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80), #2 (`ReaSeal`, PR #81). In review: #4 («Temática» in the sidebar block; anchoring subject titles link to their materias_curso; axes limit waits for TASK-086). To reproduce: #1 (public mediateca). Blocked: #3 (TASK-086), #5 (name, logo, message) |
+| Cycle 8 — channel launch (#1–#7) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80), #2 (`ReaSeal`, PR #81). In review: #4 («Temática» in the sidebar block; anchoring subject titles link to their materias_curso; axes limit waits for TASK-086). To reproduce: #1 (public mediateca). Proposed: #7 (cleaner result card, gate on PR #41). Blocked: #3 (TASK-086), #5 (name, logo, message) |
 
 **Agente:** orchestrator
