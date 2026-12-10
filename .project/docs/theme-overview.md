@@ -99,7 +99,8 @@ unitarios no pueden ejecutarse desde otra rama sin ese andamiaje.
 `header.phtml` · `footer.phtml` · `banner.phtml` · `logos-bar.phtml` · `menu-drawer.phtml`
 (*inline*) · `user-bar.phtml` (*inline*) · `pagination.phtml` · `resource-values.phtml` ·
 `resource-type-badge.phtml` · `linked-resources.phtml` · `project-funding.phtml` ·
-`home-audience-rail.phtml` · `curriculum-anchor.phtml` · `numeric-integer.phtml` ·
+`home-audience-rail.phtml` · `curriculum-anchor-card.phtml` · `result-card-anchor.phtml` ·
+`result-card-themes.phtml` · `item-themes.phtml` · `rea-seal.phtml` · `numeric-integer.phtml` ·
 `numeric-duration.phtml` · `numeric-timestamp.phtml` · `numeric-data-types-advanced-search.phtml`
 
 ### Bloques de página (BlockPlus / Omeka)

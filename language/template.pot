@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: Omeka S Theme REA ATE\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-13 10:40+0000\n"
+"POT-Creation-Date: 2026-12-10 09:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,195 +17,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: view/layout/layout.phtml:65
-msgid "Skip to main content"
+#: helper/CurriculumAnchor.php:122
+msgid "Otros niveles"
 msgstr ""
 
-#: view/omeka/site/page/browse.phtml:5
-msgid "Pages"
-msgstr ""
-
-#: view/omeka/site/page/browse.phtml:14
-msgid "No pages found"
-msgstr ""
-
-#: view/omeka/site/item/search.phtml:7
-msgid "Advanced item search"
-msgstr ""
-
-#: view/omeka/site/item/search.phtml:14
-msgid "Search"
-msgstr ""
-
-#: view/omeka/site/item/search.phtml:15
-msgid "Reset"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:123
-#: view/omeka/site/item-set/browse.phtml:46
-#: view/omeka/site/media/browse.phtml:46
-#: view/common/block-layout/browse-preview.phtml:47
-msgid "Grid"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:124
-#: view/omeka/site/item-set/browse.phtml:47
-#: view/omeka/site/media/browse.phtml:47
-#: view/common/block-layout/browse-preview.phtml:48
-msgid "List"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:131
-msgid "Add new item"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:179 view/omeka/site/item/show.phtml:46
-msgid "Edit"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:180 view/omeka/site/item/show.phtml:47
-msgid "Add media"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:181 view/omeka/site/item/show.phtml:48
-msgid "Delete"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:187 view/omeka/site/item/show.phtml:54
-#: view/omeka/site/index/search.phtml:96
-#, php-format
-msgid "%s day ago"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:187 view/omeka/site/item/show.phtml:54
-#: view/omeka/site/index/search.phtml:96
-#, php-format
-msgid "%s days ago"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:223 view/omeka/site/item/browse.phtml:228
-#: view/omeka/site/item/show.phtml:123 view/omeka/site/item/show.phtml:127
-msgid "Confirm Delete"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:224 view/omeka/site/item/show.phtml:124
-msgid "Are you sure you want to delete the item"
-msgstr ""
-
-#: view/omeka/site/item/browse.phtml:226 view/omeka/site/item/show.phtml:126
-msgid "Cancel"
-msgstr ""
-
-#: view/omeka/site/index/search.phtml:25
-#, php-format
-msgid "Search results for “%s”"
-msgstr ""
-
-#: view/omeka/site/index/search.phtml:28
-msgid "No result found"
-msgstr ""
-
-#: view/omeka/site/index/search.phtml:114
-#, php-format
-msgid "View all results (%s total)"
-msgstr ""
-
-#: view/omeka/site/item-set/browse.phtml:39
-#: view/common/block-layout/item-with-metadata.phtml:62
-msgid "Item sets"
-msgstr ""
-
-#: view/omeka/site/item-set/browse.phtml:52
-#: view/omeka/site/media/browse.phtml:52 view/common/header.phtml:9
-msgid "Advanced search"
-msgstr ""
-
-#: view/omeka/site/item-set/browse.phtml:103
-msgid "item"
-msgstr ""
-
-#: view/omeka/site/media/browse.phtml:39
-#: view/common/block-layout/item-with-metadata.phtml:72
-#: view/common/resource-page-block-layout/media-list.phtml:8
-msgid "Media"
-msgstr ""
-
-#: view/omeka/site/media/show.phtml:66
-#, php-format
-msgid "Part of %s"
-msgstr ""
-
-#: view/common/block-layout/mapping-block-popup-content.phtml:14
-#, php-format
-msgid "Item: %s"
-msgstr ""
-
-#: view/common/block-layout/mapping-block-popup-content.phtml:19
-#, php-format
-msgid "Media: %s"
-msgstr ""
-
-#: view/common/block-layout/browse-preview.phtml:57
-msgid "[Untitled]"
-msgstr ""
-
-#: view/common/linked-resources.phtml:62
-msgid "Filter by resource type and property:"
-msgstr ""
-
-#: view/common/linked-resources.phtml:71
-#, php-format
-msgid "%s with \"%s: %s\""
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:7 view/common/numeric-integer.phtml:7
-#: view/common/numeric-duration.phtml:7
-#, php-format
-msgid "Invalid value: %s"
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:8
-msgid "Value must be a datetime"
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:13
-msgid "Year"
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:16
-msgid "Month"
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:19
-msgid "Day"
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:22 view/common/numeric-duration.phtml:22
-msgid "Time"
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:25
-msgid "Hour"
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:28
-msgid "Minute"
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:31
-msgid "Second"
-msgstr ""
-
-#: view/common/numeric-timestamp.phtml:34
-msgid "Offset"
-msgstr ""
-
-#: view/common/menu-drawer.phtml:2
-msgid "Close"
-msgstr ""
-
-#: view/common/menu-drawer.phtml:3 view/common/pagination.phtml:18
-msgid "Previous"
+#: helper/CurriculumAnchor.php:245
+msgid "Otros"
 msgstr ""
 
 #: view/common/advanced-search/has-media.phtml:3
@@ -222,6 +39,50 @@ msgstr ""
 
 #: view/common/advanced-search/has-media.phtml:8
 msgid "Select media presence…"
+msgstr ""
+
+#: view/common/advanced-search/ids.phtml:13
+msgid "Search by ID"
+msgstr ""
+
+#: view/common/advanced-search/ids.phtml:15
+msgid ""
+"Searches for resources by Omeka S ID. You can search for more than one ID by "
+"separating them by commas."
+msgstr ""
+
+#: view/common/advanced-search/item-sets.phtml:43
+msgid "Search by item set"
+msgstr ""
+
+#: view/common/advanced-search/item-sets.phtml:45
+msgid "Searches for items that are assigned to any of these item sets."
+msgstr ""
+
+#: view/common/advanced-search/item-sets.phtml:51
+msgid "Condition"
+msgstr ""
+
+#: view/common/advanced-search/item-sets.phtml:53
+msgid "In"
+msgstr ""
+
+#: view/common/advanced-search/item-sets.phtml:54
+msgid "Not in"
+msgstr ""
+
+#: view/common/advanced-search/item-sets.phtml:57
+msgid "Item Set"
+msgstr ""
+
+#: view/common/advanced-search/item-sets.phtml:68
+#: view/common/advanced-search/properties.phtml:102
+#: view/common/advanced-search/resource-class.phtml:44
+msgid "Remove value"
+msgstr ""
+
+#: view/common/advanced-search/item-sets.phtml:72
+msgid "Add new item set"
 msgstr ""
 
 #: view/common/advanced-search/properties.phtml:38
@@ -306,12 +167,6 @@ msgstr ""
 msgid "has no values"
 msgstr ""
 
-#: view/common/advanced-search/properties.phtml:102
-#: view/common/advanced-search/resource-class.phtml:44
-#: view/common/advanced-search/item-sets.phtml:68
-msgid "Remove value"
-msgstr ""
-
 #: view/common/advanced-search/properties.phtml:110
 msgid "Add new value"
 msgstr ""
@@ -330,44 +185,6 @@ msgstr ""
 
 #: view/common/advanced-search/resource-class.phtml:48
 msgid "Add new class"
-msgstr ""
-
-#: view/common/advanced-search/item-sets.phtml:43
-msgid "Search by item set"
-msgstr ""
-
-#: view/common/advanced-search/item-sets.phtml:45
-msgid "Searches for items that are assigned to any of these item sets."
-msgstr ""
-
-#: view/common/advanced-search/item-sets.phtml:51
-msgid "Condition"
-msgstr ""
-
-#: view/common/advanced-search/item-sets.phtml:53
-msgid "In"
-msgstr ""
-
-#: view/common/advanced-search/item-sets.phtml:54
-msgid "Not in"
-msgstr ""
-
-#: view/common/advanced-search/item-sets.phtml:57
-msgid "Item Set"
-msgstr ""
-
-#: view/common/advanced-search/item-sets.phtml:72
-msgid "Add new item set"
-msgstr ""
-
-#: view/common/advanced-search/ids.phtml:13
-msgid "Search by ID"
-msgstr ""
-
-#: view/common/advanced-search/ids.phtml:15
-msgid ""
-"Searches for resources by Omeka S ID. You can search for more than one ID by "
-"separating them by commas."
 msgstr ""
 
 #: view/common/advanced-search/sort.phtml:20
@@ -398,8 +215,159 @@ msgstr ""
 msgid "Sort order"
 msgstr ""
 
-#: view/common/footer.phtml:116
+#: view/common/block-layout/browse-preview.phtml:47
+#: view/omeka/site/item/browse.phtml:200 view/omeka/site/media/browse.phtml:46
+msgid "Grid"
+msgstr ""
+
+#: view/common/block-layout/browse-preview.phtml:48
+#: view/omeka/site/item/browse.phtml:201 view/omeka/site/media/browse.phtml:47
+msgid "List"
+msgstr ""
+
+#: view/common/block-layout/browse-preview.phtml:57
+#: view/search/results.phtml:48
+msgid "[Untitled]"
+msgstr ""
+
+#: view/common/block-layout/item-with-metadata.phtml:64
+msgid "Item sets"
+msgstr ""
+
+#: view/common/block-layout/item-with-metadata.phtml:74
+#: view/common/resource-page-block-layout/media-embeds.phtml:58
+#: view/common/resource-page-block-layout/media-list.phtml:8
+#: view/omeka/site/media/browse.phtml:39
+msgid "Media"
+msgstr ""
+
+#: view/common/block-layout/mapping-block-popup-content.phtml:14
+#, php-format
+msgid "Item: %s"
+msgstr ""
+
+#: view/common/block-layout/mapping-block-popup-content.phtml:19
+#, php-format
+msgid "Media: %s"
+msgstr ""
+
+#: view/common/curriculum-anchor-card.phtml:49
+#: view/common/result-card-anchor.phtml:53 view/search/results.phtml:254
+msgid "Anclaje curricular"
+msgstr ""
+
+#: view/common/curriculum-anchor-card.phtml:78
+#, php-format
+msgid "Detalle de %s:"
+msgstr ""
+
+#: view/common/footer.phtml:96
 msgid "Powered by Omeka S"
+msgstr ""
+
+#: view/common/header.phtml:10 view/omeka/site/media/browse.phtml:52
+msgid "Advanced search"
+msgstr ""
+
+#: view/common/header.phtml:44
+msgid "Abrir menú"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:37
+msgid "Recursos para enseñar"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:38
+msgid "Profesorado"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:39
+msgid "Secuencias, guías y materiales listos para llevar al aula."
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:40
+msgid "Explorar recursos"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:46
+msgid "Aprender por materias"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:47
+msgid "Alumnado"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:48
+msgid "Contenidos visuales e interactivos para descubrir y practicar."
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:49
+msgid "Descubrir recursos"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:55
+msgid "Acompañar el aprendizaje"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:56
+msgid "Familias"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:57
+msgid "Recursos accesibles para reforzar el trabajo en casa."
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:58
+msgid "Ver recursos"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:70
+msgid "Explora el repositorio según tu perfil"
+msgstr ""
+
+#: view/common/home-audience-rail.phtml:72
+msgid ""
+"Accesos directos para encontrar recursos, colecciones o búsquedas adaptadas "
+"a cada audiencia."
+msgstr ""
+
+#: view/common/item-license.phtml:10 view/search/results.phtml:201
+#: view/search/results.phtml:202
+msgid "Licencia"
+msgstr ""
+
+#: view/common/item-themes.phtml:50 view/common/result-card-themes.phtml:43
+#: view/omeka/site/item-set/browse.phtml:153
+msgid "Temática"
+msgstr ""
+
+#: view/common/item-themes.phtml:66 view/common/result-card-themes.phtml:50
+#, php-format
+msgid "Ver la ficha de %s"
+msgstr ""
+
+#: view/common/linked-resources.phtml:66 view/omeka/site/item/search.phtml:347
+msgid "Nivel educativo"
+msgstr ""
+
+#: view/common/linked-resources.phtml:72
+msgid "Materia"
+msgstr ""
+
+#: view/common/linked-resources.phtml:78 view/omeka/site/item/search.phtml:391
+msgid "Tipo de recurso"
+msgstr ""
+
+#: view/common/logos-bar.phtml:35
+msgid "Entidades colaboradoras"
+msgstr ""
+
+#: view/common/menu-drawer.phtml:5
+msgid "Close"
+msgstr ""
+
+#: view/common/menu-drawer.phtml:6 view/common/pagination.phtml:18
+msgid "Previous"
 msgstr ""
 
 #: view/common/numeric-data-types-advanced-search.phtml:14
@@ -430,56 +398,10 @@ msgstr ""
 msgid "Value is less than"
 msgstr ""
 
-#: view/common/resource-page-block-layout/linked-resources.phtml:12
-msgid "Expand all"
-msgstr ""
-
-#: view/common/resource-page-block-layout/linked-resources.phtml:13
-msgid "Collapse all"
-msgstr ""
-
-#: view/common/resource-page-block-layout/linked-resources.phtml:18
-msgid "Linked resources"
-msgstr ""
-
-#: view/common/resource-page-block-layout/media-embeds.phtml:42
-msgid "Files"
-msgstr ""
-
-#: view/common/resource-page-block-layout/media-embeds.phtml:53
-msgid "Download"
-msgstr ""
-
-#: view/common/resource-page-block-layout/media-embeds.phtml:66
-msgid "Other Media"
-msgstr ""
-
-#: view/common/numeric-integer.phtml:8
-msgid "Value must be an integer"
-msgstr ""
-
-#: view/common/numeric-integer.phtml:11
-msgid "Value"
-msgstr ""
-
-#: view/common/user-bar.phtml:14
-msgid "Logout"
-msgstr ""
-
-#: view/common/user-bar.phtml:37 view/common/user-bar.phtml:41
-msgid "Login"
-msgstr ""
-
-#: view/common/resource-values.phtml:75
-msgid "Private"
-msgstr ""
-
-#: view/common/resource-values.phtml:79
-msgid "Has annotation"
-msgstr ""
-
-#: view/common/resource-values.phtml:82
-msgid "Value Annotations"
+#: view/common/numeric-duration.phtml:7 view/common/numeric-integer.phtml:7
+#: view/common/numeric-timestamp.phtml:7
+#, php-format
+msgid "Invalid value: %s"
 msgstr ""
 
 #: view/common/numeric-duration.phtml:8
@@ -498,6 +420,10 @@ msgstr ""
 msgid "Days"
 msgstr ""
 
+#: view/common/numeric-duration.phtml:22 view/common/numeric-timestamp.phtml:22
+msgid "Time"
+msgstr ""
+
 #: view/common/numeric-duration.phtml:25
 msgid "Hours"
 msgstr ""
@@ -510,12 +436,53 @@ msgstr ""
 msgid "Seconds"
 msgstr ""
 
+#: view/common/numeric-integer.phtml:8
+msgid "Value must be an integer"
+msgstr ""
+
+#: view/common/numeric-integer.phtml:11
+msgid "Value"
+msgstr ""
+
+#: view/common/numeric-timestamp.phtml:8
+msgid "Value must be a datetime"
+msgstr ""
+
+#: view/common/numeric-timestamp.phtml:13
+msgid "Year"
+msgstr ""
+
+#: view/common/numeric-timestamp.phtml:16
+msgid "Month"
+msgstr ""
+
+#: view/common/numeric-timestamp.phtml:19
+msgid "Day"
+msgstr ""
+
+#: view/common/numeric-timestamp.phtml:25
+msgid "Hour"
+msgstr ""
+
+#: view/common/numeric-timestamp.phtml:28
+msgid "Minute"
+msgstr ""
+
+#: view/common/numeric-timestamp.phtml:31
+msgid "Second"
+msgstr ""
+
+#: view/common/numeric-timestamp.phtml:34
+msgid "Offset"
+msgstr ""
+
 #: view/common/pagination.phtml:11
 #, php-format
 msgid "%1$s–%2$s of %3$s"
 msgstr ""
 
 #: view/common/pagination.phtml:27 view/common/pagination.phtml:28
+#: view/search/facets-list.phtml:346
 msgid "Page"
 msgstr ""
 
@@ -536,110 +503,636 @@ msgstr ""
 msgid "0 results"
 msgstr ""
 
+#: view/common/project-funding.phtml:57 view/common/project-funding.phtml:60
+msgid "Proyecto cofinanciador"
+msgstr ""
+
+#: view/common/project-funding.phtml:69
+msgid "Logo del proyecto"
+msgstr ""
+
+#: view/common/project-funding.phtml:76
+msgid "Web del proyecto"
+msgstr ""
+
+#: view/common/project-funding.phtml:76
+msgid "Ficha del proyecto"
+msgstr ""
+
+#: view/common/rea-seal.phtml:18
+msgid "Recurso educativo abierto"
+msgstr ""
+
+#: view/common/resource-page-block-layout/linked-resources.phtml:15
+msgid "Linked resources"
+msgstr ""
+
+#: view/common/resource-page-block-layout/media-embeds.phtml:110
+msgid "Descargar"
+msgstr ""
+
+#: view/common/resource-page-block-layout/media-embeds.phtml:120
+msgid "Copy this text:"
+msgstr ""
+
+#: view/common/resource-page-block-layout/media-embeds.phtml:125
+msgid "Download the original file to your device."
+msgstr ""
+
+#: view/common/resource-page-block-layout/media-embeds.phtml:129
+msgid "Link copied"
+msgstr ""
+
+#: view/common/resource-page-block-layout/media-embeds.phtml:130
+msgid "Copy link"
+msgstr ""
+
+#: view/common/resource-page-block-layout/media-embeds.phtml:133
+msgid ""
+"Copy the direct link to this file, to share it by email, chat or social "
+"networks."
+msgstr ""
+
+#: view/common/resource-page-block-layout/media-embeds.phtml:137
+msgid "Embed code copied"
+msgstr ""
+
+#: view/common/resource-page-block-layout/media-embeds.phtml:138
+msgid "Copy embed code"
+msgstr ""
+
+#: view/common/resource-page-block-layout/media-embeds.phtml:141
+msgid ""
+"Copy the HTML code to embed this media in a WordPress blog (paste it into a "
+"Custom HTML block) or any other website."
+msgstr ""
+
+#: view/common/resource-values.phtml:86 view/search/results.phtml:133
+msgid "Private"
+msgstr ""
+
+#: view/common/resource-values.phtml:90
+msgid "Has annotation"
+msgstr ""
+
+#: view/common/resource-values.phtml:93
+msgid "Value Annotations"
+msgstr ""
+
+#: view/common/result-card-anchor.phtml:30
+#, php-format
+msgid "%d materia"
+msgstr ""
+
 #: view/common/user-bar.phtml:9
 msgid "Admin Panel"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:30
-msgid "Recursos para enseñar"
+#: view/common/user-bar.phtml:14
+msgid "Logout"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:31
-msgid "Profesorado"
+#: view/common/user-bar.phtml:37 view/common/user-bar.phtml:41
+msgid "Login"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:32
-msgid "Secuencias, guías y materiales listos para llevar al aula."
+#: view/layout/layout.phtml:135
+msgid "Skip to main content"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:33
-msgid "Explorar recursos"
+#: view/omeka/site/index/search.phtml:44
+#, php-format
+msgid "Resultados para \"%s\""
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:39
-msgid "Aprender por materias"
+#: view/omeka/site/index/search.phtml:46 view/omeka/site/item/browse.phtml:187
+#: view/omeka/site/item/search.phtml:325
+msgid "Buscar"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:40
-msgid "Alumnado"
+#: view/omeka/site/index/search.phtml:52
+#, php-format
+msgid "%s recurso encontrado"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:41
-msgid "Contenidos visuales e interactivos para descubrir y practicar."
+#: view/omeka/site/index/search.phtml:52
+#, php-format
+msgid "%s recursos encontrados"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:42
-msgid "Descubrir recursos"
+#: view/omeka/site/index/search.phtml:61
+msgid "Introduce un término de búsqueda."
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:48
-msgid "Acompañar el aprendizaje"
+#: view/omeka/site/index/search.phtml:64
+msgid "No result found"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:49
-msgid "Familias"
+#: view/omeka/site/index/search.phtml:134 view/omeka/site/item/browse.phtml:300
+#: view/omeka/site/item/browse.phtml:370 view/omeka/site/item/show.phtml:203
+#, php-format
+msgid "%s day ago"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:50
-msgid "Recursos accesibles para reforzar el trabajo en casa."
+#: view/omeka/site/index/search.phtml:148
+#, php-format
+msgid "Ver todos los resultados (%s recursos)"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:51
-msgid "Ver recursos"
+#: view/omeka/site/index/search.phtml:171
+#, php-format
+msgid "Ver todos (%s)"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:63
-msgid "Explora el repositorio según tu perfil"
+#: view/omeka/site/item-set/browse.phtml:117
+#: view/omeka/site/item/search.phtml:469
+msgid "Colecciones"
 msgstr ""
 
-#: view/common/home-audience-rail.phtml:65
-msgid "Accesos directos para encontrar recursos, colecciones o búsquedas adaptadas a cada audiencia."
+#: view/omeka/site/item-set/browse.phtml:118
+msgid "Recursos agrupados por colección temática."
 msgstr ""
 
-#: view/common/logos-bar.phtml:31
-msgid "Entidades colaboradoras"
+#: view/omeka/site/item-set/browse.phtml:122
+msgid "Filtrar colecciones"
 msgstr ""
 
-#: view/common/resource-values.phtml:36
-msgid "Teaches"
+#: view/omeka/site/item-set/browse.phtml:125
+msgid "Filtrar"
 msgstr ""
 
-#: view/omeka/site/item/browse.phtml
+#: view/omeka/site/item-set/browse.phtml:130
+msgid "Filtrar por etapa"
+msgstr ""
+
+#: view/omeka/site/item-set/browse.phtml:131
+msgid "Etapa"
+msgstr ""
+
+#: view/omeka/site/item-set/browse.phtml:141
+msgid "Filtrar por nivel"
+msgstr ""
+
+#: view/omeka/site/item-set/browse.phtml:142
+msgid "Nivel"
+msgstr ""
+
+#: view/omeka/site/item-set/browse.phtml:152
+msgid "Filtrar por temática"
+msgstr ""
+
+#: view/omeka/site/item-set/browse.phtml:163
+msgid "Limpiar"
+msgstr ""
+
+#: view/omeka/site/item-set/browse.phtml:172
+msgid "colecciones"
+msgstr ""
+
+#: view/omeka/site/item-set/browse.phtml:210
+#: view/omeka/site/item/browse.phtml:194
+msgid "recursos"
+msgstr ""
+
+#: view/omeka/site/item-set/browse.phtml:219
+msgid "Ver colección"
+msgstr ""
+
+#: view/omeka/site/item-set/browse.phtml:230
+msgid "No hay colecciones que coincidan con los filtros seleccionados."
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml:151
+msgid "Recursos"
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml:154
+msgid "Explora los recursos de esta colección."
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml:155
+msgid "Catálogo completo del canal REA."
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml:173 view/omeka/site/item/browse.phtml:174
+#: view/omeka/site/item/search.phtml:614
+msgid "Buscar recursos"
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml:181
+msgid "Buscar recursos, materias o niveles"
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml:199
+msgid "Cambiar modo de visualización"
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml:210 view/omeka/site/item/browse.phtml:212
+#: view/omeka/site/item/browse.phtml:215
+msgid "Add new item"
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml:287 view/omeka/site/item/browse.phtml:349
+#, php-format
 msgid "%s min"
 msgstr ""
 
-#: view/common/resource-page-block-layout/media-embeds.phtml
-msgid "Copy this text:"
+#: view/omeka/site/item/browse.phtml:307 view/omeka/site/item/browse.phtml:377
+#: view/omeka/site/item/show.phtml:212 view/omeka/site/item/show.phtml:213
+msgid "Edit"
 msgstr ""
 
-#: view/common/resource-page-block-layout/media-embeds.phtml
-msgid "Download the original file to your device."
+#: view/omeka/site/item/browse.phtml:310 view/omeka/site/item/browse.phtml:380
+#: view/omeka/site/item/show.phtml:218 view/omeka/site/item/show.phtml:219
+msgid "Add media"
 msgstr ""
 
-#: view/common/resource-page-block-layout/media-embeds.phtml
-msgid "Link copied"
+#: view/omeka/site/item/browse.phtml:313 view/omeka/site/item/browse.phtml:383
+#: view/omeka/site/item/show.phtml:225 view/omeka/site/item/show.phtml:226
+msgid "Delete"
 msgstr ""
 
-#: view/common/resource-page-block-layout/media-embeds.phtml
-msgid "Copy link"
+#: view/omeka/site/item/browse.phtml:415 view/omeka/site/item/browse.phtml:419
+#: view/omeka/site/item/show.phtml:290 view/omeka/site/item/show.phtml:294
+msgid "Confirm Delete"
 msgstr ""
 
-#: view/common/resource-page-block-layout/media-embeds.phtml
-msgid "Copy the direct link to this file, to share it by email, chat or social networks."
+#: view/omeka/site/item/browse.phtml:416 view/omeka/site/item/show.phtml:291
+msgid "Are you sure you want to delete the item"
 msgstr ""
 
-#: view/common/resource-page-block-layout/media-embeds.phtml
-msgid "Embed code copied"
+#: view/omeka/site/item/browse.phtml:418 view/omeka/site/item/show.phtml:293
+msgid "Cancel"
 msgstr ""
 
-#: view/common/resource-page-block-layout/media-embeds.phtml
-msgid "Copy embed code"
+#: view/omeka/site/item/search.phtml:269
+msgid "Recursos Educativos Abiertos"
 msgstr ""
 
-#: view/common/resource-page-block-layout/media-embeds.phtml
-msgid "Copy the HTML code to embed this media in a WordPress blog (paste it into a Custom HTML block) or any other website."
+#: view/omeka/site/item/search.phtml:271
+msgid "Búsqueda avanzada de"
 msgstr ""
 
-#: view/search/facets-list.phtml:35
+#: view/omeka/site/item/search.phtml:272
+msgid "recursos educativos"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:279
+msgid "recursos disponibles"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:299
+msgid "Buscando dentro de"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:301
+msgid "Recursos de aprendizaje"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:312
+msgid "Búsqueda por texto"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:314
+msgid ""
+"Escribe una palabra clave, un título, un autor o una frase exacta entre "
+"comillas."
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:323
+msgid "P. ej. «ecosistemas de Canarias» o «laurisilva»…"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:336
+msgid "Filtros principales"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:339
+msgid "Acota por nivel, tipo, materia y colección"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:348 view/omeka/site/item/search.phtml:392
+msgid "Uno o varios"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:418
+msgid "Materia o tema"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:419 view/omeka/site/item/search.phtml:523
+msgid "Una o varias"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:427
+msgid "Seleccionar materia"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:428
+msgid "Seleccionar materia…"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:454 view/omeka/site/item/search.phtml:496
+msgid "Quitar"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:470
+msgid "Filtrar por colección"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:478 view/omeka/site/item/search.phtml:479
+msgid "Seleccionar colección…"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:512
+msgid "Más filtros"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:522
+msgid "Audiencia destinataria"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:546
+msgid "Duración estimada"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:547
+msgid "Minutos"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:551
+msgid "De"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:558
+msgid "a"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:565
+msgid "min"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:574
+msgid "Ordenar resultados"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:575
+msgid "Campo y sentido"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:580
+msgid "Ordenar por"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:581
+msgid "Relevancia"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:582
+msgid "Título"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:583
+msgid "Fecha de creación"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:584
+msgid "Última modificación"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:588
+msgid "Sentido"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:589
+msgid "Descendente"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:590
+msgid "Ascendente"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:605
+msgid "Pulsa"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:605
+msgid "en cualquier campo para buscar"
+msgstr ""
+
+#: view/omeka/site/item/search.phtml:610
+msgid "Restablecer"
+msgstr ""
+
+#: view/omeka/site/media/show.phtml:66
+#, php-format
+msgid "Part of %s"
+msgstr ""
+
+#: view/omeka/site/page/browse.phtml:5
+msgid "Pages"
+msgstr ""
+
+#: view/omeka/site/page/browse.phtml:14
+msgid "No pages found"
+msgstr ""
+
+#: view/search/facets-list.phtml:242
+msgid "Submit"
+msgstr ""
+
+#: view/search/facets-list.phtml:259
+msgid "Collapse"
+msgstr ""
+
+#: view/search/facets-list.phtml:259
+msgid "Expand"
+msgstr ""
+
+#: view/search/facets-list.phtml:346
+msgid "See more"
+msgstr ""
+
+#: view/search/facets-list.phtml:346
+msgid "See less"
+msgstr ""
+
+#: view/search/facets-list.phtml:346
+msgid "Previous page"
+msgstr ""
+
+#: view/search/facets-list.phtml:346
+msgid "Next page"
+msgstr ""
+
+#: view/search/results.phtml:62
+msgid "No media"
+msgstr ""
+
+#: view/search/results.phtml:189
+msgid "Cursos"
+msgstr ""
+
+#: view/search/search.phtml:127
+msgid "Breadcrumbs"
+msgstr ""
+
+#: view/search/search.phtml:130
+msgid "Home"
+msgstr ""
+
+#: view/search/search.phtml:133
+msgid "Collections"
+msgstr ""
+
+#: view/search/search.phtml:140 view/search/search.phtml:187
+msgid "Search"
+msgstr ""
+
+#: view/search/search.phtml:158
+msgid "Item set"
+msgstr ""
+
+#: view/search/search.phtml:163
+msgid "Items"
+msgstr ""
+
+#: view/search/search.phtml:171
+msgid "Browse item sets"
+msgstr ""
+
+#: view/search/search.phtml:174 view/search/search.phtml:190
+msgid "Search results"
+msgstr ""
+
+#: view/search/search.phtml:175 view/search/search.phtml:191
+msgid "No results"
+msgstr ""
+
+#: view/search/search.phtml:224
+#, php-format
+msgid "%1$d %2$s"
+msgstr ""
+
+#: view/search/search.phtml:259
+msgid "Fill a query and get results."
+msgstr ""
+
+#: view/search/search.phtml:261
+msgid "This item set has no items."
+msgstr ""
+
+#: view/search/search.phtml:268
+msgid "The query returned no results"
+msgstr ""
+
+#: helper/LicenseBadge.php:28
+msgid "Uso libre, sin condiciones"
+msgstr ""
+
+#: helper/LicenseBadge.php:31
+msgid "Reutilizable citando la autoría"
+msgstr ""
+
+#: helper/LicenseBadge.php:34
+msgid "Citando la autoría y con la misma licencia"
+msgstr ""
+
+#: helper/LicenseBadge.php:37
+msgid "Uso no comercial, citando la autoría"
+msgstr ""
+
+#: helper/LicenseBadge.php:42
+msgid "Uso no comercial, citando la autoría y con la misma licencia"
+msgstr ""
+
+#: view/common/advanced-search/properties.phtml:79
+msgid "[Any Property]"
+msgstr ""
+
+#: view/common/curriculum-anchor-card.phtml:17
+msgid "%d criterios"
+msgstr ""
+
+#: view/common/curriculum-anchor-card.phtml:19
+msgid "%d saberes"
+msgstr ""
+
+#: view/common/resource-page-block-layout/block.phtml:33
+msgid "Criterios de evaluación"
+msgstr ""
+
+#: view/common/resource-page-block-layout/block.phtml:34
+msgid "Saberes básicos"
+msgstr ""
+
+#: view/common/resource-page-block-layout/block.phtml:38
+msgid "Uso educativo"
+msgstr ""
+
+#: view/common/resource-page-block-layout/block.phtml:39
+msgid "Destinatarios"
+msgstr ""
+
+#: view/common/resource-page-block-layout/block.phtml:40
+msgid "Tiempo estimado"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Advanced item search"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Reset"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "%s days ago"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Search results for \"%s\""
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "View all results (%s total)"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "item"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Filter by resource type and property:"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "%s with \"%s: %s\""
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Expand all"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Collapse all"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Files"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Download"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Other Media"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
+msgid "Teaches"
+msgstr ""
+
+#. Not in the theme sources: module templates or dynamic labels use it.
 msgid "Refine search"
 msgstr ""
