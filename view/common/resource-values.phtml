@@ -1,7 +1,6 @@
 <?php
 $translate = $this->plugin('translate');
 $escape = $this->plugin('escapeHtml');
-$decoration = $this->themeSetting('image_decoration');
 
 if ($this->status()->isSiteRequest()) {
     $labelInfo = $this->siteSetting('property_label_information');
@@ -61,10 +60,6 @@ foreach ($values as $term => $propertyData):
             if ($linkedResource) {
                 $class[] = 'resource';
                 $class[] = $escape($linkedResource->resourceName());
-
-                if ('media' == $linkedResource->resourceName() && is_array($decoration) && in_array('media', $decoration)) {
-                    $class[] = 'decoration decoration--thumbnail';
-                }
             } elseif ('uri' == $valueType) {
                 $class[] = 'uri';
             }

@@ -158,10 +158,6 @@
                 margin: 0px 15px;
                 position: relative;
 
-                .main-header--center & {
-                    margin: 20px 15px;
-                }
-
                 &::after { //link underline (hidden)
                     content: "";
                     position: absolute;

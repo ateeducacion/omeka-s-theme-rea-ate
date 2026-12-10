@@ -1342,6 +1342,39 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-10] ACCEPTED — Cycle 8 #8: theme settings reviewed
+
+**Context:** The audit of item #8 [2026-12-10] checked the 52 settings of `config/theme.ini`. Every one was read by a template or helper, and none was read without being declared. The labels mixed English and Spanish, and several settings came from the Freedom theme or no longer fit the design.
+
+**Decision:** The owner approved:
+
+- **Removed (4 settings):**
+  - `header_layout`: the header is always inline.
+  - `image_decoration`: a decorative border from Freedom, outside the ATE design, applied in 11 templates.
+  - `resource_tags`: type and class tags from Freedom, now covered by the LRMI type badge. The `ResourceTags` helper and its styles go with it.
+  - `anclaje_div_class`: a developer setting the styles depend on. The class is now fixed (`anclaje-curricular`).
+- **Spanish labels, help texts, options, groups and region names.** Groups:
+  - «Ajustes generales», «Cabecera», «Banner», «Pie de página», «Barra de logos»;
+  - «Portada: enlaces por audiencia», «Listados»;
+  - «Anclaje curricular y bloque lateral de la ficha», «Búsqueda avanzada: facetas».
+- **Regrouped:** `curriculum_anchor_subject_property` and `curriculum_anchor_level_property` move to the anchoring group, since they drive the item page and the result card, not only search.
+- **Corrected help texts:**
+  - logo: shown at most 52 px high, 44 px on phones;
+  - footer logo: must contrast with the secondary colour;
+  - listings and truncation: they do not affect the faceted search;
+  - block properties: «Temática» shows regardless of the list.
+- **New secondary default: `#DDE7F4`,** a soft tint of the brand blue. The footer, the mega menu, the page actions bar and the tooltips sit on it, and `ContrastColor` picks dark text (about 10:1). It applies only to sites that never saved the setting; the code fallback in `layout.phtml` matches `theme.ini`.
+
+**Consequences:**
+
+- Saved values of the removed settings stay in the database, unread.
+- Banner, audience and facet settings stay until #5 and #3 decide.
+- `theme.ini` now has 48 settings in 9 groups.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
@@ -1363,6 +1396,6 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 | #8 Revisión del `README.md` | ✅ Fusionado (PR #61) |
 | #9 Revisión profunda de seguridad | ✅ Fusionado (PR #60); fases 2 (CSP, scripts inline, fuentes) y 4 (instancia) quedan como plan en `.project/docs/security-review-2026-10.md` |
 | #10 Revisión profunda del código | ✅ Fusionado (PR #62); 23 de 42 hallazgos corregidos, el resto propuestos en `.project/docs/code-review-2026-10.md` |
-| Cycle 8 — channel launch (#1–#8) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80), #2 (`ReaSeal`, PR #81), #4 («Temática» in the sidebar block, subject titles link to their materias_curso, PR #82; axes limit waits for TASK-086), #7 (result card, PR #84). Cancelled: #1 (the serif font comes from the eXeLearning module, outside the theme). Pending: #8 (review of the theme settings page). Blocked: #3 (TASK-086), #5 (name, logo, message) |
+| Cycle 8 — channel launch (#1–#8) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80), #2 (`ReaSeal`, PR #81), #4 («Temática» in the sidebar block, subject titles link to their materias_curso, PR #82; axes limit waits for TASK-086), #7 (result card, PR #84). Cancelled: #1 (the serif font comes from the eXeLearning module, outside the theme). In review: #8 (theme settings: 4 removed, Spanish labels, soft secondary default). Blocked: #3 (TASK-086), #5 (name, logo, message) |
 
 **Agente:** orchestrator

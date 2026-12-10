@@ -1,6 +1,5 @@
 <?php
 $resourceMedia = $resource->media();
-$decoration = $this->themeSetting('image_decoration');
 
 $escape = $this->plugin('escapeHtml');
 $escAttr = $this->plugin('escapeHtmlAttr');
@@ -54,7 +53,7 @@ foreach ($resourceMedia as $media) {
 }
 ?>
 <?php if ($resourceMedia): ?>
-<div class="media-embeds <?php echo is_array($decoration) && in_array('media', $decoration) ? 'decoration' : ''; ?>">
+<div class="media-embeds">
     <h3 class="item-media-label"><?php echo $this->translate('Media'); ?></h3>
     <div class="media-grid masonry-grid">
         <?php foreach ($resourceMedia as $media): ?>

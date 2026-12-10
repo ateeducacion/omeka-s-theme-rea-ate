@@ -63,11 +63,6 @@
                         resource.classList.toggle('resource-row');
                     }
 
-                    const thumbnailWithDecoration = resource.querySelector('.resource__thumbnail.decoration');
-                    if (thumbnailWithDecoration) {
-                        thumbnailWithDecoration.classList.toggle('decoration--thumbnail');
-                    }
-                        
                     const resourceMeta = resource.querySelector('.resource-meta');
                     if (resourceMeta) {
                         resourceMeta.classList.toggle('media-object-section');

@@ -9,7 +9,8 @@ $translate = $this->plugin('translate');
 
 // Free-text setting landing in a class attribute: restrict it to valid CSS class
 // syntax so it cannot smuggle extra attributes or classes into the markup.
-$divClass = $this->plugin('CssToken')->cssClass($this->themeSetting('anclaje_div_class'), 'anclaje-curricular');
+// The styles target this class: it is no longer a setting (cycle 8 #8).
+$divClass = 'anclaje-curricular';
 // themeSetting() returns null until the theme form is saved (theme.ini only fills the
 // form), so fall back to the same LRMI list as config/theme.ini. A saved empty value
 // still turns the block off.

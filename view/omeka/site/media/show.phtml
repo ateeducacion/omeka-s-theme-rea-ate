@@ -18,7 +18,6 @@ $rightSidebarBlockContent = $this->resourcePageBlocks($media, 'right');
 $rightSidebarHasBlocks = $rightSidebarBlockContent->hasBlocks();
 ?>
 
-<?php echo $this->ResourceTags($media); ?>
 <?php echo $this->pageTitle($media->displayTitle(null, $valueLang), 1); ?>
 
 <?php $this->trigger('view.show.before'); ?>

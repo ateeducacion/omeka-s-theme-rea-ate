@@ -7,14 +7,17 @@ $cssToken = $this->plugin('CssToken');
 // escaping: a value such as "red;}</style><script>…" would close the block. Each one is
 // validated against the grammar it is meant to follow, falling back to the default.
 // Allowlists mirror the value_options declared in config/theme.ini.
-$header_layout = $cssToken->keyword($this->themeSetting('header_layout'), ['inline', 'center'], 'inline');
-$body_class = 'main-header--' . $header_layout;
+// The header is always inline (logo, title and menu on one row); the
+// «centered» layout setting was removed in cycle 8 #8.
+$body_class = 'main-header--inline';
 $bannerHeightMobile = $cssToken->length($this->themeSetting('banner_height_mobile'), '');
 $bannerHeading = $this->themeSetting('banner_heading');
 $bannerDescription = $this->themeSetting('banner_description');
 $bannerHeightProperty = $bannerHeading || $bannerDescription ? 'min-height' : 'height';
 $primaryColor = $cssToken->color($this->themeSetting('primary_color'), '#0C2C84');
-$secondaryColor = $cssToken->color($this->themeSetting('secondary_color'), '#0C2C84');
+// Soft brand-blue tint (cycle 8 #8): the footer, the mega menu and the tooltips
+// sit on it, with the text colour picked by ContrastColor.
+$secondaryColor = $cssToken->color($this->themeSetting('secondary_color'), '#DDE7F4');
 $accentColor = $cssToken->color($this->themeSetting('accent_color'), '#0768AC');
 
 $normalizePath = static function (?string $path): string {
