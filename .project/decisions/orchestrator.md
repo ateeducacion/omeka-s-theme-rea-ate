@@ -1313,6 +1313,35 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-10] ACCEPTED — Cycle 8 #1 cancelled: the serif font comes from the eXeLearning module
+
+**Context:** Item #1 of cycle 8 [2026-12-03] reported a serif font and cropped images on the public mediateca. Its gate asked for the site, theme and browser before code. The theme only declares `'Inter', sans-serif`, so a failed font load falls back to a sans-serif face, never a serif one. The 0.14.0 release did not change any image-cropping rule.
+
+**Decision:** The owner cancels #1. The serif font is how the eXeLearning module renders the resources it shows, which is outside this theme. The font size and the cropped images were part of the same report and close with it.
+
+**Consequences:** No code change in this repository. If the rendering of eXeLearning packages needs fixing, it belongs to the eXeLearning module.
+
+**Agent:** orchestrator
+
+---
+
+## [2026-12-10] PROPOSED — Cycle 8 #8: review of the theme settings page
+
+**Context:** `config/theme.ini` declares 52 settings in 11 groups: General, Header, Banner, Footer, Logos Bar (16), Image Settings, Resource Tags, Home Audience Links, Browse Settings, «Bloque: Anclaje Curricular» and Advanced Search Settings. They were added cycle by cycle, and several features have since moved on:
+- the anchoring now has its own helper defaults (`CurriculumAnchor::anchorTerms()`);
+- the result card and the item page were redesigned in cycle 8;
+- the home page may drop the audience shortcuts (#5).
+
+**Decision:** Add item #8 to cycle 8. It is a request, not an accepted design, and it starts with a gate like the other items.
+
+| # | Item | Description | Gate before implementing | Status |
+|---|------|-------------|--------------------------|--------|
+| 8 | Review of the theme settings page | Check every setting of `config/theme.ini` against the current project: whether a template or helper still reads it, whether it still makes sense after cycles 7 and 8, whether its label, help text and default are right, and whether its group and order are clear for a site administrator. The output is a table, one row per setting, with a proposal for each one: keep, reword, regroup, change its default, or remove. Each proposal is the owner's to approve before code. | Settings already saved stay in the site's database: removing a setting must leave every template working with its code default, as `CurriculumAnchor::anchorTerms()` does for the never-saved case. Check usage in `view/`, `helper/` and `asset/js/`, and the sites that use the theme (rea-ate, and any other that shares it). Settings tied to blocked items wait for their decision: «Home Audience Links» for #5, and the facet settings for #3. The `--ate-*` settings and the progressive-enhancement baseline stay (AGENTS.md). Labels follow the product language (Spanish); the current group names mix English and Spanish. | Pending (audit can start) |
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
@@ -1334,6 +1363,6 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 | #8 Revisión del `README.md` | ✅ Fusionado (PR #61) |
 | #9 Revisión profunda de seguridad | ✅ Fusionado (PR #60); fases 2 (CSP, scripts inline, fuentes) y 4 (instancia) quedan como plan en `.project/docs/security-review-2026-10.md` |
 | #10 Revisión profunda del código | ✅ Fusionado (PR #62); 23 de 42 hallazgos corregidos, el resto propuestos en `.project/docs/code-review-2026-10.md` |
-| Cycle 8 — channel launch (#1–#7) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80), #2 (`ReaSeal`, PR #81), #4 («Temática» in the sidebar block, subject titles link to their materias_curso, PR #82; axes limit waits for TASK-086). In review: #7 (result card: courses and licence visible, «Temática» as on the item page, anchoring folded by subject). To reproduce: #1 (public mediateca). Blocked: #3 (TASK-086), #5 (name, logo, message) |
+| Cycle 8 — channel launch (#1–#8) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80), #2 (`ReaSeal`, PR #81), #4 («Temática» in the sidebar block, subject titles link to their materias_curso, PR #82; axes limit waits for TASK-086), #7 (result card, PR #84). Cancelled: #1 (the serif font comes from the eXeLearning module, outside the theme). Pending: #8 (review of the theme settings page). Blocked: #3 (TASK-086), #5 (name, logo, message) |
 
 **Agente:** orchestrator
