@@ -1286,6 +1286,33 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-09] ACCEPTED — Cycle 8 #7: gate and result card
+
+**Context:** Item #7 [2026-12-09] (PROPOSED) asked the owner three questions before code. The card (`view/search/results.phtml`) showed, from the search configuration: the «subject › courses» pill, the type, «Relación» (with the «+» info button), the saberes básicos and the duration. It did not show the licence. After a first review, the owner also asked the card to match the item page.
+
+**Decision:**
+
+- **Visible part:** title, REA seal, licence, courses, description, «Temática», and the other configured rows (type, duration).
+  - **Courses, not subjects.** The courses line keeps the anchoring pill without its subject segment. Each course still searches its resources. `CurriculumAnchor::courses()` merges the rows and keeps stage order.
+  - **Licence: a short badge** («CC BY-NC-SA 4.0») from `LicenseBadge`, in the meta group of the title row. Only a recognised Creative Commons URI gets it; any other licence keeps its configured row.
+  - **Values: all of the resource's**, not only those that match the active filters.
+- **«Temática» as on the item page.** `dcterms:relation` is labelled «Temática»: each theme links to its resources, keeps the icon to the axis item, and its definition shows in the shared `.curriculum-card__tip` tooltip (Esc closes it). The «+» info button is gone (`common/result-card-themes.phtml`).
+- **Curriculum anchoring: folded, not removed.** This amends cycle 7 #4 (PR #41) without revoking it.
+  - A native `<details>` «Anclaje curricular», last in the card, holds one tile per materia-curso, as the item page groups them: the subject links to its resources, followed by its courses, then each aligned term with its codes. The statement of each code is its tooltip (`common/result-card-anchor.phtml`).
+  - Its summary counts what it holds («1 materia, 2 saberes»), and the chevron sits next to the text, not at the card edge.
+  - The aligned terms render only if the search configuration lists them. Without the anchoring (no subject term in the configuration), they fold as plain rows.
+  - `CurriculumAnchor::primeAligned()` loads the page's saberes and criterios in one batch.
+
+**Consequences:**
+
+- On phones, a long saber básico chip spilled out of the card: `max-width: 100%` was measured without the chip's padding. The chip now uses `box-sizing: border-box`.
+- The new msgids («Licencia», «Anclaje curricular», «Cursos», «%d materia», «%d saber», «%d criterio») join the pending i18n refresh.
+- «Área / materia» as a grouped value still waits for OERManager TASK-087.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
@@ -1307,6 +1334,6 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 | #8 Revisión del `README.md` | ✅ Fusionado (PR #61) |
 | #9 Revisión profunda de seguridad | ✅ Fusionado (PR #60); fases 2 (CSP, scripts inline, fuentes) y 4 (instancia) quedan como plan en `.project/docs/security-review-2026-10.md` |
 | #10 Revisión profunda del código | ✅ Fusionado (PR #62); 23 de 42 hallazgos corregidos, el resto propuestos en `.project/docs/code-review-2026-10.md` |
-| Cycle 8 — channel launch (#1–#7) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80), #2 (`ReaSeal`, PR #81). In review: #4 («Temática» in the sidebar block; anchoring subject titles link to their materias_curso; axes limit waits for TASK-086). To reproduce: #1 (public mediateca). Proposed: #7 (cleaner result card, gate on PR #41). Blocked: #3 (TASK-086), #5 (name, logo, message) |
+| Cycle 8 — channel launch (#1–#7) | 🔵 Started on 2026-12-07. Merged: #6 (`DownloadName`, PR #80), #2 (`ReaSeal`, PR #81), #4 («Temática» in the sidebar block, subject titles link to their materias_curso, PR #82; axes limit waits for TASK-086). In review: #7 (result card: courses and licence visible, «Temática» as on the item page, anchoring folded by subject). To reproduce: #1 (public mediateca). Blocked: #3 (TASK-086), #5 (name, logo, message) |
 
 **Agente:** orchestrator

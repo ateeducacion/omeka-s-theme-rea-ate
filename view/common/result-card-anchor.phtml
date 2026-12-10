@@ -1,0 +1,92 @@
+<?php
+/**
+ * Folded curriculum anchoring of a search result card (view/search/results.phtml),
+ * grouped by materia-curso as on the item page (curriculum-anchor-card.phtml):
+ * one tile per subject with its courses and its aligned codes. Each code
+ * searches its resources and shows its statement in the shared tooltip.
+ *
+ * @var array  $rows          Rows of CurriculumAnchor::alignment()
+ * @var array  $alignedTerms  [term => [singular, plural count msgids]]
+ * @var string $idPrefix      Unique per card: several cards share a page.
+ */
+$escape     = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$translate  = $this->plugin('translate');
+
+if (!$rows) {
+    return;
+}
+// What the summary counts: «1 materia, 2 saberes, 3 criterios».
+$subjects = 0;
+$totals = [];
+foreach ($rows as $row) {
+    $subjects += $row['orphan'] ? 0 : 1;
+    foreach ($row['aligned'] ?? [] as $term => $entries) {
+        $totals[$term] = ($totals[$term] ?? 0) + count($entries);
+    }
+}
+$counts = [];
+if ($subjects) {
+    $counts[] = sprintf($translate($subjects === 1 ? '%d materia' : '%d materias'), $subjects); // @translate
+}
+foreach ($totals as $term => $n) {
+    $words = $alignedTerms[$term] ?? null;
+    $counts[] = $words
+        ? sprintf($translate($words[$n === 1 ? 0 : 1]), $n)
+        : $translate($term) . ' (' . $n . ')';
+}
+
+// Term headings, as the item page names them.
+$termLabels = [
+    'lrmi:teaches'    => 'Saberes básicos',         // @translate
+    'schema:teaches'  => 'Saberes básicos',
+    'lrmi:assesses'   => 'Criterios de evaluación', // @translate
+    'schema:assesses' => 'Criterios de evaluación',
+];
+
+$this->headScript()->appendFile($this->assetUrl('js/curriculum-anchor.js'), 'text/javascript', ['defer' => 'defer']);
+$tipIndex = 0;
+?>
+<details class="resource-alignment">
+    <summary class="resource-alignment__toggle">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span class="resource-alignment__label"><?php echo $escape($translate('Anclaje curricular')); ?></span>
+        <span class="resource-alignment__count"><?php echo $escape(implode(', ', $counts)); ?></span>
+        <span class="resource-alignment__chevron material-symbols-outlined" aria-hidden="true">expand_more</span>
+    </summary>
+    <ul class="anchor-tiles">
+        <?php foreach ($rows as $row):
+            $aligned = $row['aligned'] ?? [];
+            if (!$aligned && !$row['levels']) {
+                continue;
+            }
+            $subjectUrl = $row['subjectUrl'] ?? null;
+        ?>
+        <li class="anchor-tile<?php echo $row['orphan'] ? ' anchor-tile--orphan' : ''; ?>">
+            <div class="anchor-tile__head">
+                <?php if ($subjectUrl): ?>
+                <a class="anchor-tile__subject" href="<?php echo $escapeAttr($subjectUrl); ?>"><?php echo $escape($row['label']); ?></a>
+                <?php else: ?>
+                <span class="anchor-tile__subject"><?php echo $escape($row['label']); ?></span>
+                <?php endif; ?>
+                <?php if ($row['levels']): ?>
+                <span class="anchor-tile__courses"><?php echo $escape(implode(', ', array_column($row['levels'], 'label'))); ?></span>
+                <?php endif; ?>
+            </div>
+            <?php foreach ($aligned as $term => $entries): ?>
+            <div class="anchor-tile__term">
+                <span class="anchor-tile__term-label"><?php echo $escape($translate($termLabels[$term] ?? $term)); ?></span>
+                <ul class="anchor-tile__codes">
+                    <?php foreach ($entries as $entry):
+                        $tipId = $entry['description'] !== '' ? $idPrefix . '-tip-' . (++$tipIndex) : null;
+                        $describedBy = $tipId ? ' aria-describedby="' . $escapeAttr($tipId) . '"' : '';
+                    ?>
+                    <li class="curriculum-card__code-item"><?php if ($entry['url']): ?><a class="anchor-tile__code" href="<?php echo $escapeAttr($entry['url']); ?>"<?php echo $describedBy; ?>><?php echo $escape($entry['label']); ?></a><?php else: ?><span class="anchor-tile__code"<?php echo $tipId ? ' tabindex="0"' . $describedBy : ''; ?>><?php echo $escape($entry['label']); ?></span><?php endif; ?><?php if ($tipId): ?><span class="curriculum-card__tip" id="<?php echo $escapeAttr($tipId); ?>" role="tooltip"><?php echo $escape($entry['description']); ?></span><?php endif; ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+            <?php endforeach; ?>
+        </li>
+        <?php endforeach; ?>
+    </ul>
+</details>

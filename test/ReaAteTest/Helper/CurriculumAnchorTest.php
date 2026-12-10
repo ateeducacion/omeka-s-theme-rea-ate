@@ -227,6 +227,33 @@ class CurriculumAnchorTest extends TestCase
         $this->assertSame([], $rows[0]['subjectIds']);
     }
 
+    /** The result card lists each course once, Infantil to Bachillerato. */
+    public function testCursosUnicosEnOrdenDeEtapa(): void
+    {
+        $rows = [
+            ['levels' => [
+                ['id' => 3, 'label' => '1º Bachillerato', 'rank' => 5],
+                ['id' => 2, 'label' => '2º ESO', 'rank' => 3],
+            ]],
+            ['levels' => [
+                ['id' => 1, 'label' => '3º Primaria', 'rank' => 1],
+                ['id' => 2, 'label' => '2º ESO', 'rank' => 3],
+            ]],
+            // Without a known stage: last, then by label.
+            ['levels' => [['id' => 9, 'label' => 'Ciclo B'], ['id' => 8, 'label' => 'Ciclo A']]],
+        ];
+
+        $this->assertSame(
+            ['3º Primaria', '2º ESO', '1º Bachillerato', 'Ciclo A', 'Ciclo B'],
+            array_column(CurriculumAnchor::courses($rows), 'label')
+        );
+    }
+
+    public function testSinFilasNoHayCursos(): void
+    {
+        $this->assertSame([], CurriculumAnchor::courses([]));
+    }
+
     /** Sin materias no hay nada que pintar. */
     public function testSinMateriasDevuelveVacio(): void
     {
