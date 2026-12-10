@@ -134,6 +134,8 @@ class CurriculumAnchor extends AbstractHelper
                 : null;
             foreach ($row['levels'] as &$level) {
                 $level['url'] = $this->searchUrl($levelTerm, $level['id']);
+                // Lets courses() merge the rows and keep Infantil-to-Bachillerato order.
+                $level['rank'] = $levelStage[$level['id']] ?? PHP_INT_MAX;
             }
             unset($level);
         }
@@ -242,6 +244,53 @@ class CurriculumAnchor extends AbstractHelper
             $entries,
             $view->translate('Otros') // @translate
         );
+    }
+
+    /**
+     * Every course of the rows once, in stage order: the courses line of the
+     * result card, which leaves the subjects to the folded anchoring. Pure.
+     *
+     * @param array $rows Rows of __invoke() or alignment().
+     * @return array [['id' => int, 'label' => string, 'url' => ?string], ...]
+     */
+    public static function courses(array $rows): array
+    {
+        $courses = [];
+        foreach ($rows as $row) {
+            foreach ($row['levels'] as $level) {
+                $courses[$level['id']] ??= $level;
+            }
+        }
+        $courses = array_values($courses);
+        usort($courses, static function (array $a, array $b): int {
+            return (($a['rank'] ?? PHP_INT_MAX) <=> ($b['rank'] ?? PHP_INT_MAX))
+                ?: strnatcmp($a['label'], $b['label']);
+        });
+        return $courses;
+    }
+
+    /**
+     * Loads in one batch the aligned items (saberes, criterios) of every
+     * resource of a results page, so alignment() reads them from the cache
+     * instead of asking once per resource and term.
+     *
+     * @param \Omeka\Api\Representation\AbstractResourceEntityRepresentation[] $resources
+     * @param string[] $alignedTerms
+     */
+    public function primeAligned(array $resources, array $alignedTerms): void
+    {
+        $ids = [];
+        foreach ($resources as $resource) {
+            foreach ($alignedTerms as $term) {
+                foreach ($resource->value($term, ['all' => true]) ?: [] as $value) {
+                    $linked = $this->linkedResource($value);
+                    if ($linked) {
+                        $ids[$linked->id()] = true;
+                    }
+                }
+            }
+        }
+        $this->fetchItems(array_keys($ids));
     }
 
     /**

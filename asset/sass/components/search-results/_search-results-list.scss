@@ -126,7 +126,8 @@ ul.resource-list.search-result-list.list > li.resource.item,
                 dd { margin: 0; padding: 0; }
             }
 
-            .resource-duration-chip {
+            .resource-duration-chip,
+            .resource-license-chip {
                 display: inline-flex;
                 align-items: center;
                 gap: 3px;
@@ -285,6 +286,7 @@ ul.resource-list.search-result-list.list > li.resource.item,
 
         // ---- Linked-resource metadata (full-width rows) ----
         .property[data-term="lrmi:teaches"],
+        .property[data-term="lrmi:assesses"],
         .property[data-term="dcterms:relation"] {
             position: relative;
             flex: 0 0 100%;
@@ -334,6 +336,9 @@ ul.resource-list.search-result-list.list > li.resource.item,
                 border-radius: var(--ate-radius-pill);
                 font-size: 0.85rem;
                 line-height: 1.4;
+                // border-box: otherwise the padding adds to max-width and a
+                // long saber básico spills out of the card on phones.
+                box-sizing: border-box;
                 max-width: 100%;
                 transition: background 0.15s ease, border-color 0.15s ease;
 
@@ -380,6 +385,214 @@ ul.resource-list.search-result-list.list > li.resource.item,
 
         .property[data-term="lrmi:teaches"] { order: 11; }
         .property[data-term="dcterms:relation"] { order: 12; }
+
+        // ---- Folded curriculum alignment (cycle 8 #7) ----
+        // Saberes and criterios sit under a native <details>, last in the
+        // card. The summary names the block and counts what it holds.
+        .resource-alignment {
+            order: 13;
+            flex: 0 0 100%;
+            min-width: 0;
+            margin: 0;
+            border-top: 1px solid $color__gray-93;
+
+            &[open] .resource-alignment__chevron { transform: rotate(180deg); }
+        }
+
+        .resource-alignment__toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0 0;
+            list-style: none;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: $color__gray-46;
+
+            &::-webkit-details-marker { display: none; }
+
+            .material-symbols-outlined { font-size: 18px; }
+
+            &:hover .resource-alignment__label,
+            &:focus-visible .resource-alignment__label {
+                color: $color__link;
+                text-decoration: underline;
+            }
+
+            &:focus-visible {
+                outline: 2px solid $color__link;
+                outline-offset: 2px;
+                border-radius: 4px;
+            }
+        }
+
+        .resource-alignment__label {
+            font-weight: 600;
+            color: var(--ate-text-body);
+        }
+
+        .resource-alignment__count {
+            color: var(--ate-text-muted);
+        }
+
+        // Next to the text, not at the card edge: the eye finds it where it
+        // reads the label.
+        .resource-alignment__chevron {
+            transition: transform 0.15s ease;
+
+            @media (prefers-reduced-motion: reduce) { transition: none; }
+        }
+
+        // ---- Subject tiles inside the anchoring (result-card-anchor.phtml) ----
+        // One tile per materia-curso, as the item page groups them: the
+        // subject (it searches its resources) with its courses, then each
+        // aligned term with its codes. The statement is the code's tooltip.
+        .anchor-tiles {
+            list-style: none;
+            margin: 0.5rem 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+            gap: 0.5rem;
+        }
+
+        .anchor-tile {
+            min-width: 0;
+            margin: 0;
+            padding: 0.6rem 0.75rem 0.65rem;
+            background: var(--ate-surface-soft);
+            border: 1px solid var(--ate-hairline);
+            border-left: 3px solid $color__primary;
+            border-radius: var(--ate-radius-md);
+
+            &--orphan {
+                border-left-color: var(--ate-hairline);
+
+                .anchor-tile__subject {
+                    font-weight: 500;
+                    font-style: italic;
+                    color: var(--ate-text-muted);
+                }
+            }
+        }
+
+        .anchor-tile__head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.1rem 0.5rem;
+        }
+
+        .anchor-tile__subject {
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--ate-text-body);
+            text-decoration: none;
+        }
+
+        a.anchor-tile__subject:hover,
+        a.anchor-tile__subject:focus-visible {
+            color: $color__link;
+            text-decoration: underline;
+        }
+
+        .anchor-tile__courses {
+            font-size: 0.75rem;
+            color: var(--ate-text-muted);
+        }
+
+        // The tooltip spans the term block (.curriculum-card__tip is absolute).
+        .anchor-tile__term {
+            position: relative;
+            margin-top: 0.5rem;
+        }
+
+        .anchor-tile__term-label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: $color__gray-46;
+        }
+
+        .anchor-tile__codes {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+
+            > li { margin: 0; }
+        }
+
+        .anchor-tile__code {
+            display: inline-block;
+            padding: 2px 8px;
+            background: $color__white;
+            border: 1px solid var(--ate-hairline);
+            border-radius: var(--ate-radius-pill);
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: $color__link;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+
+            &:hover,
+            &:focus-visible {
+                border-color: $color__link;
+                text-decoration: underline;
+            }
+        }
+
+        // ---- Courses line: the anchoring pill without its subject ----
+        .curriculum-anchor__group--courses .curriculum-anchor__level:first-child {
+            border-left: 0;
+        }
+
+        // ---- «Temática» row: the item page's icon on the label ----
+        .property--themes {
+            dt {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.25rem;
+
+                .material-symbols-outlined { font-size: 16px; }
+            }
+
+            // The tooltip opens under the chips, in their column, so it never
+            // covers the label (it is absolute to the row).
+            .curriculum-card__tip {
+                top: 100%;
+                left: $meta-label-col;
+                margin-top: 4px;
+            }
+
+            @media (max-width: $md) {
+                .curriculum-card__tip { left: 0; }
+            }
+        }
+
+        // ---- «Temática» chips: link plus the axis item icon, no «+» ----
+        .property--themes .item-themes__item-link {
+            margin-left: 0.35rem;
+            color: $color__gray-58;
+            text-decoration: none;
+
+            &:hover,
+            &:focus-visible { color: $color__link; }
+        }
+
+        // The rows inside keep the look they had in the card. The first one
+        // needs no rule: the summary above already separates it.
+        .resource-alignment__panel {
+            display: block;
+            margin: 0;
+
+            > .property:first-child { border-top: 0; }
+        }
 
         // ---- Plegado de listas largas de chips ----
         // Mejora progresiva: el contenedor y el botón los crea el JS solo si los
@@ -481,7 +694,8 @@ ul.resource-list.search-result-list.list > li.resource.item,
                 }
             }
 
-            .property[data-term="lrmi:learningResourceType"] dt {
+            .property[data-term="lrmi:learningResourceType"] dt,
+            .property[data-term="dcterms:license"] dt {
                 display: none;
             }
 
@@ -508,9 +722,15 @@ ul.resource-list.search-result-list.list > li.resource.item,
                 width: 100%;
             }
 
+            // Only the courses: as wide as they are, not a half-empty bar.
+            .curriculum-anchor__group--courses {
+                width: auto;
+            }
+
             // En móvil no hay ancho para una columna de rótulos: se quita la
             // sangría y el rótulo vuelve al flujo, encima de sus chips.
             .property[data-term="lrmi:teaches"],
+            .property[data-term="lrmi:assesses"],
             .property[data-term="dcterms:relation"] {
                 padding: 0.4rem 0 0;
 

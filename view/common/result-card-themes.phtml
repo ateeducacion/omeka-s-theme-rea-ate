@@ -1,0 +1,57 @@
+<?php
+/**
+ * «Temática» row of a search result card (view/search/results.phtml): the
+ * thematic axes (dcterms:relation) as on the item page (item-themes.phtml).
+ * Each theme links to its resources, keeps the icon to the axis item, and
+ * shows its definition in the shared .curriculum-card__tip tooltip (Esc
+ * closes it) instead of the «+» info panel.
+ *
+ * @var \Omeka\Api\Representation\ValueRepresentation[] $values
+ * @var string $idPrefix Unique per card: several cards share a page.
+ */
+if (!$values) {
+    return;
+}
+$escape     = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$translate  = $this->plugin('translate');
+
+$this->headScript()->appendFile($this->assetUrl('js/curriculum-anchor.js'), 'text/javascript', ['defer' => 'defer']);
+
+$themes = [];
+foreach ($values as $value) {
+    $linked = $value->valueResource();
+    if ($linked) {
+        $description = $linked->value('skos:definition') ?: $linked->value('dcterms:description');
+        $themes[] = [
+            'label'       => (string) $linked->displayTitle(),
+            'url'         => $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [
+                'query' => ['property' => [['property' => 'dcterms:relation', 'type' => 'res', 'text' => (string) $linked->id()]]],
+            ], true),
+            'itemUrl'     => $linked->siteUrl(),
+            'description' => $description ? trim(strip_tags((string) $description)) : '',
+        ];
+    } elseif (trim((string) $value) !== '') {
+        $themes[] = ['label' => trim((string) $value), 'url' => null, 'itemUrl' => null, 'description' => ''];
+    }
+}
+if (!$themes) {
+    return;
+}
+?>
+<div class="property property--themes" data-term="dcterms:relation">
+    <dt><span class="material-symbols-outlined" aria-hidden="true">sell</span><?php echo $escape($translate('Temática')); ?></dt>
+    <?php foreach ($themes as $i => $theme):
+        $tipId = $theme['description'] !== '' ? $idPrefix . '-theme-tip-' . $i : null;
+        $describedBy = $tipId ? ' aria-describedby="' . $escapeAttr($tipId) . '"' : '';
+    ?>
+    <dd class="value resource items curriculum-card__code-item">
+        <span class="value-content"><?php if ($theme['url']): ?><a class="metadata-search-link" href="<?php echo $escapeAttr($theme['url']); ?>"<?php echo $describedBy; ?>><?php echo $escape($theme['label']); ?></a> <a class="item-themes__item-link" href="<?php echo $escapeAttr($theme['itemUrl']); ?>" aria-label="<?php
+            echo $escapeAttr(sprintf($translate('Ver la ficha de %s'), $theme['label']));
+        ?>"><span class="o-icon-items" aria-hidden="true"></span></a><?php else: ?><span class="metadata-search-link"<?php echo $tipId ? ' tabindex="0"' . $describedBy : ''; ?>><?php echo $escape($theme['label']); ?></span><?php endif; ?></span>
+        <?php if ($tipId): ?>
+        <span class="curriculum-card__tip" id="<?php echo $escapeAttr($tipId); ?>" role="tooltip"><?php echo $escape($theme['description']); ?></span>
+        <?php endif; ?>
+    </dd>
+    <?php endforeach; ?>
+</div>

@@ -89,60 +89,28 @@ if ($curriculumAnchor && !in_array($curriculumAnchor->anchorTerms()[0], $propert
 if ($curriculumAnchor) {
     $curriculumAnchor->primeResources($resources);
 }
-?>
 
-<ul class="resource-list search-result-list<?= $gridListMode === 'list_only' ? ' list only-mode' : ($gridListMode === 'grid_only' ? ' grid only-mode' : ' grid') ?>">
-    <?php /** @var \Omeka\Api\Representation\AbstractResourceEntityRepresentation $resource */
-    foreach ($resources as $resource):
-        $resourceUrl = isset($site) ? $resource->siteUrl($siteSlug) : $resource->adminUrl();
-        $resourceType = $resource->getControllerName();
-        $heading = $headingTerm ? $resource->value($headingTerm, ['default' => $untitled, 'lang' => $langValue]) : $resource->displayTitle($untitled, $langValue);
-        $body = $bodyTerm ? $resource->value($bodyTerm, ['lang' => $langValue, 'default' => '']) : $resource->displayDescription(null, $langValue);
-        $resourceThumbnail = $noThumbnail ? null : $thumbnail($resource, $thumbnailType);
-        $curriculumRows = $curriculumAnchor ? $curriculumAnchor($resource) : null;
-        $curriculumTerms = $curriculumRows ? $curriculumAnchor->anchorTerms() : [];
-        ?>
-    <li class="resource <?= $resourceType ?><?= $resourceThumbnail || $allThumbnail ? '' : ' no-thumbnail' ?>" data-id="<?= $resource->id() ?>">
-        <div class="resource-heading">
-            <?= $hyperlink->raw($escapeValueOrGetHtml($heading), $resourceUrl, ['class' => 'resource-link']) ?>
-            <?= $this->partial('common/rea-seal', ['resource' => $resource, 'class' => 'rea-seal--card']) ?>
-        </div>
-        <?php if (!$noThumbnail): ?>
-        <div class="resource-thumbnail<?= $resourceThumbnail ? '' : ($allThumbnail ? ' default-thumbnail' : '') ?>">
-            <?php if ($resourceThumbnail || $allThumbnail): ?>
-            <?= $hyperlink->raw('<div class="image-parent">' . ($resourceThumbnail ?: $defaultThumbnail) . '</div>', $resourceUrl, ['class' => 'resource-link']) ?>
-            <?php endif; ?>
-        </div>
-        <?php endif; ?>
-        <div class="resource-body resource-metadata">
-            <?php if (strlen($body)): ?>
-            <?php // On one line: .description uses white-space: pre-line, so
-            // template indentation would render as a blank first line.
-            // Plain text is clamped to three lines; HTML is not, since a
-            // clipped link would stay keyboard-focusable but hidden. ?>
-            <div class="description<?= $allowHtml ? '' : ' description--clamped' ?>"><?= $escapeValueOrGetHtml($body, $allowHtml) ?></div>
-            <?php endif; ?>
-            <?php if ($showProperties): ?>
-            <dl class="properties">
-                <?php if ($curriculumRows): ?>
-                <?= $this->partial('common/curriculum-anchor', [
-                    'rows' => $curriculumRows,
-                    // Sin rótulo: la fila se identifica por sus propias
-                    // píldoras. Conserva la sangría de las otras zonas.
-                    'label' => '',
-                ]) ?>
-                <?php endif; ?>
-                <?php foreach ($properties as $property):
-                    if (in_array($property, $curriculumTerms, true)) {
-                        // Los pinta la píldora compuesta del anclaje curricular.
-                        continue;
-                    }
-                    if ($property === \OmekaTheme\Helper\ReaSeal::TERM && $this->plugin('ReaSeal')($resource)) {
-                        // The seal pill under the title already says it.
-                        continue;
-                    }
-                    $values = $resource->value($property, ['all' => true, 'lang' => $langValue]);
-                    if ($values): ?>
+// Cycle 8 #7: the card shows the courses and the licence; the subjects
+// (materia-curso) and their aligned terms (saberes, criterios) fold under
+// «Anclaje curricular», grouped by subject as on the item page. Same count
+// words as the item page.
+$alignedTerms = [
+    'lrmi:teaches'    => ['%d saber', '%d saberes'],      // @translate
+    'schema:teaches'  => ['%d saber', '%d saberes'],
+    'lrmi:assesses'   => ['%d criterio', '%d criterios'], // @translate
+    'schema:assesses' => ['%d criterio', '%d criterios'],
+];
+// Only the aligned terms the search configuration lists, in its order.
+$cardAligned = array_values(array_intersect($properties, array_keys($alignedTerms)));
+if ($curriculumAnchor && $cardAligned) {
+    // One batch for every saber and criterio of the page.
+    $curriculumAnchor->primeAligned($resources, $cardAligned);
+}
+$licenseBadge = $plugins->get('LicenseBadge');
+
+// One property row of the card. Shared by the visible list and the folded one.
+$renderProperty = function (string $property, array $values) use ($escape, $escapeAttr, $translate, $easyMeta, $showLocale): string {
+    ob_start(); ?>
                 <div class="property">
                     <dt><?= $escape($translate($easyMeta->propertyLabel($property))) ?></dt>
                     <?php foreach ($values as $value):
@@ -167,9 +135,133 @@ if ($curriculumAnchor) {
                     </dd>
                     <?php endforeach; ?>
                 </div>
+<?php
+    return ob_get_clean();
+};
+?>
+
+<ul class="resource-list search-result-list<?= $gridListMode === 'list_only' ? ' list only-mode' : ($gridListMode === 'grid_only' ? ' grid only-mode' : ' grid') ?>">
+    <?php /** @var \Omeka\Api\Representation\AbstractResourceEntityRepresentation $resource */
+    foreach ($resources as $resource):
+        $resourceUrl = isset($site) ? $resource->siteUrl($siteSlug) : $resource->adminUrl();
+        $resourceType = $resource->getControllerName();
+        $heading = $headingTerm ? $resource->value($headingTerm, ['default' => $untitled, 'lang' => $langValue]) : $resource->displayTitle($untitled, $langValue);
+        $body = $bodyTerm ? $resource->value($bodyTerm, ['lang' => $langValue, 'default' => '']) : $resource->displayDescription(null, $langValue);
+        $resourceThumbnail = $noThumbnail ? null : $thumbnail($resource, $thumbnailType);
+        $curriculumRows = $curriculumAnchor
+            ? ($cardAligned ? $curriculumAnchor->alignment($resource, $cardAligned) : $curriculumAnchor($resource))
+            : null;
+        $curriculumTerms = $curriculumRows ? $curriculumAnchor->anchorTerms() : [];
+        $courses = $curriculumRows ? \OmekaTheme\Helper\CurriculumAnchor::courses($curriculumRows) : [];
+        $idPrefix = 'result-' . $resource->id();
+        // Only a recognised Creative Commons URI gets the short badge; any
+        // other licence keeps its configured row, if the search lists it.
+        $licenseValue = $showProperties ? $resource->value('dcterms:license') : null;
+        $license = $licenseValue ? $licenseBadge($licenseValue->uri()) : null;
+        $folded = [];
+        ?>
+    <li class="resource <?= $resourceType ?><?= $resourceThumbnail || $allThumbnail ? '' : ' no-thumbnail' ?>" data-id="<?= $resource->id() ?>">
+        <div class="resource-heading">
+            <?= $hyperlink->raw($escapeValueOrGetHtml($heading), $resourceUrl, ['class' => 'resource-link']) ?>
+            <?= $this->partial('common/rea-seal', ['resource' => $resource, 'class' => 'rea-seal--card']) ?>
+        </div>
+        <?php if (!$noThumbnail): ?>
+        <div class="resource-thumbnail<?= $resourceThumbnail ? '' : ($allThumbnail ? ' default-thumbnail' : '') ?>">
+            <?php if ($resourceThumbnail || $allThumbnail): ?>
+            <?= $hyperlink->raw('<div class="image-parent">' . ($resourceThumbnail ?: $defaultThumbnail) . '</div>', $resourceUrl, ['class' => 'resource-link']) ?>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+        <div class="resource-body resource-metadata">
+            <?php if (strlen($body)): ?>
+            <?php // On one line: .description uses white-space: pre-line, so
+            // template indentation would render as a blank first line.
+            // Plain text is clamped to three lines; HTML is not, since a
+            // clipped link would stay keyboard-focusable but hidden. ?>
+            <div class="description<?= $allowHtml ? '' : ' description--clamped' ?>"><?= $escapeValueOrGetHtml($body, $allowHtml) ?></div>
+            <?php endif; ?>
+            <?php if ($showProperties): ?>
+            <dl class="properties">
+                <?php if ($courses): ?>
+                <?php // The courses only, each one searching its resources: the
+                      // subjects go to the folded anchoring below. ?>
+                <div class="property property--curriculum-anchor property--courses">
+                    <dt class="screen-reader-text"><?= $escape($translate('Cursos')) ?></dt>
+                    <dd class="curriculum-anchor__group curriculum-anchor__group--courses">
+                        <?php foreach ($courses as $course): ?>
+                        <a class="curriculum-anchor__level" href="<?= $escapeAttr($course['url']) ?>"><?= $escape($course['label']) ?></a>
+                        <?php endforeach; ?>
+                    </dd>
+                </div>
                 <?php endif; ?>
-                <?php endforeach; ?>
+                <?php if ($license): ?>
+                <?php // The short licence badge joins the meta group of the
+                      // title row (advanced-search-list.js). ?>
+                <div class="property property--license" data-term="dcterms:license">
+                    <dt><?= $escape($translate('Licencia')) ?></dt>
+                    <dd class="value"><span class="resource-license-chip" title="<?= $escapeAttr($translate($license['summary'])) ?>"><span class="material-symbols-outlined" aria-hidden="true">copyright</span> <span class="screen-reader-text"><?= $escape($translate('Licencia')) ?>:</span> <?= $escape($license['label']) ?></span></dd>
+                </div>
+                <?php endif; ?>
+                <?php foreach ($properties as $property):
+                    if (in_array($property, $curriculumTerms, true)) {
+                        // Los pinta la píldora compuesta del anclaje curricular.
+                        continue;
+                    }
+                    if ($property === \OmekaTheme\Helper\ReaSeal::TERM && $this->plugin('ReaSeal')($resource)) {
+                        // The seal pill under the title already says it.
+                        continue;
+                    }
+                    if ($property === 'dcterms:license' && $license) {
+                        // The licence badge above already says it.
+                        continue;
+                    }
+                    $values = $resource->value($property, ['all' => true, 'lang' => $langValue]);
+                    if (!$values) {
+                        continue;
+                    }
+                    if (isset($alignedTerms[$property])) {
+                        // With the anchoring, they sit in its subject tiles.
+                        if (!$curriculumRows) {
+                            $folded[$property] = $values;
+                        }
+                        continue;
+                    }
+                    if ($property === 'dcterms:relation') {
+                        echo $this->partial('common/result-card-themes', ['values' => $values, 'idPrefix' => $idPrefix]);
+                        continue;
+                    }
+                    echo $renderProperty($property, $values);
+                endforeach; ?>
             </dl>
+            <?php if ($curriculumRows): ?>
+            <?= $this->partial('common/result-card-anchor', [
+                'rows' => $curriculumRows,
+                'alignedTerms' => $alignedTerms,
+                'idPrefix' => $idPrefix,
+            ]) ?>
+            <?php elseif ($folded):
+                $counts = [];
+                foreach ($folded as $property => $values) {
+                    $counts[] = sprintf($translate($alignedTerms[$property][count($values) === 1 ? 0 : 1]), count($values));
+                }
+            ?>
+            <?php // Saberes and criterios fold under a native disclosure: the
+                  // summary says how many there are, and opening it shows the
+                  // same rows as before. ?>
+            <details class="resource-alignment">
+                <summary class="resource-alignment__toggle">
+                    <span class="material-symbols-outlined" aria-hidden="true">school</span>
+                    <span class="resource-alignment__label"><?= $escape($translate('Anclaje curricular')) ?></span>
+                    <span class="resource-alignment__count"><?= $escape(implode(', ', $counts)) ?></span>
+                    <span class="resource-alignment__chevron material-symbols-outlined" aria-hidden="true">expand_more</span>
+                </summary>
+                <dl class="properties resource-alignment__panel">
+                    <?php foreach ($folded as $property => $values): ?>
+                    <?= $renderProperty($property, $values) ?>
+                    <?php endforeach; ?>
+                </dl>
+            </details>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
         <?php if ($selectionButton): ?>

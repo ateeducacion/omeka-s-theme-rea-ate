@@ -177,7 +177,7 @@
         var dl = item.querySelector('dl.properties');
         if (!dl) return;
 
-        var terms = ['lrmi:educationalLevel', 'schema:about', 'lrmi:learningResourceType', 'lrmi:timeRequired'];
+        var terms = ['lrmi:educationalLevel', 'schema:about', 'lrmi:learningResourceType', 'lrmi:timeRequired', 'dcterms:license'];
         var props = terms.map(function (t) {
             return dl.querySelector('.property[data-term="' + t + '"]');
         }).filter(Boolean);
@@ -325,7 +325,7 @@
                 upgradeDurationProperty(prop);
             }
 
-            if (prop.dataset.term === 'lrmi:teaches' || prop.dataset.term === 'dcterms:relation') {
+            if (prop.dataset.term === 'lrmi:teaches' || prop.dataset.term === 'lrmi:assesses' || prop.dataset.term === 'dcterms:relation') {
                 groupNoBreak(prop);
             }
         });
