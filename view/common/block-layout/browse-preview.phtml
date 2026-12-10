@@ -25,12 +25,6 @@ $showHeading = in_array('resource-heading', $this->components);
 $showBody = in_array('resource-body', $this->components);
 $headingTerm = $this->siteSetting('browse_heading_property_term');
 $bodyTerm = $this->siteSetting('browse_body_property_term');
-$decoration = $this->themeSetting('image_decoration');
-$decorationClass = '';
-
-if (is_array($decoration) && in_array('media', $decoration)) {
-    $decorationClass = $isGrid ? 'decoration' : 'decoration decoration--thumbnail';
-}
 ?>
 
 <div class="preview-block clearfix">
@@ -61,7 +55,7 @@ if (is_array($decoration) && in_array('media', $decoration)) {
             <li class="<?php echo $this->resourceType; ?> resource <?php echo ($isGrid) ? '' : 'media-object'; ?>">
                 <!-- Thumbnail -->
                 <?php if ($showThumbnail) : ?>
-                    <div class="resource__thumbnail <?php echo $decorationClass; ?>">
+                    <div class="resource__thumbnail">
                         <?php echo $resource->linkRaw($this->thumbnail($resource, 'square')); ?>
                     </div>
                 <?php endif; ?>
@@ -69,7 +63,6 @@ if (is_array($decoration) && in_array('media', $decoration)) {
                 <!-- Content -->
                 <div class="resource__content">
                     <?php if ($showHeading) : ?>
-                        <?php echo $this->ResourceTags($resource); ?>
                         <?php echo $resource->link($heading); ?>
                     <?php endif; ?>
 

@@ -13,20 +13,3 @@ img {
 figure {
     margin: 1em 0; // Extra wide images within figure tags don't overflow the content area.
 }
-
-.decoration {
-    img {
-        outline: 8px solid $color-decoration-glow;
-        outline-offset: -10px;
-
-        @media(min-width: $md) {
-            outline-offset: -20px;
-        }
-    }
-
-    &--thumbnail {
-        img {
-            outline-offset: -10px;
-        }
-    }
-}

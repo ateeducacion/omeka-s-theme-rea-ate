@@ -122,9 +122,9 @@ unitarios no pueden ejecutarse desde otra rama sin ese andamiaje.
 | `view/search/results.phtml` | **Copia literal de AdvancedSearch 3.4.60** con 4 hunks aditivos. Al actualizar el módulo hay que rebasar contra 3.4.60. |
 
 ### View helpers propios (`helper/`, namespace `OmekaTheme\Helper`)
-`ResourceTags` · `ShadeColor` · `ContrastColor` · `CanEditInCurrentSite` · `SlugifyValues` ·
-`CurriculumAnchor`
-*(en `security/audit-fixes` se suman `SafeUrl`, `CssToken`, `HtmlAllowlist`)*
+`ShadeColor` · `ContrastColor` · `CanEditInCurrentSite` · `SlugifyValues` · `CurriculumAnchor` ·
+`SafeUrl` · `CssToken` · `HtmlAllowlist` · `LicenseBadge` · `ReaSeal` · `DownloadName`
+*(`ResourceTags` se retiró en el ciclo 8 #8, con el ajuste `resource_tags`)*
 
 > **Trampa conocida:** Omeka registra los helpers del tema con la cadena literal del
 > `theme.ini` (`application/src/Mvc/MvcListeners.php:372`) y Laminas ServiceManager v3 no
