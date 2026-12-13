@@ -283,8 +283,8 @@ repositorio montado como `themes/rea-ate`. Los datos se guardan en un fichero SQ
 volumen `omekas_data`, sin servicio de base de datos; el soporte de SQLite es experimental y solo
 para desarrollo. Se usa el mismo [`blueprint.json`](blueprint.json) que Omeka S Playground: en el
 primer arranque instala Omeka S con su bloque `install` (título, idioma, zona horaria y el
-administrador `admin@example.com` / `password`), y en cada arranque aplica el resto: activa Common
-y Advanced Search y crea el sitio de demostración `demo` con este tema. Además se instalan los
+administrador `admin@example.com` / `password`), y en cada arranque aplica el resto: activa Common,
+Reference y Advanced Search (Reference hace falta para las facetas) y crea el sitio de demostración `demo` con este tema. Además se instalan los
 módulos de desarrollo EasyAdmin y Log (Adminer no, porque solo admite MySQL).
 
 Para empezar de cero, `make clean` (o `make fresh`, que además vuelve a levantarlo) elimina los
