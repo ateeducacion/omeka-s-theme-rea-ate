@@ -406,7 +406,7 @@ criterios prioritarios). Existe un scope de commit `a11y` propio.
 ## 10. Entorno de desarrollo
 
 ```bash
-docker compose up -d          # Omeka S + MariaDB, tema montado en vivo
+docker compose up -d          # Omeka S en SQLite, tema montado en vivo
 npx gulp css                  # compila SASS → asset/css/style.css (versionado)
 ./vendor/bin/phpunit -c test/phpunit.xml    # solo desde security/audit-fixes
 ```

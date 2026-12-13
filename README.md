@@ -278,14 +278,18 @@ make up      # en primer plano; make upd para segundo plano
 make down    # detener y eliminar los contenedores
 ```
 
-Levanta Omeka S 4.2 (imagen `erseco/alpine-omeka-s:4.2`) y MariaDB en <http://localhost:8080>, con
-este repositorio montado como `themes/rea-ate`. En cada arranque se aplica el mismo
-[`blueprint.json`](blueprint.json) que usa Omeka S Playground: crea el usuario `admin@example.com`
-/ `password`, activa Common y Advanced Search y crea el sitio de demostración `demo` con este tema.
-Además se instalan los módulos de desarrollo EasyAdmin, Adminer y Log.
+Levanta Omeka S 4.2 (imagen `erseco/alpine-omeka-s:4.2`) en <http://localhost:8080>, con este
+repositorio montado como `themes/rea-ate`. Los datos se guardan en un fichero SQLite dentro del
+volumen `omekas_data`, sin servicio de base de datos; el soporte de SQLite es experimental y solo
+para desarrollo. Se usa el mismo [`blueprint.json`](blueprint.json) que Omeka S Playground: en el
+primer arranque instala Omeka S con su bloque `install` (título, idioma, zona horaria y el
+administrador `admin@example.com` / `password`), y en cada arranque aplica el resto: activa Common
+y Advanced Search y crea el sitio de demostración `demo` con este tema. Además se instalan los
+módulos de desarrollo EasyAdmin y Log (Adminer no, porque solo admite MySQL).
 
-`make clean` y `make fresh` eliminan los volúmenes, es decir, la base de datos y los ficheros
-subidos: no los uses sobre una instancia con datos que quieras conservar.
+Para empezar de cero, `make clean` (o `make fresh`, que además vuelve a levantarlo) elimina los
+volúmenes, es decir, la base de datos y los ficheros subidos: no los uses sobre una instancia con
+datos que quieras conservar.
 
 ### Compilar CSS
 
