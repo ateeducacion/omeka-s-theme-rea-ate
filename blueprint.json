@@ -24,6 +24,10 @@
       "state": "activate"
     },
     {
+      "name": "Reference",
+      "state": "activate"
+    },
+    {
       "name": "AdvancedSearch",
       "state": "activate"
     }
