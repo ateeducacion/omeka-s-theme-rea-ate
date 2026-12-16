@@ -718,8 +718,8 @@ msgid "Explora los recursos de esta colección."
 msgstr "Explora los recursos de esta colección."
 
 #: view/omeka/site/item/browse.phtml:155
-msgid "Catálogo completo del canal REA."
-msgstr "Catálogo completo del canal REA."
+msgid "Catálogo completo del canal de recursos educativos."
+msgstr "Catálogo completo del canal de recursos educativos."
 
 #: view/omeka/site/item/browse.phtml:173 view/omeka/site/item/browse.phtml:174
 #: view/omeka/site/item/search.phtml:614
@@ -773,8 +773,8 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 #: view/omeka/site/item/search.phtml:269
-msgid "Recursos Educativos Abiertos"
-msgstr "Recursos Educativos Abiertos"
+msgid "Recursos educativos"
+msgstr "Recursos educativos"
 
 #: view/omeka/site/item/search.phtml:271
 msgid "Búsqueda avanzada de"
