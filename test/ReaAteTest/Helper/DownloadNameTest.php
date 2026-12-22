@@ -78,6 +78,12 @@ class DownloadNameTest extends TestCase
         $this->assertSame('Mapa', (new DownloadName())('Mapa', null, ''));
     }
 
+    public function testQuitaLosControlesBidireccionales(): void
+    {
+        // U+202E shows «Fichafdp.exe» as «Fichaexe.pdf» in a file manager.
+        $this->assertSame('Fichafdp.zip', (new DownloadName())("Ficha\u{202E}fdp\u{2066}", null, 'zip'));
+    }
+
     public function testSinTituloUtilizableDevuelveNull(): void
     {
         // The caller then keeps a bare download attribute: the stored name.

@@ -21,13 +21,15 @@
                 <?php elseif ($showTitleOption == 'file_name' && $media): ?>
                 <h3><?php echo $this->escapeHtml($media->displayTitle()); ?></h3>
                 <?php endif; ?>
-        <?php if (!$caption): ?>
+                <?php if ($caption): ?>
+                <div class="caption"><?php echo $caption; ?></div>
+                <?php endif; ?>
             </div>
         </div>
-        <?php endif; ?>
-    <?php endif; ?>
-
-    <?php if ($caption): ?>
+    <?php elseif ($caption): ?>
+        <?php // The item is gone or private: the caption stands alone. ?>
+        <div class="item-showcase__content">
+            <div class="item-showcase__text">
                 <div class="caption"><?php echo $caption; ?></div>
             </div>
         </div>

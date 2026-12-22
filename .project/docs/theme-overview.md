@@ -89,15 +89,14 @@ unitarios no pueden ejecutarse desde otra rama sin ese andamiaje.
 | `view/omeka/site/item/show.phtml` | Ficha de recurso (§5). |
 | `view/omeka/site/item/browse.phtml` | Listado de ítems en rejilla/lista con filtros. |
 | `view/omeka/site/item/search.phtml` | Formulario de búsqueda avanzada propio del tema. |
-| `view/omeka/site/item-set/browse.phtml` | Galería de colecciones con filtros por nivel/materia. |
-| `view/omeka/site/item-set/_browse-filter-script.phtml` | JS de esos filtros (**script inline**). |
+| `view/omeka/site/item-set/browse.phtml` | Galería de colecciones con filtros por nivel/materia (`asset/js/item-set-filter.js`). |
 | `view/omeka/site/index/search.phtml` | Resultados de la búsqueda nativa de Omeka. |
 | `view/omeka/site/media/browse.phtml`, `media/show.phtml` | Vistas de media. |
 | `view/omeka/site/page/browse.phtml` | Listado de páginas. |
 
 ### Parciales comunes
 `header.phtml` · `footer.phtml` · `banner.phtml` · `logos-bar.phtml` · `menu-drawer.phtml`
-(*inline*) · `user-bar.phtml` (*inline*) · `pagination.phtml` · `resource-values.phtml` ·
+· `user-bar.phtml` · `delete-confirm-modal.phtml` · `resource-admin-actions.phtml` · `pagination.phtml` · `resource-values.phtml` ·
 `resource-type-badge.phtml` · `linked-resources.phtml` · `project-funding.phtml` ·
 `home-audience-rail.phtml` · `curriculum-anchor-card.phtml` · `result-card-anchor.phtml` ·
 `result-card-themes.phtml` · `item-themes.phtml` · `rea-seal.phtml` · `numeric-integer.phtml` ·
@@ -216,8 +215,8 @@ Se inyecta en `headScript` como `application/ld+json`. Mapeo completo:
 | `thumbnailUrl` | Media principal, tamaño `medium` |
 
 ### 5.4 Modal de borrado
-Incrusta un **token CSRF de administración** en `data-csrf-token`. En la rama actual está
-condicionado a `$user && $showToolboxForUser`. La auditoría de seguridad identificó que un
+Incrusta un **token CSRF de administración** en `data-csrf-token`. Solo se
+incluye si la ACL de Omeka permite borrar algún ítem de la página (`$item->userIsAllowed('delete')`). La auditoría de seguridad identificó que un
 alcance mayor de este token convertía cualquier XSS del tema en borrado de ítems; el commit
 `1372ffb` de `security/audit-fixes` reduce ese alcance. **Es la razón por la que el escapado
 en este tema no es cosmético.**
@@ -376,8 +375,8 @@ criterios prioritarios). Existe un scope de commit `a11y` propio.
 - **Google Fonts externo**: Inter y Material Symbols se cargan desde
   `fonts.googleapis.com`. Es a la vez un problema de RGPD y un riesgo de rendimiento; el
   *self-hosting* está planificado en la Fase 2 de la auditoría.
-- **Cuatro scripts inline** (`user-bar`, `menu-drawer`, `advanced-search/item-sets`,
-  `item-set/_browse-filter-script`) bloquean la adopción de una CSP estricta.
+- **CSP estricta**: el tema ya no tiene JavaScript inline propio en sus plantillas, pero el
+  core de Omeka S y los módulos siguen emitiendo scripts inline que la impiden.
 
 > ⚠️ **Aviso metodológico.** Para verificar anchos móviles, `--window-size` de Chrome
 > headless **no sirve**: el navegador fija el viewport de maquetación en un mínimo de

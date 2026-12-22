@@ -2,43 +2,27 @@
 $urlHelper = $this->plugin('url');
 $translate = $this->plugin('translate');
 $hyperlink = $this->plugin('hyperlink');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
 if ($user):
     $url = $urlHelper('admin');
 ?>
 <div id="user-bar" class="main-header__user-bar">
-    <a href="<?php echo $url; ?>" class="user-account-link" title="<?php echo $translate('Admin Panel'); ?>">
+    <a href="<?php echo $escapeAttr($url); ?>" class="user-account-link" title="<?php echo $translate('Admin Panel'); ?>">
         <span class="material-symbols-outlined user-bar__icon">account_circle</span>
     </a>
     <div class="user-bar__info">
         <span class="user-bar__name"><?php echo $hyperlink($user->getName(), $url); ?></span>
-        <a href="<?php echo $this->url('logout', [], true); ?>" class="button user-bar__logout" id="logout-button"><?php echo $this->translate('Logout'); ?></a>
-<script>
-document.getElementById('logout-button').addEventListener('click', function(e) {
-    e.preventDefault();
-    var logoutUrl = this.href;
-    fetch(logoutUrl, {
-        method: 'GET',
-        credentials: 'same-origin'
-    }).then(function(response) {
-        // Recargar siempre - si el logout tuvo éxito, el usuario verá la página sin login
-        // Si falló, seguirá logueado y puede intentar de nuevo
-        window.location.reload();
-    }).catch(function() {
-        // En caso de error de red, redirigir al logout tradicional
-        window.location.href = logoutUrl;
-    });
-});
-</script>
+        <a href="<?php echo $escapeAttr($this->url('logout', [], true)); ?>" class="button user-bar__logout" id="logout-button"><?php echo $this->translate('Logout'); ?></a>
     </div>
 </div>
 
 <?php else: ?>
 <div id="user-bar" class="main-header__user-bar">
-    <a href="<?php echo $this->url('login'); ?>" class="user-account-link" title="<?php echo $translate('Login'); ?>">
+    <a href="<?php echo $escapeAttr($this->url('login')); ?>" class="user-account-link" title="<?php echo $translate('Login'); ?>">
         <span class="material-symbols-outlined user-bar__icon">login</span>
     </a>
     <div class="user-bar__info">
-        <a href="<?php echo $this->url('login'); ?>" class="button user-bar__logout"><?php echo $translate('Login'); ?></a>
+        <a href="<?php echo $escapeAttr($this->url('login')); ?>" class="button user-bar__logout"><?php echo $translate('Login'); ?></a>
     </div>
 </div>
 <?php endif; ?>

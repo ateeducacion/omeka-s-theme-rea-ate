@@ -1,16 +1,9 @@
 <?php
 $translate = $this->plugin('translate');
 // Prepare the item set queries
-$inIds = $query['item_set_id'] ?? [];
-if (!is_array($inIds)) {
-    $inIds = [$inIds];
-}
-$inIds = array_filter($inIds);
-$notInIds = $query['not_item_set_id'] ?? [];
-if (!is_array($notInIds)) {
-    $notInIds = [$notInIds];
-}
-$notInIds = array_filter($notInIds);
+$queryParam = $this->plugin('QueryParam');
+$inIds = array_filter($queryParam->items($query, 'item_set_id'));
+$notInIds = array_filter($queryParam->items($query, 'not_item_set_id'));
 $itemSets = [];
 foreach ($inIds as $inId) {
     $itemSets[] = ['id' => $inId, 'type' => 'in'];
@@ -37,6 +30,8 @@ if ($this->status()->isSiteRequest()) {
 } else {
     $selectOptions = [];
 }
+
+$this->headScript()->appendFile($this->assetUrl('js/advanced-search-item-sets.js'), 'text/javascript', ['defer' => 'defer']);
 ?>
 <div id="item-sets" class="field removable multi-value half" role="group">
     <div class="field-meta">
@@ -71,14 +66,3 @@ if ($this->status()->isSiteRequest()) {
     </div>
     <button type="button" class="add-value o-icon-add button" aria-label="<?php echo $translate('Add new item set'); ?>" title="<?php echo $translate('Add new item set'); ?>"></button>
 </div>
-<script>
-$('#content').on('change', '.item-set-select-type', function() {
-    const typeSelect = $(this);
-    const itemSetSelect = typeSelect.closest('.value').find('.item-set-select');
-    if ('not_in' === typeSelect.val()) {
-        itemSetSelect.attr('name', 'not_item_set_id[]');
-    } else {
-        itemSetSelect.attr('name', 'item_set_id[]');
-    }
-});
-</script>

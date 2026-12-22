@@ -6,7 +6,7 @@ $element->setLabel($this->translate('Search by media presence'))
         '0' => $this->translate('Has no media'),
     ])
     ->setEmptyOption($this->translate('Select media presence…'))
-    ->setValue($query['has_media'] ?? '');
+    ->setValue($this->plugin('QueryParam')->text($query, 'has_media'));
 ?>
 
 <div id="media-presence" class="half">

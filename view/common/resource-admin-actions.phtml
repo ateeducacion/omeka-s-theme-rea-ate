@@ -1,0 +1,32 @@
+<?php
+/**
+ * Edit, add media and delete icons of one item in the catalogue.
+ *
+ * The caller resolves the permissions, so it can skip the partial when there are none
+ * and print common/delete-confirm-modal, which the delete button opens.
+ *
+ * @var \Omeka\Api\Representation\ItemRepresentation $item
+ * @var string $title Title shown in the confirmation.
+ * @var string $adminBasePath
+ * @var bool $canUpdate
+ * @var bool $canDelete
+ */
+$translate = $this->plugin('translate');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$editUrl = $adminBasePath . '/item/' . $item->id() . '/edit';
+?>
+<ul class="resource-admin-actions">
+    <?php if ($canUpdate): ?>
+    <li>
+        <a class="o-icon-edit" title="<?php echo $escapeAttr($translate('Edit')); ?>" href="<?php echo $escapeAttr($editUrl); ?>" aria-label="<?php echo $escapeAttr($translate('Edit')); ?>"></a>
+    </li>
+    <li>
+        <a class="o-icon-add" title="<?php echo $escapeAttr($translate('Add media')); ?>" href="<?php echo $escapeAttr($editUrl . '#item-media'); ?>" aria-label="<?php echo $escapeAttr($translate('Add media')); ?>"></a>
+    </li>
+    <?php endif; ?>
+    <?php if ($canDelete): ?>
+    <li>
+        <a class="o-icon-delete" role="button" title="<?php echo $escapeAttr($translate('Delete')); ?>" href="#" aria-label="<?php echo $escapeAttr($translate('Delete')); ?>" data-delete-item="<?php echo (int) $item->id(); ?>" data-item-title="<?php echo $escapeAttr($title); ?>"></a>
+    </li>
+    <?php endif; ?>
+</ul>

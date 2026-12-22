@@ -1,25 +1,22 @@
 <?php
 $translate = $this->plugin('translate');
 // Prepare the property queries.
-$properties = isset($query['property']) ? $query['property'] : [];
-$properties = array_filter(
-    $properties, function ($value) {
-        return isset($value['text']) ? '' !== trim($value['text']) : true;
-    }
-);
+$queryParam = $this->plugin('QueryParam');
+$properties = array_values(array_filter(
+    $queryParam->flatRows($query, 'property'),
+    fn (array $row): bool => !isset($row['text']) || trim($row['text']) !== ''
+));
 if (!$properties) {
     $properties[] = [];
 }
 
 if (isset($query['search'])) {
     unset($properties[0]['joiner']);
-    array_unshift(
-        $properties, [
+    array_unshift($properties, [
         'property' => '',
         'type' => 'in',
-        'text' => $query['search']
-        ]
-    );
+        'text' => $queryParam->text($query, 'search'),
+    ]);
 }
 
 $queryOption = function ($value, array $search, $key, $text) {

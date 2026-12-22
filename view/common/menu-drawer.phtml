@@ -4,13 +4,10 @@ $escAttr = $this->plugin('escapeHtmlAttr');
 
 $closeText = $this->translate('Close');
 $previousText = $this->translate('Previous');
-
-// Inside a <script> block, json_encode() alone is not enough: a string containing
-// "</script>" would close the block and let the rest of the catalogue entry be parsed
-// as markup. The HEX flags encode <, >, &, ' and " so no delimiter can survive.
-$jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE;
 ?>
-<nav id="menu-drawer" class="menu-drawer" aria-hidden="true" inert style="display: none;">
+<nav id="menu-drawer" class="menu-drawer" aria-hidden="true" inert style="display: none;"
+	data-close-text="<?php echo $escAttr($closeText); ?>"
+	data-previous-text="<?php echo $escAttr($previousText); ?>">
 	<div class="wrap">
 
 		<div class="navigation-controls">
@@ -34,8 +31,3 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 
 	</div><!-- .wrap -->
 </nav><!-- menu-drawer -->
-
-<script>
-    const closeText = <?php echo json_encode($closeText, $jsonFlags); ?>;
-    const previousText = <?php echo json_encode($previousText, $jsonFlags); ?>;
-</script>

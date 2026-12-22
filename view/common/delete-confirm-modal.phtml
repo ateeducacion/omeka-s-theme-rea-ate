@@ -1,0 +1,34 @@
+<?php
+/**
+ * Confirmation dialog of the [data-delete-item] buttons; asset/js/script.js drives it.
+ *
+ * Render it only when the user may delete one of the items on the page: it holds a valid
+ * admin CSRF token in the DOM of a public page, so any XSS on the site escalates straight
+ * to item deletion. Keeping this theme free of XSS sinks is load-bearing, not cosmetic.
+ *
+ * @var string|null $redirectUrl Where to go after deleting; the page reloads without it.
+ */
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+
+// getHash() rather than getHash(true): regenerating on every public page render
+// invalidates the token of any admin form the user has open in another tab.
+$csrfElement = new \Laminas\Form\Element\Csrf('confirmform_csrf');
+$csrfToken = $csrfElement->getCsrfValidator()->getHash();
+?>
+<dialog id="delete-confirm-modal" class="delete-confirm-modal" aria-labelledby="delete-confirm-title"
+        data-csrf-token="<?php echo $escapeAttr($csrfToken); ?>"
+        data-admin-base-path="<?php echo $escapeAttr($this->url('admin')); ?>"
+        data-redirect-url="<?php echo $escapeAttr($redirectUrl ?? ''); ?>">
+    <div class="delete-confirm-modal__overlay"></div>
+    <div class="delete-confirm-modal__content">
+        <h3 id="delete-confirm-title"><?php echo $escape($translate('Confirm Delete')); ?></h3>
+        <p><?php echo $escape($translate('Are you sure you want to delete the item')); ?> "<span id="delete-item-title"></span>"?</p>
+        <p class="delete-confirm-modal__error" id="delete-error" role="alert" hidden><?php echo $escape($translate('The item could not be deleted. Reload the page and try again.')); ?></p>
+        <div class="delete-confirm-modal__actions">
+            <button type="button" class="button btn--secondary" id="delete-cancel"><?php echo $escape($translate('Cancel')); ?></button>
+            <button type="button" class="button" id="delete-confirm"><?php echo $escape($translate('Confirm Delete')); ?></button>
+        </div>
+    </div>
+</dialog>

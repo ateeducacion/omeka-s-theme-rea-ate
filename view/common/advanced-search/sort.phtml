@@ -19,7 +19,7 @@ $sortConfig = $this->browse()->getBrowseService()->getSortConfig($sortConfigCont
 $sortBy = new Element\Select('sort_by');
 $sortBy->setEmptyOption($translate('Select sort by…'));
 $sortBy->setValueOptions($sortConfig);
-$sortBy->setValue($query['sort_by'] ?? '');
+$sortBy->setValue($this->plugin('QueryParam')->text($query, 'sort_by'));
 
 $sortOrder = new Element\Select('sort_order');
 $sortOrder->setEmptyOption($translate('Select sort order…'));
@@ -27,7 +27,7 @@ $sortOrder->setValueOptions([
     'asc' => $translate('Ascending'),
     'desc' => $translate('Descending'),
 ]);
-$sortOrder->setValue($query['sort_order'] ?? '');
+$sortOrder->setValue($this->plugin('QueryParam')->text($query, 'sort_order'));
 ?>
 <div class="field">
     <div class="field-meta">

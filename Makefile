@@ -96,13 +96,17 @@ build-assets:
 
 # Generate the rea-ate-X.X.X.zip package
 package:
-	@if [ -z "$(VERSION)" ]; then \
-		echo "Error: VERSION not specified. Use 'make package VERSION=1.2.3'"; \
-		exit 1; \
-	fi
-	@ORIGINAL_VERSION=$$(grep -E '^[[:space:]]*version' config/theme.ini | sed -E 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"([^"]*)"/\1/'); \
-	echo "Updating version to $(VERSION) in theme.ini..."; \
-	$(SED_INPLACE) 's/^\([[:space:]]*version[[:space:]]*=[[:space:]]*\).*$$/\1"$(VERSION)"/' config/theme.ini; \
+	@case "$$VERSION" in \
+		"") echo "Error: VERSION not specified. Use 'make package VERSION=1.2.3'"; exit 1 ;; \
+		*[!0-9A-Za-z.+-]*) echo "Error: VERSION has characters that are not valid in a version"; exit 1 ;; \
+	esac
+	@set -e; \
+	BACKUP=$$(mktemp); \
+	cp config/theme.ini "$$BACKUP"; \
+	trap 'cat "$$BACKUP" > config/theme.ini; rm -rf "$$BACKUP" tmpzip' EXIT; \
+	trap 'exit 1' HUP INT TERM; \
+	echo "Updating version to $$VERSION in theme.ini..."; \
+	$(SED_INPLACE) "s/^\([[:space:]]*version[[:space:]]*=[[:space:]]*\).*$$/\1\"$$VERSION\"/" config/theme.ini; \
 	echo "Creating directory structure..."; \
 	rm -rf tmpzip && mkdir -p tmpzip/rea-ate; \
 	echo "Copying theme files..."; \
@@ -113,6 +117,7 @@ package:
 		--exclude='.github' \
 		--exclude='.project' \
 		--exclude='.agents' \
+		--exclude='.superpowers' \
 		--exclude='*.zip' \
 		--exclude='node_modules' \
 		--exclude='.DS_Store' \
@@ -133,12 +138,10 @@ package:
 		--exclude='docker-compose.yml' \
 		--exclude='blueprint.json' \
 		./ tmpzip/rea-ate/; \
-	echo "Creating ZIP archive: rea-ate-$(VERSION).zip..."; \
-	cd tmpzip && zip -qr ../rea-ate-$(VERSION).zip rea-ate && cd ..; \
-	rm -rf tmpzip; \
-	echo "Restoring version to $${ORIGINAL_VERSION} in theme.ini..."; \
-	$(SED_INPLACE) "s/^\([[:space:]]*version[[:space:]]*=[[:space:]]*\).*$$/\1\"$${ORIGINAL_VERSION}\"/" config/theme.ini; \
-	echo "Package created: rea-ate-$(VERSION).zip"
+	echo "Creating ZIP archive: rea-ate-$$VERSION.zip..."; \
+	rm -f "rea-ate-$$VERSION.zip"; \
+	(cd tmpzip && zip -qr "../rea-ate-$$VERSION.zip" rea-ate); \
+	echo "Package created: rea-ate-$$VERSION.zip"
 
 # Generate .pot template from translate() and // @translate
 generate-pot:

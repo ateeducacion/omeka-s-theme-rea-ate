@@ -22,6 +22,11 @@ class ShadeColorTest extends TestCase
         $this->assertSame('#808080', ($this->helper)('#808080', 0));
     }
 
+    public function testShortFormEqualsItsLongForm(): void
+    {
+        $this->assertSame(($this->helper)('#aabbcc', -10), ($this->helper)('#abc', -10));
+    }
+
     public function testFullLightenTurnsBlackIntoWhite(): void
     {
         $this->assertSame('#ffffff', ($this->helper)('#000000', 100));

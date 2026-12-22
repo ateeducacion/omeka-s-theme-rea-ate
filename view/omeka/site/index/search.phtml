@@ -14,19 +14,7 @@ $valueLang    = $filterLocale ? [$lang, ''] : null;
 
 $bodyTerm = $this->siteSetting('browse_body_property_term');
 
-$getFirstValue = function ($resource, array $terms) {
-    foreach ($terms as $term) {
-        $v = $resource->value($term);
-        if ($v) return $v;
-    }
-    return null;
-};
-
-$displayValue = function ($value) use ($valueLang) {
-    if (!$value) return '';
-    $linked = $value->valueResource();
-    return $linked ? $linked->displayTitle(null, $valueLang) : (string) $value;
-};
+$valueLabel = $this->plugin('ValueLabel');
 
 $itemResults = $results['items'] ?? null;
 $totalItems  = $itemResults ? (int) $itemResults['total'] : 0;
@@ -73,11 +61,11 @@ $hasQuery = isset($query) && trim((string) $query) !== '';
                     $resourceUrl   = $item->siteUrl();
                     $thumbnail     = $this->thumbnail($item, 'large');
                     $resourceType  = $item->value('lrmi:learningResourceType');
-                    $eduLevel      = $getFirstValue($item, ['lrmi:educationalLevel', 'lom:educationalLevel']);
+                    $eduLevel      = $valueLabel->first($item, ['lrmi:educationalLevel', 'lom:educationalLevel']);
                     // Topic: the stage subject OERManager derives on each REA (lrmi:educationalAlignment →
                     // cur:Materia, «Matemáticas (ESO)») before schema:about, which now names a subject in
                     // one year («Matemáticas · 1º ESO») and repeats the level pill beside it.
-                    $topic         = $getFirstValue($item, ['lrmi:educationalAlignment', 'schema:about', 'dcterms:subject']);
+                    $topic         = $valueLabel->first($item, ['lrmi:educationalAlignment', 'schema:about', 'dcterms:subject']);
                     $body          = $bodyTerm
                         ? $item->value($bodyTerm, ['lang' => $valueLang])
                         : $item->displayDescription(null, $valueLang);
@@ -110,7 +98,7 @@ $hasQuery = isset($query) && trim((string) $query) !== '';
 
                         <div class="resource-card__body">
                             <?php if ($topic): ?>
-                                <p class="resource-card__eyebrow"><?php echo $escape($displayValue($topic)); ?></p>
+                                <p class="resource-card__eyebrow"><?php echo $escape($valueLabel($topic, $valueLang)); ?></p>
                             <?php endif; ?>
 
                             <h2 class="resource-card__title">
@@ -119,7 +107,7 @@ $hasQuery = isset($query) && trim((string) $query) !== '';
 
                             <div class="resource-card__meta">
                                 <?php if ($eduLevel): ?>
-                                    <span class="resource-level-pill"><?php echo $escape($displayValue($eduLevel)); ?></span>
+                                    <span class="resource-level-pill"><?php echo $escape($valueLabel($eduLevel, $valueLang)); ?></span>
                                 <?php endif; ?>
                             </div>
 
@@ -163,7 +151,12 @@ $hasQuery = isset($query) && trim((string) $query) !== '';
                 <h2 class="search-resource-group__title"><?php echo $escape($translate($label)); ?></h2>
                 <ul class="search-resource-group__list">
                     <?php foreach ($results[$type]['resources'] as $resource): ?>
-                        <li><?php echo $resource->link($resource->displayTitle(null, $valueLang) ?: $resource->title()); ?></li>
+                        <li><?php
+                            // Site pages are not resources: they have title(), not displayTitle().
+                            echo $resource->link($type === 'site_pages'
+                                ? $resource->title()
+                                : $resource->displayTitle(null, $valueLang));
+                        ?></li>
                     <?php endforeach; ?>
                 </ul>
                 <?php if ($results[$type]['total'] > count($results[$type]['resources'])): ?>

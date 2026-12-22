@@ -4,7 +4,8 @@ services:
     image: erseco/alpine-omeka-s:4.2
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      # Loopback only: the blueprint creates an administrator with a public password.
+      - "127.0.0.1:8080:8080"
     environment:
       # Database: SQLite in the volume, no database service (development only)
       DB_DRIVER: pdo_sqlite

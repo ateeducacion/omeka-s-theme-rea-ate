@@ -30,7 +30,6 @@
     "> 1% in US"
   ],
   "dependencies": {
-    "minimist": "^1.2.6",
     "sass": "^2.1.0"
   }
 }

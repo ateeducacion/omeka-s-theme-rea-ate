@@ -359,14 +359,10 @@ function slideMenus( target ) {
 }
 
 function backerContext() {
-	// previousText/closeText come from the translation catalogue via menu-drawer.phtml;
-	// they are labels, not markup.
-	if( mmTargets.length > 0 ) {
-		mmBacker.textContent = previousText;
-	}
-	else {
-		mmBacker.textContent = closeText;
-	}
+	// Translated labels rendered by menu-drawer.phtml.
+	mmBacker.textContent = mmTargets.length > 0
+		? mmDrawer.dataset.previousText
+		: mmDrawer.dataset.closeText;
 }
 
 /**
