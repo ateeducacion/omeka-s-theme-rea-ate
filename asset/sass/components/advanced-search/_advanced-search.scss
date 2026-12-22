@@ -1,3 +1,5 @@
+@use "sass:color";
+
 #advanced-search {
     max-width: 840px;
     margin-left: auto;
@@ -660,7 +662,7 @@
     flex-shrink: 0;
 
     &:hover {
-        background: darken(#0C2C84, 8%);
+        background: color.adjust(#0C2C84, $lightness: -8%);
     }
 
     .material-symbols-outlined {
@@ -798,7 +800,7 @@
         border-color: var(--ate-color-brand-blue-dark);
 
         &:hover {
-            background: darken(#0C2C84, 8%);
+            background: color.adjust(#0C2C84, $lightness: -8%);
         }
     }
 }
@@ -1180,8 +1182,8 @@
     border-color: var(--ate-color-brand-blue-dark);
 
     &:hover {
-        background: darken(#0C2C84, 8%);
-        border-color: darken(#0C2C84, 8%);
+        background: color.adjust(#0C2C84, $lightness: -8%);
+        border-color: color.adjust(#0C2C84, $lightness: -8%);
     }
 }
 
