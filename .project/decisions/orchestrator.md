@@ -1419,6 +1419,18 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-24] ACCEPTED — Release v0.16.0
+
+**Context:** v0.15.0 still loads its fonts from Google. The owner asked for a version with the theme's own fonts before the first installation on the production server.
+
+**Decision:** Minor version, 0.16.0, with PR #102 as its only change over v0.15.0.
+
+**Consequences:** v0.16.0 is the version to install in production, where the theme was not present on this date.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
@@ -1426,7 +1438,8 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 | Fase | CICLO 8 — EN CURSO (#6 y #2 fusionados; #4 en revisión; #1 pendiente de reproducir). Ciclo 7: #1 (QA búsqueda avanzada) sigue abierto |
 | Releases v0.1.0 → 0.13.1 | ✅ Publicadas (v0.13.0, 2026-10-01; última: 0.13.1, 2026-10-06) |
 | Release v0.14.0 | ✅ Publicada (2026-10-27) |
-| Release v0.15.0 | 🔵 Prepared: PRs #68–#100. Publishing the tag runs `release.yml` |
+| Release v0.15.0 | ✅ Published (2026-12-24) |
+| Release v0.16.0 | 🔵 Prepared: PR #102. Publishing the tag runs `release.yml` |
 | JSON-LD `LearningResource` | ✅ Validado (0 errores, 0 advertencias); `license` emite la URI de `dcterms:license` |
 | Búsqueda Avanzada rediseño | ✅ Implementado (ciclo 6) |
 | #1 QA ciclo 7 — búsqueda avanzada | ⏳ Pendiente; incluye el anclaje en resultados y el paso 5 de QA-034 |
