@@ -365,6 +365,20 @@ class CurriculumAnchor extends AbstractHelper
         ];
     }
 
+    /**
+     * Whether the search result cards show the folded «Anclaje curricular».
+     * The courses of the card do not depend on it.
+     *
+     * themeSetting() returns null for a setting that was never saved, also on a
+     * site that saved its settings before this one existed: null means shown, so
+     * that updating the theme does not remove the anchoring from any site.
+     */
+    public function showsInResults(): bool
+    {
+        $raw = $this->getView()->themeSetting('search_curriculum_anchor');
+        return $raw === null || (bool) $raw;
+    }
+
     private function resolveAnchorTerm(string $settingId, string $default): string
     {
         $raw = $this->getView()->themeSetting($settingId);

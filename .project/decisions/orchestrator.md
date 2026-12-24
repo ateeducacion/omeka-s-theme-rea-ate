@@ -1375,6 +1375,18 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-24] ACCEPTED — Theme setting to hide the curriculum anchoring of the result cards
+
+**Context:** The folded «Anclaje curricular» of the result cards (cycle 8 #7) could only be hidden by removing properties from the AdvancedSearch configuration, which also changes what else the card shows. The owner asked for a switch in the theme settings.
+
+**Decision:** New checkbox `search_curriculum_anchor` («Anclaje curricular en los resultados»), in the anchoring group, on by default. Turned off, the card loses the whole disclosure, in its two forms (subject tiles, and saberes or criterios without a subject). The owner chose to keep the courses line.
+
+**Consequences:** A setting never saved means shown, so updating the theme changes no site. The item page, its sidebar block and the facets ignore the setting. `theme.ini` has 49 settings in 9 groups.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |

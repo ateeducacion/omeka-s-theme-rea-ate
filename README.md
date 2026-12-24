@@ -75,7 +75,8 @@ npm ci
   ítem materia, que debe llevar su nivel; cada nivel enlaza al filtro de búsqueda por ese nivel.
   Sólo se aplica si la propiedad de materia figura entre las propiedades de resultados de la
   configuración de búsqueda; si no, se usa el renderizado normal del módulo. Las propiedades se
-  configuran en *Advanced Search Settings*.
+  configuran en *Anclaje curricular y bloque lateral de la ficha*, donde también se puede ocultar
+  el desplegable «Anclaje curricular» de las fichas (los cursos se mantienen).
 
 ### Página de recurso (`item/show`)
 
@@ -182,23 +183,24 @@ absolutas (`/…`) o URLs `http(s)`.
 | Layout for Browse Pages | Grid, List, o conmutable con grid o lista por defecto (*Toggle*) |
 | Truncate Body Property | Valor completo, 4 líneas con desvanecido o 4 líneas con puntos suspensivos |
 
-### Bloque: Anclaje Curricular
+### Anclaje curricular y bloque lateral de la ficha
 
-Ajustes del bloque `block` de BlockPlus en la página de ítem.
-
-| Ajuste | Descripción | Por defecto |
-|--------|-------------|-------------|
-| CSS class del contenedor | Clase del `<div>` que envuelve el bloque | `anclaje-curricular` |
-| Propiedades del bloque de anclaje | Una propiedad por línea; el orden es el de visualización. Se ignoran las líneas vacías y las que empiezan por `#` | `schema:educationalLevel`, `schema:about`, `schema:assesses`, `schema:teaches` |
-
-### Advanced Search Settings
+Ajustes del bloque `block` de BlockPlus en la página de ítem y del anclaje en los resultados.
 
 | Ajuste | Descripción | Por defecto |
 |--------|-------------|-------------|
-| Facets grouped by linked DefinedTermSet | Una faceta por línea a agrupar (ej. `lrmi:educationalLevel`), con el mismo nombre de campo que en la configuración de Advanced Search. Los valores deben ser recursos enlazados (`schema:DefinedTerm`) | Vacío |
-| Property linking a term to its group (DefinedTermSet) | Propiedad que enlaza `DefinedTerm` → `DefinedTermSet` | `schema:inDefinedTermSet` |
-| Subject property for the curriculum anchor | Propiedad de materia del anclaje curricular; sus valores deben ser ítems enlazados con su propio nivel. Vacío desactiva el anclaje agrupado en los resultados | `schema:about` |
-| Educational level property | Propiedad de nivel educativo, en el recurso y en cada ítem materia | `lrmi:educationalLevel` |
+| Propiedades del bloque lateral | Una propiedad por línea; el orden es el de visualización. Se ignoran las líneas vacías y las que empiezan por `#`. Vacío desactiva el bloque | `lrmi:educationalLevel`, `schema:about`, `lrmi:assesses`, `lrmi:teaches` |
+| Propiedad de la materia | Propiedad del recurso con su materia-curso; sus valores deben ser ítems enlazados con su propio curso. Vacío desactiva el anclaje agrupado | `schema:about` |
+| Propiedad del nivel | Propiedad con el curso, en el recurso y en cada ítem materia | `lrmi:educationalLevel` |
+| Anclaje curricular en los resultados | Muestra el desplegable «Anclaje curricular» en cada ficha de la búsqueda facetada. Si se desmarca, la ficha conserva los cursos; la página del recurso y las facetas no cambian | Activado |
+
+### Búsqueda avanzada: facetas
+
+| Ajuste | Descripción | Por defecto |
+|--------|-------------|-------------|
+| Facetas agrupadas | Una faceta por línea a agrupar (ej. `lrmi:educationalLevel`), con el mismo nombre de campo que en la configuración de Advanced Search. Los valores deben ser recursos enlazados (`cur:Curso` o `schema:DefinedTerm`) | Vacío |
+| Propiedad que enlaza un término con su grupo | Propiedad que enlaza `DefinedTerm` → `DefinedTermSet` | `schema:inDefinedTermSet` |
+| Orden de las etapas | Códigos `skos:notation` de las etapas, en el orden de pantalla | `INF PRI ESO BAC` |
 
 ### Páginas de recurso
 

@@ -302,6 +302,11 @@ deliberadamente** para esa ruta: no son CSS muerto.
 > nunca guardada. Sin ese default en código la función quedaba apagada en cualquier sitio
 > cuyo admin no hubiera reguardado la configuración.
 
+**Turning it off:** the theme setting `search_curriculum_anchor` hides the folded
+«Anclaje curricular» of the cards. The courses stay, the item page and the facets do not
+change, and the batch query for saberes and criterios is skipped. A setting that was never
+saved means shown (`CurriculumAnchor::showsInResults()`).
+
 ### 6.5 Capa JavaScript — `asset/js/advanced-search-list.js`
 - Etiqueta cada `.property` con `data-term` deducido del `metadata-search-link` o del `<dt>`.
 - Convierte `lrmi:learningResourceType` en badge con icono y `lrmi:timeRequired` en chip

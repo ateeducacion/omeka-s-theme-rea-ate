@@ -100,8 +100,13 @@ $alignedTerms = [
     'lrmi:assesses'   => ['%d criterio', '%d criterios'], // @translate
     'schema:assesses' => ['%d criterio', '%d criterios'],
 ];
+// Theme setting: without the folded anchoring the card keeps its courses, so the
+// rows are still needed, but not the saberes and criterios hanging from them.
+$showCardAnchor = $this->plugin('CurriculumAnchor')->showsInResults();
 // Only the aligned terms the search configuration lists, in its order.
-$cardAligned = array_values(array_intersect($properties, array_keys($alignedTerms)));
+$cardAligned = $showCardAnchor
+    ? array_values(array_intersect($properties, array_keys($alignedTerms)))
+    : [];
 if ($curriculumAnchor && $cardAligned) {
     // One batch for every saber and criterio of the page.
     $curriculumAnchor->primeAligned($resources, $cardAligned);
@@ -221,7 +226,7 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
                     }
                     if (isset($alignedTerms[$property])) {
                         // With the anchoring, they sit in its subject tiles.
-                        if (!$curriculumRows) {
+                        if ($showCardAnchor && !$curriculumRows) {
                             $folded[$property] = $values;
                         }
                         continue;
@@ -233,7 +238,7 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
                     echo $renderProperty($property, $values);
                 endforeach; ?>
             </dl>
-            <?php if ($curriculumRows): ?>
+            <?php if ($showCardAnchor && $curriculumRows): ?>
             <?= $this->partial('common/result-card-anchor', [
                 'rows' => $curriculumRows,
                 'alignedTerms' => $alignedTerms,
