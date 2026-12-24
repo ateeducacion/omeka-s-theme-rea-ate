@@ -61,9 +61,10 @@ class CurriculumAnchor extends AbstractHelper
 
     /**
      * @param \Omeka\Api\Representation\AbstractResourceEntityRepresentation $resource
+     * @param string|null $lang Leaves out the resource's own values in other languages.
      * @return array|null Filas listas para pintar, o null si el modelo no encaja.
      */
-    public function __invoke($resource): ?array
+    public function __invoke($resource, ?string $lang = null): ?array
     {
         $view = $this->getView();
 
@@ -74,7 +75,7 @@ class CurriculumAnchor extends AbstractHelper
 
         // Niveles que declara el propio recurso: son el universo permitido.
         $declaredLevels = [];
-        foreach ($resource->value($levelTerm, ['all' => true]) ?: [] as $value) {
+        foreach (self::inLang($resource->value($levelTerm, ['all' => true]) ?: [], $lang) as $value) {
             $linked = $this->linkedResource($value);
             if ($linked) {
                 $declaredLevels[$linked->id()] = (string) $linked->displayTitle();
@@ -84,7 +85,7 @@ class CurriculumAnchor extends AbstractHelper
         // Materias, en orden de aparición.
         $subjects = [];
         $subjectIds = [];
-        foreach ($resource->value($subjectTerm, ['all' => true]) ?: [] as $value) {
+        foreach (self::inLang($resource->value($subjectTerm, ['all' => true]) ?: [], $lang) as $value) {
             $linked = $this->linkedResource($value);
             if ($linked) {
                 $subjects[] = ['id' => $linked->id(), 'label' => (string) $linked->displayTitle()];
@@ -156,12 +157,13 @@ class CurriculumAnchor extends AbstractHelper
      * nada va a un grupo final «Otros», para no perder ningún valor.
      *
      * @param string[] $alignedTerms Términos a colgar, en orden de pintado.
+     * @param string|null $lang Leaves out the resource's own values in other languages.
      * @return array|null Filas de __invoke() con clave 'aligned' => [term => [entrada, ...]],
      *                    o null si el modelo no encaja.
      */
-    public function alignment($resource, array $alignedTerms): ?array
+    public function alignment($resource, array $alignedTerms, ?string $lang = null): ?array
     {
-        $rows = $this($resource);
+        $rows = $this($resource, $lang);
         if (!$rows) {
             return null;
         }
@@ -191,7 +193,7 @@ class CurriculumAnchor extends AbstractHelper
         $entries = [];
         foreach ($alignedTerms as $term) {
             $ids = [];
-            foreach ($resource->value($term, ['all' => true]) ?: [] as $value) {
+            foreach (self::inLang($resource->value($term, ['all' => true]) ?: [], $lang) as $value) {
                 $linked = $this->linkedResource($value);
                 if ($linked) {
                     $ids[$linked->id()] = true;
@@ -589,6 +591,25 @@ class CurriculumAnchor extends AbstractHelper
         // El tipo llega como "resource", "resource:item" o "customvocab:N" según el origen;
         // solo los valores enlazados tienen recurso, y los literales y URI devuelven null.
         return $value->valueResource();
+    }
+
+    /**
+     * The values in a language, or without one. Omeka gives null for a value without a
+     * language, which is the case of every linked item.
+     *
+     * @param \Omeka\Api\Representation\ValueRepresentation[] $values
+     * @param string|null $lang Null keeps them all.
+     */
+    public static function inLang(array $values, ?string $lang): array
+    {
+        if ($lang === null) {
+            return $values;
+        }
+
+        return array_values(array_filter($values, static function ($value) use ($lang): bool {
+            $valueLang = (string) $value->lang();
+            return $valueLang === '' || strcasecmp($valueLang, $lang) === 0;
+        }));
     }
 
     /** Items linked to any of the ids in $term (several ids are joined with «or»). */

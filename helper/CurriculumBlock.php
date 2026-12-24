@@ -26,12 +26,13 @@ class CurriculumBlock extends AbstractHelper
      */
     public function __invoke($resource): array
     {
+        $anchor = $this->getView()->plugin('CurriculumAnchor');
         $lang = $this->filterLang();
         $properties = $this->properties($resource, $lang);
-        [$rows, $alignedLabels, $properties] = $this->group($resource, $properties);
+        [$rows, $alignedLabels, $properties] = $this->group($resource, $properties, $lang);
 
         return [
-            'themes' => $this->inLang($resource->value('dcterms:relation', ['all' => true]) ?: [], $lang),
+            'themes' => $anchor::inLang($resource->value('dcterms:relation', ['all' => true]) ?: [], $lang),
             'rows' => $rows,
             'alignedLabels' => $alignedLabels,
             'properties' => $properties,
@@ -47,11 +48,12 @@ class CurriculumBlock extends AbstractHelper
         // the form). A saved empty value still turns the block off.
         $setting = $view->themeSetting('anclaje_properties') ?? self::DEFAULT_PROPERTIES;
         $terms = $view->plugin('CurriculumTerms');
+        $anchor = $view->plugin('CurriculumAnchor');
 
         $all = $resource->values();
         $properties = [];
         foreach ($view->plugin('SettingLines')((string) $setting) as $term) {
-            $values = $this->inLang($all[$term]['values'] ?? [], $lang);
+            $values = $anchor::inLang($all[$term]['values'] ?? [], $lang);
             if ($values) {
                 $properties[$term] = [
                     'label' => $terms->label($term) ?? $view->translate($all[$term]['property']->label()),
@@ -71,7 +73,7 @@ class CurriculumBlock extends AbstractHelper
      *
      * @return array{0: array, 1: array, 2: array} Rows, aligned labels, remaining list.
      */
-    private function group($resource, array $properties): array
+    private function group($resource, array $properties, ?string $lang): array
     {
         $anchor = $this->getView()->plugin('CurriculumAnchor');
         [$subjectTerm, $levelTerm] = $anchor->anchorTerms();
@@ -92,7 +94,7 @@ class CurriculumBlock extends AbstractHelper
             }
         }
 
-        $rows = $anchor->alignment($resource, array_keys($alignedLabels));
+        $rows = $anchor->alignment($resource, array_keys($alignedLabels), $lang);
 
         return $rows
             ? [$rows, $alignedLabels, array_diff_key($properties, $alignedLabels, $anchorTerms)]
@@ -108,18 +110,5 @@ class CurriculumBlock extends AbstractHelper
         }
 
         return $view->lang() ?: null;
-    }
-
-    /** Values in the language, or without one. */
-    private function inLang(array $values, ?string $lang): array
-    {
-        if ($lang === null) {
-            return $values;
-        }
-
-        return array_values(array_filter($values, static function ($value) use ($lang): bool {
-            $valueLang = (string) $value->lang();
-            return $valueLang === '' || strcasecmp($valueLang, $lang) === 0;
-        }));
     }
 }

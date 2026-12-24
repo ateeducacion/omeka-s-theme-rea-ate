@@ -151,4 +151,20 @@ class CurriculumViewsTest extends TestCase
         $this->assertSame('es', $block['lang']);
         $this->assertNull($this->block()['lang']);
     }
+
+    public function testTheLocaleFilterAlsoAppliesInsideTheSubjectCards(): void
+    {
+        $resource = new Item(97, 'Bilingüe', [
+            'schema:about' => [new Item(21, 'Biología · 3º ESO', []), new Value('Biology', null, 'en')],
+            'lrmi:educationalLevel' => [new Item(11, '3º ESO', [])],
+            'lrmi:teaches' => [new Item(31, 'La célula', []), new Value('Cell theory', null, 'en')],
+        ]);
+
+        $rows = $this->block([], true, $resource)['rows'];
+        $this->assertSame(['Biología (ESO)'], array_column($rows, 'label'));
+        $this->assertSame(['SB1'], array_column($rows[0]['aligned']['lrmi:teaches'], 'label'));
+
+        $all = $this->block([], false, $resource)['rows'];
+        $this->assertSame(['Biología (ESO)', 'Biology', 'Otros'], array_column($all, 'label'));
+    }
 }
