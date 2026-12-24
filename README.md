@@ -321,6 +321,7 @@ El catálogo del tema es `language/es.po`.
 ```bash
 composer install
 vendor/bin/phpunit -c test/phpunit.xml
+npm test                              # flujo de borrado y guarda de la API (Node + jsdom)
 vendor/bin/phpcs . --standard=PSR2 --ignore=vendor/,asset/,node_modules/,view/,language/,test/Stubs/ --extensions=php
 ```
 

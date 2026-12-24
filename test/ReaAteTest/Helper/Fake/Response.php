@@ -19,4 +19,9 @@ class Response
     {
         return $this->content;
     }
+
+    public function getTotalResults(): int
+    {
+        return count($this->content);
+    }
 }

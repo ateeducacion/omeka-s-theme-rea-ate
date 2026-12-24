@@ -74,3 +74,6 @@ jobs:
 
       - name: Compile Sass
         run: npm run build
+
+      - name: Run JavaScript tests
+        run: npm test
