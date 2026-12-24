@@ -14,13 +14,13 @@ class Item
     /** @var array<string, Value[]> */
     private $values = [];
 
-    /** @param array<string, array<Item|string>> $values */
+    /** @param array<string, array<Item|string|Value>> $values */
     public function __construct(int $id, string $title, array $values)
     {
         $this->id = $id;
         $this->title = $title;
         foreach ($values as $term => $list) {
-            $this->values[$term] = array_map(static fn ($v) => new Value($v), $list);
+            $this->values[$term] = array_map(static fn ($v) => $v instanceof Value ? $v : new Value($v), $list);
         }
     }
 
@@ -47,5 +47,24 @@ class Item
             return $list;
         }
         return $list[0] ?? null;
+    }
+
+    /** @return array<string, array{property: object, values: Value[]}> */
+    public function values(): array
+    {
+        $values = [];
+        foreach ($this->values as $term => $list) {
+            $property = new class($term) {
+                public function __construct(private string $term)
+                {
+                }
+                public function label(): string
+                {
+                    return 'Label of ' . $this->term;
+                }
+            };
+            $values[$term] = ['property' => $property, 'values' => $list];
+        }
+        return $values;
     }
 }

@@ -69,48 +69,11 @@ $properties = !empty($properties) ? $properties : $searchConfig->subSetting('res
 $showProperties = !empty($properties);
 $showLocale = (bool) $setting('show_locale_label');
 
-// Se obtiene la instancia del helper directamente del gestor de plugins, no
-// vía $this->CurriculumAnchor(), porque __invoke() exige un $resource y no
-// admite la llamada sin argumentos. Se reutiliza más abajo por recurso y
-// para resolver los términos (anchorTerms()), en vez de resolver el plugin
-// una vez por recurso.
-$curriculumAnchor = $showProperties ? $this->getHelperPluginManager()->get('CurriculumAnchor') : null;
-// La config de búsqueda decide si el anclaje se pinta: si el admin quita la
-// propiedad de materia de la lista de propiedades mostradas, el componente
-// cae al renderizado normal del módulo (spec §9), no solo cuando la lista
-// entera está vacía.
-if ($curriculumAnchor && !in_array($curriculumAnchor->anchorTerms()[0], $properties, true)) {
-    $curriculumAnchor = null;
-}
-
-// Una sola pasada por los recursos de la página para lanzar las tres consultas
-// por lote (asignaturas, cursos, etapas). Sin esto, cada tarjeta dispararía las
-// suyas: 3 × 15 resultados = 45 viajes en vez de 3. Ver spec §5.4.
-if ($curriculumAnchor) {
-    $curriculumAnchor->primeResources($resources);
-}
-
 // Cycle 8 #7: the card shows the courses and the licence; the subjects
 // (materia-curso) and their aligned terms (saberes, criterios) fold under
-// «Anclaje curricular», grouped by subject as on the item page. Same count
-// words as the item page.
-$alignedTerms = [
-    'lrmi:teaches'    => ['%d saber', '%d saberes'],      // @translate
-    'schema:teaches'  => ['%d saber', '%d saberes'],
-    'lrmi:assesses'   => ['%d criterio', '%d criterios'], // @translate
-    'schema:assesses' => ['%d criterio', '%d criterios'],
-];
-// Theme setting: without the folded anchoring the card keeps its courses, so the
-// rows are still needed, but not the saberes and criterios hanging from them.
-$showCardAnchor = $this->plugin('CurriculumAnchor')->showsInResults();
-// Only the aligned terms the search configuration lists, in its order.
-$cardAligned = $showCardAnchor
-    ? array_values(array_intersect($properties, array_keys($alignedTerms)))
-    : [];
-if ($curriculumAnchor && $cardAligned) {
-    // One batch for every saber and criterio of the page.
-    $curriculumAnchor->primeAligned($resources, $cardAligned);
-}
+// «Anclaje curricular», grouped by subject as on the item page.
+$curriculumTerms = $plugins->get('CurriculumTerms');
+$curriculum = $showProperties ? $plugins->get('ResultCardCurriculum')->prepare($resources, $properties) : null;
 $licenseBadge = $plugins->get('LicenseBadge');
 
 // One property row of the card. Shared by the visible list and the folded one.
@@ -153,11 +116,7 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
         $heading = $headingTerm ? $resource->value($headingTerm, ['default' => $untitled, 'lang' => $langValue]) : $resource->displayTitle($untitled, $langValue);
         $body = $bodyTerm ? $resource->value($bodyTerm, ['lang' => $langValue, 'default' => '']) : $resource->displayDescription(null, $langValue);
         $resourceThumbnail = $noThumbnail ? null : $thumbnail($resource, $thumbnailType);
-        $curriculumRows = $curriculumAnchor
-            ? ($cardAligned ? $curriculumAnchor->alignment($resource, $cardAligned) : $curriculumAnchor($resource))
-            : null;
-        $curriculumTerms = $curriculumRows ? $curriculumAnchor->anchorTerms() : [];
-        $courses = $curriculumRows ? \OmekaTheme\Helper\CurriculumAnchor::courses($curriculumRows) : [];
+        $card = $curriculum ? $curriculum->card($resource) : null;
         $idPrefix = 'result-' . $resource->id();
         // Only a recognised Creative Commons URI gets the short badge; any
         // other licence keeps its configured row, if the search lists it.
@@ -187,13 +146,13 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
             <?php endif; ?>
             <?php if ($showProperties): ?>
             <dl class="properties">
-                <?php if ($courses): ?>
+                <?php if ($card['courses']): ?>
                 <?php // The courses only, each one searching its resources: the
                       // subjects go to the folded anchoring below. ?>
                 <div class="property property--curriculum-anchor property--courses">
                     <dt class="screen-reader-text"><?= $escape($translate('Cursos')) ?></dt>
                     <dd class="curriculum-anchor__group curriculum-anchor__group--courses">
-                        <?php foreach ($courses as $course): ?>
+                        <?php foreach ($card['courses'] as $course): ?>
                         <a class="curriculum-anchor__level" href="<?= $escapeAttr($course['url']) ?>"><?= $escape($course['label']) ?></a>
                         <?php endforeach; ?>
                     </dd>
@@ -208,7 +167,7 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
                 </div>
                 <?php endif; ?>
                 <?php foreach ($properties as $property):
-                    if (in_array($property, $curriculumTerms, true)) {
+                    if (in_array($property, $card['terms'], true)) {
                         // Los pinta la píldora compuesta del anclaje curricular.
                         continue;
                     }
@@ -224,9 +183,9 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
                     if (!$values) {
                         continue;
                     }
-                    if (isset($alignedTerms[$property])) {
+                    if ($curriculumTerms->isAligned($property)) {
                         // With the anchoring, they sit in its subject tiles.
-                        if ($showCardAnchor && !$curriculumRows) {
+                        if ($curriculum->showsAlignment() && !$card['rows']) {
                             $folded[$property] = $values;
                         }
                         continue;
@@ -238,16 +197,15 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
                     echo $renderProperty($property, $values);
                 endforeach; ?>
             </dl>
-            <?php if ($showCardAnchor && $curriculumRows): ?>
+            <?php if ($card['rows'] && $curriculum->showsAlignment()): ?>
             <?= $this->partial('common/result-card-anchor', [
-                'rows' => $curriculumRows,
-                'alignedTerms' => $alignedTerms,
+                'rows' => $card['rows'],
                 'idPrefix' => $idPrefix,
             ]) ?>
             <?php elseif ($folded):
                 $counts = [];
                 foreach ($folded as $property => $values) {
-                    $counts[] = sprintf($translate($alignedTerms[$property][count($values) === 1 ? 0 : 1]), count($values));
+                    $counts[] = $curriculumTerms->count($property, count($values));
                 }
             ?>
             <?php // Saberes and criterios fold under a native disclosure: the

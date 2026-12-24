@@ -11,15 +11,24 @@ class Value
     private $content;
     /** @var string|null */
     private $uri;
+    /** @var string|null */
+    private $lang;
 
     /**
      * @param Item|string $content The linked item, or the literal or URI label.
      * @param string|null $uri Makes it a URI value.
+     * @param string|null $lang Null without a language, as in Omeka.
      */
-    public function __construct($content, ?string $uri = null)
+    public function __construct($content, ?string $uri = null, ?string $lang = null)
     {
         $this->content = $content;
         $this->uri = $uri;
+        $this->lang = $lang;
+    }
+
+    public function lang(): ?string
+    {
+        return $this->lang;
     }
 
     public function uri(): ?string

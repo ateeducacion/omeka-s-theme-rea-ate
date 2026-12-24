@@ -12,19 +12,7 @@ $escape     = $this->plugin('escapeHtml');
 $escapeAttr = $this->plugin('escapeHtmlAttr');
 $translate  = $this->plugin('translate');
 
-// Rótulo del contador del resumen: «1 criterio», «6 criterios».
-$countWords = [
-    'lrmi:assesses'   => ['%d criterio', '%d criterios'], // @translate
-    'schema:assesses' => ['%d criterio', '%d criterios'],
-    'lrmi:teaches'    => ['%d saber', '%d saberes'],      // @translate
-    'schema:teaches'  => ['%d saber', '%d saberes'],
-];
-$countLabel = function (string $term, int $n) use ($countWords, $alignedLabels, $translate): string {
-    if (isset($countWords[$term])) {
-        return sprintf($translate($countWords[$term][$n === 1 ? 0 : 1]), $n);
-    }
-    return $translate($alignedLabels[$term] ?? $term) . ' (' . $n . ')';
-};
+$curriculumTerms = $this->plugin('CurriculumTerms');
 
 // One distinct icon per known literal term: the icon names the term, so its
 // label is for screen readers only. Any other configured term gets «info»
@@ -57,7 +45,7 @@ $this->headScript()->appendFile($this->assetUrl('js/curriculum-anchor.js'), 'tex
             $levelLabels = array_column($row['levels'], 'label');
             $counts = [];
             foreach ($row['aligned'] as $term => $entries) {
-                $counts[] = $countLabel($term, count($entries));
+                $counts[] = $curriculumTerms->count($term, count($entries), $alignedLabels[$term] ?? null);
             }
             $subjectUrl = $row['subjectUrl'] ?? null;
         ?>
