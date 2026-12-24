@@ -584,6 +584,9 @@ msgstr ""
 msgid "%d materia"
 msgstr ""
 
+msgid "%d materias"
+msgstr ""
+
 #: view/common/user-bar.phtml:9
 msgid "Admin Panel"
 msgstr ""

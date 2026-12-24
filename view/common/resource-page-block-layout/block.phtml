@@ -7,132 +7,31 @@
 $escape    = $this->plugin('escapeHtml');
 $translate = $this->plugin('translate');
 
-// Free-text setting landing in a class attribute: restrict it to valid CSS class
-// syntax so it cannot smuggle extra attributes or classes into the markup.
 // The styles target this class: it is no longer a setting (cycle 8 #8).
 $divClass = 'anclaje-curricular';
-// themeSetting() returns null until the theme form is saved (theme.ini only fills the
-// form), so fall back to the same LRMI list as config/theme.ini. A saved empty value
-// still turns the block off.
-$rawProps = $this->themeSetting('anclaje_properties');
-$rawProps = $rawProps === null
-    ? "lrmi:educationalLevel\nschema:about\nlrmi:assesses\nlrmi:teaches"
-    : (string) $rawProps;
 
-// Up to 0.13.x theme.ini wrote the default as "a\nb" in one INI line; INI does not
-// expand "\n", so a site that saved that default stores a literal backslash-n. Split
-// on it as well as on real line breaks (no property term contains a backslash).
-$properties = array_values(array_filter(
-    array_map('trim', preg_split('/\r\n|\r|\n|\\\\n/', $rawProps)),
-    fn(string $line): bool => $line !== '' && !str_starts_with($line, '#')
-));
-
-// Etiquetas traducibles; fallback al label del vocabulario si el término no está mapeado.
-$defaultLabels = [
-    'schema:educationalLevel' => 'Nivel educativo',         // @translate
-    'schema:about'            => 'Materia',                 // @translate
-    'schema:assesses'         => 'Criterios de evaluación', // @translate
-    'schema:teaches'          => 'Saberes básicos',         // @translate
-    'lrmi:educationalLevel'   => 'Nivel educativo',         // @translate
-    'lrmi:assesses'           => 'Criterios de evaluación', // @translate
-    'lrmi:teaches'            => 'Saberes básicos',         // @translate
-    'lrmi:educationalUse'     => 'Uso educativo',           // @translate
-    'lrmi:educationalRole'    => 'Destinatarios',           // @translate
-    'lrmi:timeRequired'       => 'Tiempo estimado',         // @translate
-];
-
-// Respetar configuración de locale del sitio (igual que resource-values.phtml).
-if ($this->status()->isSiteRequest()) {
-    $filterLocale = (bool) $this->siteSetting('filter_locale_values');
-    $lang         = $filterLocale ? $this->lang() : null;
-} else {
-    $filterLocale = false;
-    $lang         = null;
-}
-
-// $resource->values() devuelve ['term' => ['property' => ..., 'values' => [...]]].
-// Filtramos por los términos configurados, en el orden declarado.
-$allResourceValues = $resource->values();
-
-$blocks = [];
-foreach ($properties as $term) {
-    if (!isset($allResourceValues[$term])) {
-        continue;
-    }
-    $termValues = $allResourceValues[$term]['values'];
-    if ($filterLocale && $lang) {
-        $termValues = array_filter($termValues, function ($v) use ($lang) {
-            $vl = $v->lang();
-            return $vl === '' || strcasecmp($vl, $lang) === 0;
-        });
-    }
-    if (!$termValues) {
-        continue;
-    }
-    $property = $allResourceValues[$term]['property'];
-    $blocks[$term] = [
-        'label'  => $defaultLabels[$term] ?? $translate($property->label()),
-        'values' => $termValues,
-    ];
-}
-
-// Vista agrupada: una tarjeta por materia con sus cursos y, plegados, los términos
-// alineados con ítems enlazados (criterios, saberes…). Solo si el bloque incluye
-// materia y nivel y el grafo curricular encaja; si no, lista plana de siempre.
-// Los términos solo literales (uso educativo, rol…) siguen en lista plana debajo.
-$curriculumAnchor = $this->plugin('CurriculumAnchor');
-[$subjectTerm, $levelTerm] = $curriculumAnchor->anchorTerms();
-$groupedRows = null;
-if ($subjectTerm !== '' && isset($blocks[$subjectTerm], $blocks[$levelTerm])) {
-    $alignedLabels = [];
-    foreach ($blocks as $term => $data) {
-        if ($term === $subjectTerm || $term === $levelTerm) {
-            continue;
-        }
-        foreach ($data['values'] as $value) {
-            // Linked by its resource, whatever the data type ("resource:item",
-            // "customvocab:N" item vocabularies…), as CurriculumAnchor reads it.
-            if ($value->valueResource()) {
-                $alignedLabels[$term] = $data['label'];
-                break;
-            }
-        }
-    }
-    $groupedRows = $curriculumAnchor->alignment($resource, array_keys($alignedLabels));
-    if ($groupedRows) {
-        $blocks = array_diff_key($blocks, $alignedLabels, [$subjectTerm => true, $levelTerm => true]);
-    }
-}
+$block = $this->plugin('CurriculumBlock')($resource);
 
 // «Temática»: the thematic axes (dcterms:relation), above the anchoring and
-// inside this block so it moves with it. Same locale filter as the rest.
-$themeValues = $resource->value('dcterms:relation', ['all' => true]) ?: [];
-if ($filterLocale && $lang) {
-    $themeValues = array_values(array_filter($themeValues, function ($v) use ($lang) {
-        $vl = $v->lang();
-        return $vl === '' || strcasecmp($vl, $lang) === 0;
-    }));
-}
-$themes = $this->partial('common/item-themes', ['values' => $themeValues]);
+// inside this block so it moves with it.
+echo $this->partial('common/item-themes', ['values' => $block['themes']]);
 
-if (!$blocks && !$groupedRows) {
-    echo $themes;
+if (!$block['properties'] && !$block['rows']) {
     return;
 }
 
 $termClass = fn(string $term): string => str_replace(':', '-', $term);
 ?>
-<?php echo $themes; ?>
-<?php if ($groupedRows): ?>
+<?php if ($block['rows']): ?>
 <?php echo $this->partial('common/curriculum-anchor-card', [
-    'rows' => $groupedRows,
+    'rows' => $block['rows'],
     'divClass' => $divClass,
-    'alignedLabels' => $alignedLabels,
-    'flatBlocks' => $blocks,
+    'alignedLabels' => $block['alignedLabels'],
+    'flatBlocks' => $block['properties'],
 ]); ?>
 <?php return; endif; ?>
 <div class="<?php echo $escape($divClass); ?>">
-    <?php foreach ($blocks as $term => $data): ?>
+    <?php foreach ($block['properties'] as $term => $data): ?>
     <div class="property <?php echo $escape($termClass($term)); ?>">
         <dt><?php echo $escape($translate($data['label'])); ?></dt>
         <?php foreach ($data['values'] as $value):
@@ -148,7 +47,7 @@ $termClass = fn(string $term): string => str_replace(':', '-', $term);
         ?>
         <dd class="<?php echo implode(' ', $ddClass); ?>">
             <span class="value-content"><?php
-                echo $filterLocale && $lang ? $value->asHtml($lang) : $value->asHtml();
+                echo $block['lang'] ? $value->asHtml($block['lang']) : $value->asHtml();
             ?></span>
         </dd>
         <?php endforeach; ?>

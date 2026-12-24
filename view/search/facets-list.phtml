@@ -47,141 +47,9 @@ if (!empty($itemSet)) {
     unset($activeFacets['item_set_id']);
 }
 
-// --- Agrupación por DefinedTermSet (theme settings) ---
-$rawGroupedFacets = $this->themeSetting('advancedsearch_grouped_facets', '');
-$termsetProperty = trim((string) $this->themeSetting('advancedsearch_termset_property', 'schema:inDefinedTermSet'))
-    ?: 'schema:inDefinedTermSet';
-// Lista de facetas a agrupar (una por línea; ignora vacías y comentarios).
-$groupedFacetNames = [];
-if ($rawGroupedFacets) {
-    foreach (explode("\n", $rawGroupedFacets) as $line) {
-        $line = trim($line);
-        if ($line !== '' && $line[0] !== '#') {
-            $groupedFacetNames[] = $line;
-        }
-    }
-}
-
-// Construye el mapa termTitle → { label, order } recorriendo el árbol por IDs:
-//
-//   1) Encontrar todos los items de clase schema:DefinedTermSet (1 query, ~5 items).
-//   2) Para cada uno, encontrar sus DefinedTerms hijos vía filtro
-//      schema:inDefinedTermSet con type=res sobre el ID del TermSet
-//      (índice sobre value_resource_id → consulta rápida).
-//   3) Mapear cada DefinedTerm → { etiqueta del TermSet, id del TermSet }.
-//
-// Después se añaden los cursos del modelo cur: (ver más abajo). El mapa se
-// construye una sola vez y se reutiliza para todas las facetas listadas en
-// advancedsearch_grouped_facets.
-$facetGroupsMaps = [];
-if (!empty($groupedFacetNames)) {
-    $api = $plugins->get('api');
-
-    $globalValueMap = [];
-    try {
-        $termsets = $api->search('items', [
-            'resource_class_term' => 'schema:DefinedTermSet',
-        ])->getContent();
-    } catch (\Exception $e) {
-        $termsets = [];
-    }
-
-    foreach ($termsets as $ts) {
-        $tsId    = $ts->id();
-        $tsLabel = $ts->displayTitle();
-        $tsPosV  = $ts->value('schema:position');
-        $tsPos   = $tsPosV !== null ? (int) $tsPosV->value() : null;
-        try {
-            $children = $api->search('items', [
-                'resource_class_term' => 'schema:DefinedTerm',
-                'property' => [[
-                    'property' => $termsetProperty,
-                    'type'     => 'res',
-                    'text'     => (string) $tsId,
-                ]],
-            ])->getContent();
-        } catch (\Exception $e) {
-            $children = [];
-        }
-        foreach ($children as $child) {
-            $globalValueMap[$child->displayTitle()] = [
-                'label'    => $tsLabel,
-                'order'    => $tsId,
-                'position' => $tsPos,
-            ];
-        }
-    }
-
-    // Modelo cur: del currículo (curriculo_lomloe_canarias, cargado por el
-    // módulo EducationalCurriculum): las etapas son cur:Etapa y los cursos
-    // cur:Curso con cur:etapa; no hay DefinedTermSet ni schema:position, y
-    // las etapas se ordenan por su skos:notation (ajuste curriculum_stage_order,
-    // el mismo que usa el anclaje curricular). Dos consultas: etapas (~4) y
-    // cursos con etapa (~18). Sin el vocabulario cur, la clase no existe y la
-    // búsqueda no devuelve nada.
-    $curriculumAnchor = $plugins->get('CurriculumAnchor');
-    try {
-        $curStages = $api->search('items', ['resource_class_term' => 'cur:Etapa'])->getContent();
-    } catch (\Exception $e) {
-        $curStages = [];
-    }
-    if ($curStages) {
-        $stageOrder = $curriculumAnchor->stageOrder();
-        $stageInfo = [];
-        foreach ($curStages as $stage) {
-            $notationV = $stage->value('skos:notation');
-            $positionV = $stage->value('schema:position');
-            $stageInfo[$stage->id()] = [
-                'label'    => $stage->displayTitle(),
-                'order'    => $stage->id(),
-                'position' => \OmekaTheme\Helper\CurriculumAnchor::stageRank(
-                    $notationV !== null ? (string) $notationV : null,
-                    $positionV !== null ? (string) $positionV : null,
-                    $stageOrder
-                ),
-            ];
-        }
-        try {
-            $curCourses = $api->search('items', [
-                'resource_class_term' => 'cur:Curso',
-                'property' => [[
-                    'property' => \OmekaTheme\Helper\CurriculumAnchor::CUR_STAGE,
-                    'type'     => 'ex',
-                ]],
-            ])->getContent();
-        } catch (\Exception $e) {
-            $curCourses = [];
-        }
-        foreach ($curCourses as $course) {
-            $courseTitle = $course->displayTitle();
-            if (isset($globalValueMap[$courseTitle])) {
-                continue;
-            }
-            foreach ($course->value(\OmekaTheme\Helper\CurriculumAnchor::CUR_STAGE, ['all' => true]) ?: [] as $stageValue) {
-                $linkedStage = $stageValue->valueResource();
-                if ($linkedStage && isset($stageInfo[$linkedStage->id()])) {
-                    $globalValueMap[$courseTitle] = $stageInfo[$linkedStage->id()];
-                    break;
-                }
-            }
-        }
-    }
-
-    // Filtrar el mapa global a los valores presentes en cada faceta configurada.
-    foreach ($groupedFacetNames as $groupedFacetName) {
-        if (empty($facets[$groupedFacetName])) continue;
-        $valueMap = [];
-        foreach ($facets[$groupedFacetName] as $fv) {
-            $title = $fv['value'] ?? null;
-            if ($title !== null && isset($globalValueMap[$title])) {
-                $valueMap[$title] = $globalValueMap[$title];
-            }
-        }
-        if (!empty($valueMap)) {
-            $facetGroupsMaps[$groupedFacetName] = $valueMap;
-        }
-    }
-}
+// Valores que se pintan por grupos, según el ajuste «Facetas agrupadas».
+$facetGroups = $this->plugin('FacetGroups');
+$facetGroupsMaps = $facetGroups->maps($facets);
 
 // Mapa tipo-de-faceta → template parcial para renderizado manual por grupos.
 // Solo estos tipos son compatibles con agrupación; el resto usa el render normal.
@@ -267,7 +135,7 @@ $facetPartialByType = [
                     $facetPartialName = $valueMap ? ($facetPartialByType[$facetType] ?? null) : null;
 
                     if ($facetPartialName):
-                        // --- Renderizado con agrupación por DefinedTermSet ---
+                        // --- Renderizado por grupos ---
                         //
                         // AbstractFacet usa static $facetsData por campo: si llamáramos
                         // $facetElements varias veces para el mismo campo ($name), las
@@ -276,36 +144,11 @@ $facetPartialByType = [
                         // obtener los valores preparados (active, url, label), luego
                         // renderizar cada subconjunto con $partial() directamente.
                         $allFacetData = $facetElements($name, $facetValues, $facetParams, true);
-                        $preparedValues = $allFacetData['facetValues'] ?? [];
+                        $parts = $facetGroups->partition($allFacetData['facetValues'] ?? [], $valueMap);
 
-                        // Particionar por grupo.
-                        $grouped = [];
-                        $usedValues = [];
-                        foreach ($preparedValues as $fv) {
-                            $info = $valueMap[$fv['value']] ?? null;
-                            if ($info) {
-                                $tsKey = $info['order'];
-                                $grouped[$tsKey]['label']    = $info['label'];
-                                $grouped[$tsKey]['position'] = $info['position'];
-                                $grouped[$tsKey]['values'][] = $fv;
-                                $usedValues[] = $fv['value'];
-                            }
-                        }
-                        // Ordenar: posición del grupo primero (schema:position del
-                        // DefinedTermSet o rango de la etapa cur: por su notación);
-                        // sin posición va al final, desempate por ID.
-                        uksort($grouped, function ($a, $b) use ($grouped) {
-                            $posA = $grouped[$a]['position'] ?? PHP_INT_MAX;
-                            $posB = $grouped[$b]['position'] ?? PHP_INT_MAX;
-                            return ($posA <=> $posB) ?: ($a <=> $b);
-                        });
-
-                        foreach ($grouped as $group):
-                            $groupHasActive = !empty(array_filter(
-                                $group['values'], fn($fv) => !empty($fv['active'])
-                            ));
+                        foreach ($parts['groups'] as $group):
                     ?>
-                    <details class="facet-group" <?= $groupHasActive ? 'open' : '' ?>>
+                    <details class="facet-group" <?= $group['active'] ? 'open' : '' ?>>
                         <summary class="facet-group-summary"><?= $escape($group['label']) ?></summary>
                         <div class="facet-group-elements">
                             <?= $partial($facetPartialName, [
@@ -319,17 +162,13 @@ $facetPartialByType = [
                     <?php
                         endforeach;
 
-                        // Valores sin DefinedTermSet (literales sueltos u huérfanos).
-                        $ungroupedValues = array_values(array_filter(
-                            $preparedValues,
-                            fn($fv) => !in_array($fv['value'], $usedValues, true)
-                        ));
-                        if (!empty($ungroupedValues)):
+                        // Valores sin grupo (literales sueltos u huérfanos).
+                        if ($parts['ungrouped']):
                     ?>
                     <div class="facet-group-ungrouped">
                         <?= $partial($facetPartialName, [
                             'name'        => $name,
-                            'facetValues' => $ungroupedValues,
+                            'facetValues' => $parts['ungrouped'],
                             'options'     => $facetParams,
                             'tree'        => null,
                         ]) ?>

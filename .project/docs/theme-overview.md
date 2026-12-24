@@ -123,8 +123,19 @@ unitarios no pueden ejecutarse desde otra rama sin ese andamiaje.
 
 ### View helpers propios (`helper/`, namespace `OmekaTheme\Helper`)
 `ShadeColor` · `ContrastColor` · `CanEditInCurrentSite` · `SlugifyValues` · `CurriculumAnchor` ·
-`SafeUrl` · `CssToken` · `HtmlAllowlist` · `LicenseBadge` · `ReaSeal` · `DownloadName`
+`SafeUrl` · `CssToken` · `HtmlAllowlist` · `LicenseBadge` · `ReaSeal` · `DownloadName` ·
+`QueryParam` · `ValueLabel` · `ThematicAxes` · `SettingLines` · `CurriculumTerms` ·
+`CurriculumBlock` · `ResultCardCurriculum` · `FacetGroups`
 *(`ResourceTags` se retiró en el ciclo 8 #8, con el ajuste `resource_tags`)*
+
+| Helper | Logic it holds | Used by |
+|---|---|---|
+| `CurriculumAnchor` | Reads the curriculum graph: subjects, courses, saberes and criterios | the three below |
+| `ResultCardCurriculum` | What a result card shows of the curriculum, and the page's batch queries | `view/search/results.phtml` |
+| `CurriculumBlock` | Properties of the sidebar block, grouped by subject | `resource-page-block-layout/block.phtml` |
+| `FacetGroups` | Facet values by stage or `DefinedTermSet` | `view/search/facets-list.phtml` |
+| `CurriculumTerms` | Labels and count words of the curriculum properties | cards and block |
+| `SettingLines` | Lines of a multi-line theme setting | block and facets |
 
 > **Trampa conocida:** Omeka registra los helpers del tema con la cadena literal del
 > `theme.ini` (`application/src/Mvc/MvcListeners.php:372`) y Laminas ServiceManager v3 no
@@ -246,7 +257,7 @@ pagination_per_page      = 15
 facet.mode               = js
 ```
 
-### 6.3 Facetas agrupadas por etapa — `view/search/facets-list.phtml`
+### 6.3 Facetas agrupadas por etapa — `view/search/facets-list.phtml` + `FacetGroups`
 
 Las facetas cuyos valores son `schema:DefinedTerm` enlazados se agrupan en bloques
 `<details>/<summary>` por el `schema:DefinedTermSet` al que pertenecen (ESO, Primaria…).
@@ -286,8 +297,8 @@ Reglas del algoritmo (`helper/CurriculumAnchor.php`, método puro `groupRows()`)
 5. **Orden**: niveles por `(posición de etapa, id de curso)`; grupos por su primer nivel y,
    a igualdad, alfabético.
 
-**Rendimiento:** `primeResources($resources)` recorre todos los recursos de la página y
-lanza **3 consultas por lote** (asignaturas, cursos, etapas) antes del bucle. Sin ese
+**Rendimiento:** `ResultCardCurriculum::prepare()` llama a `primeResources($resources)`, que
+recorre todos los recursos de la página y lanza **3 consultas por lote** (asignaturas, cursos, etapas) antes del bucle. Sin ese
 *priming* serían 3 × 15 = 45. Es una optimización, nunca una precondición: `__invoke()`
 devuelve lo mismo sin ella.
 

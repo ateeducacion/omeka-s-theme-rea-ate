@@ -591,6 +591,9 @@ msgstr "Anotaciones de valor"
 msgid "%d materia"
 msgstr "%d materia"
 
+msgid "%d materias"
+msgstr "%d materias"
+
 #: view/common/user-bar.phtml:9
 msgid "Admin Panel"
 msgstr "Panel de administración"
