@@ -398,6 +398,13 @@
                 margin: 0;
                 margin-left: auto; // siempre pegado a la derecha
 
+                // On phones the counter and the pager do not fit in one line: let the
+                // pagination wrap instead of widening the page.
+                @media (max-width: $sm) {
+                    flex: 1 1 100%;
+                    min-width: 0;
+                }
+
                 .pagination {
                     display: flex;
                     align-items: center;
