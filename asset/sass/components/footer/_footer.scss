@@ -254,6 +254,10 @@
         /* You don't need display: table-cell with Flexbox */
         vertical-align: middle; /* This property may not be needed with Flexbox */
         padding-right: 3em;
+
+        @media (max-width: $sm) {
+            padding-right: 1em;
+        }
         }
 
         > div:nth-of-type(2) {

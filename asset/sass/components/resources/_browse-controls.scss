@@ -202,6 +202,12 @@ body.index.search {
         flex-wrap: nowrap;
         margin: 0;
         max-width: 100%;
+
+        // Two selectors and a button are wider than a phone.
+        @media (max-width: $sm) {
+            display: flex;
+            flex-wrap: wrap;
+        }
     }
 
     .resource-browse-header__sort .field-meta {
@@ -231,6 +237,17 @@ body.index.search {
         color: var(--ate-text-body);
         font-family: var(--ate-font-body);
         font-size: 13px;
+    }
+
+    @media (max-width: $sm) {
+        .resource-browse-header__sort {
+            width: 100%;
+        }
+
+        .resource-browse-header__sort select {
+            flex: 1 1 140px;
+            min-width: 0;
+        }
     }
 
     .resource-browse-header__sort button {
