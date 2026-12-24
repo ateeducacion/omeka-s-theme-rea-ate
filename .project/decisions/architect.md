@@ -564,3 +564,15 @@ El partial no se implementa hasta tener la decisión del Diseñador sobre layout
 Queda fuera, porque ya existía antes: el formulario une los grupos de condiciones con `joiner` sin paréntesis y Omeka las evalúa en cadena, así que «(3º ESO o 4º ESO) y Lengua» devuelve también REA de 3º ESO sin Lengua (mismo defecto que TASK-075 de OERManager).
 
 **Agente:** architect
+
+## [2026-12-24] Facet and curriculum logic out of the templates
+
+**Context:** `facets-list.phtml`, `results.phtml` and `block.phtml` mixed queries, settings and grouping rules with markup. None of it could be tested, and the labels and count words of the curriculum terms were repeated in four templates.
+
+**Decision:** Five view helpers hold it: `FacetGroups`, `ResultCardCurriculum`, `CurriculumBlock`, `CurriculumTerms` and `SettingLines`. The templates only print. `CurriculumAnchor` keeps reading the curriculum graph and does not grow. Helpers get each other through the view plugin manager, never with `new` nor by class name: Omeka loads each theme helper file only when its plugin is requested.
+
+**Alternatives discarded:** Adding the logic to `CurriculumAnchor` (over 800 lines, and facets are not anchoring). Plain classes outside `helper/`: Omeka has no autoload for themes. Splitting `results.phtml` in partials: it is an override of AdvancedSearch 3.4.60 and must stay easy to compare with it.
+
+**Consequences:** On a copy of a real catalogue, 25 public pages are byte-identical before and after in eight configurations, with the same number of database queries. The exception is a defect fixed on the way: with the site's locale filter on, the sidebar block dropped every value without a language, that is, the whole anchoring and «Temática».
+
+**Agent:** architect
