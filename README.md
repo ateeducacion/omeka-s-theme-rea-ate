@@ -61,7 +61,7 @@ npm ci
 - Subject picker y collections picker con pills eliminables
 - Filtro de duración por rango numérico (`lrmi:timeRequired`)
 - Integración con módulo Advanced Search (facetas, paginación, refine)
-- **Facetas agrupadas** por `schema:DefinedTermSet`: los valores de las facetas listadas en el ajuste *Facets grouped by linked DefinedTermSet* (p. ej. `lrmi:educationalLevel`) se agrupan por etapa educativa (Primaria, ESO, Bachillerato…). Los grupos se descubren automáticamente a partir de los ítems de clase `schema:DefinedTermSet`, sin definirlos a mano; el orden se controla con `schema:position` en cada DefinedTermSet desde el propio Omeka S
+- **Facetas agrupadas**: los valores de las facetas listadas en el ajuste *Facetas agrupadas* (p. ej. `lrmi:educationalLevel`) se agrupan por etapa educativa (Primaria, ESO, Bachillerato…). Los grupos se descubren a partir del catálogo, sin definirlos a mano: la etapa (`cur:etapa`) de cada curso, en el orden del ajuste *Orden de las etapas*, o el `schema:DefinedTermSet` de cada término, en el orden de su `schema:position`
 - Panel de filtros activos como chips eliminables
 
 ### Resultados de búsqueda
@@ -113,75 +113,65 @@ npm ci
 
 ## Configuración del tema
 
-Los ajustes aparecen en el panel de tema del sitio con las etiquetas (en inglés o español) que
-se indican, agrupados en el mismo orden que en `config/theme.ini`.
+Los ajustes aparecen en el panel de tema del sitio con las etiquetas que se indican, agrupados en
+el mismo orden que en `config/theme.ini`.
 
-### General Settings
-
-| Ajuste | Descripción | Por defecto |
-|--------|-------------|-------------|
-| Theme's Primary Color | Color primario del tema | `#0C2C84` |
-| Theme's Secondary Color | Color secundario (fondos) | `#0C2C84` |
-| Theme's accent Color | Color de énfasis (enlaces y acentos) | `#0768AC` |
-
-### Header
+### Ajustes generales
 
 | Ajuste | Descripción | Por defecto |
 |--------|-------------|-------------|
-| Header Menu | Mostrar el menú en la cabecera; si se desactiva, sólo se muestra el logotipo o el nombre | Activado |
-| Header Layout | Logotipo y menú en línea (*Inline*) o centrados (*Centered*) | En línea |
-| Top Navigation Depth | Niveles máximos en la navegación superior (0 o vacío = todos) | `0` |
-| Logo | Logotipo horizontal (máx. 60 px de alto; recomendado: 210×60 px) | — |
+| Color principal | Botones, enlaces destacados y elementos activos | `#0C2C84` |
+| Color secundario | Fondo del pie, del menú desplegable y de los tooltips; el color del texto se elige solo para que contraste | `#DDE7F4` |
+| Color de acento | Enlaces y detalles de acento | `#0768AC` |
+
+### Cabecera
+
+| Ajuste | Descripción | Por defecto |
+|--------|-------------|-------------|
+| Menú en la cabecera | Si se desmarca, la cabecera sólo muestra el logo y el nombre del sitio | Activado |
+| Niveles del menú superior | Número máximo de niveles; 0 o vacío los muestra todos | `0` |
+| Logo | Versión horizontal del logo; se muestra a un máximo de 52 px de alto (44 px en móvil) | — |
 
 ### Banner
 
 | Ajuste | Descripción |
 |--------|-------------|
-| Banner | Imagen de cabecera (recomendado: 1280×560 px) |
-| Banner heading / Banner description | Título y descripción sobre el banner |
-| Content position | Posición del contenido: izquierda, centro o derecha |
-| Banner width | Dentro del contenedor o a sangre hasta el borde de la ventana |
-| Banner height / Banner height for mobile devices | Altura máxima con unidad CSS (`200px`, `50vh`…), general y para pantallas pequeñas |
-| Banner image vertical / horizontal position within the wrapper | Punto de anclaje de la imagen al recortarla con altura fija |
+| Imagen del banner | Imagen de la parte superior de la portada (recomendado: 1280×560 px) |
+| Título del banner / Texto del banner | Textos sobre la imagen |
+| Posición del texto | Izquierda, centro o derecha |
+| Ancho del banner | Dentro del contenedor o a sangre hasta el borde de la ventana |
+| Alto del banner / Alto del banner en móvil | Altura máxima con unidad CSS (`200px`, `50vh`…) |
+| Posición vertical / horizontal de la imagen | Parte de la imagen que se mantiene a la vista con un alto fijo |
 
-### Footer
+### Pie de página
 
 | Ajuste | Descripción | Por defecto |
 |--------|-------------|-------------|
-| Footer Logo | Versión clara del logotipo (sobre fondo oscuro) | — |
-| Footer Site description | HTML descriptivo (ver [Seguridad](#seguridad)) | Vacío |
-| Footer Menu | Mostrar el menú en el pie | Desactivado |
-| Footer Menu Depth | Profundidad del menú del pie | `1` |
-| Footer Content | HTML libre en el pie (ver [Seguridad](#seguridad)) | Vacío |
-| Footer Copyright | HTML de copyright (ver [Seguridad](#seguridad)) | «© Gobierno de Canarias» con enlaces a Aviso legal y Política de privacidad |
+| Logo del pie | Debe contrastar con el color secundario, que es el fondo del pie | — |
+| Descripción del sitio | HTML descriptivo (ver [Seguridad](#seguridad)) | Vacío |
+| Menú en el pie | Mostrar el menú en el pie | Desactivado |
+| Niveles del menú del pie | Profundidad del menú del pie | `1` |
+| Contenido del pie | HTML libre (ver [Seguridad](#seguridad)) | Vacío |
+| Aviso de derechos | HTML de copyright (ver [Seguridad](#seguridad)) | «© Gobierno de Canarias» con enlaces a Aviso legal y Política de privacidad |
 
-### Logos Bar
+### Barra de logos
 
-Hasta 8 logos institucionales mostrados sobre el footer: para cada posición, *Logo N* (asset) y
-*Logo N — URL de enlace (opcional)*.
+Hasta 8 logos institucionales sobre el pie: para cada posición, *Logo N: imagen* y
+*Logo N: enlace (opcional)*.
 
-### Image Settings
+### Portada: enlaces por audiencia
 
-*Add decorative border to*: borde decorativo opcional para Media y/o Assets.
+*Destino de la tarjeta «Profesorado» / «Alumnado» / «Familias»*: URLs de las tarjetas del rail de
+audiencias, que se muestra en la página de inicio del sitio. Por defecto, `item`. Acepta rutas
+relativas al sitio (`item`, `item?fulltext_search=ciencias`), rutas absolutas (`/…`) o URLs
+`http(s)`.
 
-### Resource Tags
-
-*Show tags based on*: tags de recurso basados en Tipo de recurso (*Resource Type*) y/o Clase de
-recurso (*Resource Class*).
-
-### Home Audience Links
-
-*Teachers / Students / Families card destination*: URLs de destino para las tarjetas del rail de
-audiencias (Profesorado, Alumnado, Familias), que se muestra en la página de inicio del sitio. Por
-defecto, `item`. Acepta rutas relativas al sitio (`item`, `item?fulltext_search=ciencias`), rutas
-absolutas (`/…`) o URLs `http(s)`.
-
-### Browse Settings
+### Listados
 
 | Ajuste | Descripción |
 |--------|-------------|
-| Layout for Browse Pages | Grid, List, o conmutable con grid o lista por defecto (*Toggle*) |
-| Truncate Body Property | Valor completo, 4 líneas con desvanecido o 4 líneas con puntos suspensivos |
+| Presentación de los listados | Cuadrícula, lista, o conmutable con una de las dos por defecto. No afecta a la búsqueda facetada |
+| Recorte de la descripción | Valor completo, 4 líneas con difuminado o 4 líneas con puntos suspensivos. No afecta a la búsqueda facetada |
 
 ### Anclaje curricular y bloque lateral de la ficha
 

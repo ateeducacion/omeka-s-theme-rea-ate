@@ -1387,13 +1387,34 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-24] ACCEPTED — Release v0.15.0
+
+**Context:** Two months of work since v0.14.0 (2026-10-27) are on `master`: the `cur:` curriculum model, most of cycle 8, the review of the theme settings and the security review of December. The owner asked for the pending checks and the release.
+
+**Decision:** Minor version, 0.15.0: new features, no manual step to update. It includes the PRs from #68 to #100. The last ones:
+
+- #96: malformed queries no longer give a 500 error; edit and delete controls follow Omeka's ACL; accessible delete dialog.
+- #97: theme setting to hide the curriculum anchoring of the result cards.
+- #98: tests of permissions, deletion and search, also in JavaScript.
+- #99: facet and curriculum logic in tested helpers; the sidebar block works with the locale filter.
+- #100: catalogue and search pages fit in narrow screens.
+
+**Verification:** On an isolated copy of the development catalogue (Omeka S 4.3.0, 15,664 items, 29 active modules): 25 public pages compared with the previous code in nine configurations; permissions of six users with different roles; anchoring, facets, deletion, rejected token and slow deletion in Firefox and WebKit; no overflow from 320 to 1280 px. Production was not tested.
+
+**Consequences:** Sites that never saved «Color secundario» get the soft blue footer (cycle 8 #8). The saved values of the four settings removed then are not read.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
 |---------|--------|
 | Fase | CICLO 8 — EN CURSO (#6 y #2 fusionados; #4 en revisión; #1 pendiente de reproducir). Ciclo 7: #1 (QA búsqueda avanzada) sigue abierto |
 | Releases v0.1.0 → 0.13.1 | ✅ Publicadas (v0.13.0, 2026-10-01; última: 0.13.1, 2026-10-06) |
-| Release v0.14.0 | 🔵 Preparada; pendiente de etiquetar. Incluye los PR #53, #54, #57, #58, #60–#64. Primera ejecución del `release.yml` reforzado: revisar el ZIP y las notas |
+| Release v0.14.0 | ✅ Publicada (2026-10-27) |
+| Release v0.15.0 | 🔵 Prepared: PRs #68–#100. Publishing the tag runs `release.yml` |
 | JSON-LD `LearningResource` | ✅ Validado (0 errores, 0 advertencias); `license` emite la URI de `dcterms:license` |
 | Búsqueda Avanzada rediseño | ✅ Implementado (ciclo 6) |
 | #1 QA ciclo 7 — búsqueda avanzada | ⏳ Pendiente; incluye el anclaje en resultados y el paso 5 de QA-034 |
