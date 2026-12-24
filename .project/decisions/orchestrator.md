@@ -1407,6 +1407,18 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-24] ACCEPTED — The theme serves its own fonts (SR-15)
+
+**Context:** Every page loaded Inter and Material Symbols from Google, which received the IP address of each visitor. The security review planned a subset of the icon font with only the icons of the theme.
+
+**Decision:** Fonts in `asset/fonts/`, declared in `base/_fonts.scss`. The icon font is not cut down to the icons of the theme: the home banner of the development site, a page block written by its editors, uses three that the theme does not, and a missing icon shows its name as text. Fixing the grade and optical size instead takes it from 4.0 MB to 1.1 MB with every icon.
+
+**Consequences:** The ZIP grows by about 1.3 MB. `GRAD` and `opsz` have no effect. Modules that load Google fonts by themselves still do.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
