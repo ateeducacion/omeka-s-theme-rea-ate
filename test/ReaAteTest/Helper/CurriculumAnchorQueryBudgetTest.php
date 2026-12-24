@@ -91,4 +91,16 @@ class CurriculumAnchorQueryBudgetTest extends TestCase
         ]));
         $this->assertSame(['', 'dcterms:educationLevel'], $disabled->anchorTerms());
     }
+
+    public function testResultCardsShowTheAnchoringUnlessItIsTurnedOff(): void
+    {
+        $shows = fn (array $settings): bool => (new CurriculumAnchor())
+            ->setView(new View($this->api, $settings))
+            ->showsInResults();
+
+        $this->assertTrue($shows([]), 'a site that never saved the setting keeps the anchoring');
+        $this->assertTrue($shows(['search_curriculum_anchor' => '1']));
+        $this->assertFalse($shows(['search_curriculum_anchor' => '0']));
+        $this->assertFalse($shows(['search_curriculum_anchor' => '']));
+    }
 }
