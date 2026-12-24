@@ -21,9 +21,9 @@ Omeka S compatibility declared in `config/theme.ini` (currently `^4.2.0`).
 
 | Change | Source and relevant validation |
 |---|---|
-| View/helper behavior | `view/`, `helper/`; PHP syntax checks and affected `test/ReaAteTest/` tests |
+| View/helper behavior | `view/`, `helper/`; PHP syntax checks and affected `test/ReaAteTest/` tests; `test/ReaAteTest/View/` renders the real templates with `Fake\Renderer` |
 | Styles | `asset/sass/`, `gulpfile.js`; `npm ci` then `npm run build`, inspect generated CSS |
-| Browser behavior | `asset/js/` (plain JavaScript); verify affected page, keyboard and mobile behavior in Omeka S |
+| Browser behavior | `asset/js/` (plain JavaScript); `npm test` (Node and jsdom, `test/js/`), then verify affected page, keyboard and mobile behavior in Omeka S |
 | Translation | `language/`; `make i18n` uses gettext and changes PO/MO files |
 | Distribution | `Makefile` package target, `.gitattributes`, release workflow; inspect the produced ZIP |
 

@@ -6,6 +6,7 @@
   "scripts": {
     "start": "gulp",
     "build": "gulp css",
+    "test": "node --test \"test/js/*.test.js\" .project/tests/api-content-type-test.js",
     "compile-translations": "node compile-translations.js",
     "extract-strings": "echo 'Run: grep -rho \"\\$this->translate([\\'\\\"].*[\\'\\\"])\" view --include=\"*.phtml\" | sort -u'"
   },
@@ -23,7 +24,8 @@
     "gettext-parser": "^10.0.4",
     "gulp": "^5.0.1",
     "gulp-postcss": "^10.0.0",
-    "gulp-sass": "^6.0.1"
+    "gulp-sass": "^6.0.1",
+    "jsdom": "^31.3.0"
   },
   "browserslist": [
     "> 5%",
