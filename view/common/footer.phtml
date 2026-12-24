@@ -43,7 +43,7 @@ if ( $footerMenu && ( $footerLogo || $footerSiteInfo ) && $footerContent ) {
 						<?php if ( $footerLogo ): ?>
 							<img
 								src="<?php echo $escAttr( $this->themeSettingAssetUrl( 'footer_logo' ) ); ?>"
-								alt="<?php echo $escHtml( $site->title() ); ?>"
+								alt="<?php echo $escAttr( $site->title() ); ?>"
 								<?php if ($footerSiteInfo): ?>class="main-footer__logo--with-info"<?php endif; ?> />
 						<?php endif; ?>
 

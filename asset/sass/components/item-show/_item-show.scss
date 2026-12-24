@@ -189,12 +189,8 @@ body.item.resource.show {
         }
     }
 
-    // .item-main carries the #main-content id, so it also took the layout's
-    // page padding: 48px of extra space between the hero rule and the text.
-    .item-main#main-content {
+    .item-main {
         min-width: 0;
-        padding-top: 0;
-        padding-bottom: 0;
     }
 
     // Scrolls with the page: with open subject rows the column is taller than

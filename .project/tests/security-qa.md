@@ -232,10 +232,10 @@ inertes: `\u003C\/script\u003E` en el bloque del drawer (los flags `JSON_HEX_*` 
 dentro del `jsTranslations` de core (core escapa `/`, no `<` — mitigación suya, no del tema).
 
 ```bash
-curl -s http://localhost:8080/s/ceiplajares/page/home | grep -o 'const closeText = .\{0,80\}'
+curl -s http://localhost:8080/s/ceiplajares/page/home | grep -o 'data-close-text=.\{0,80\}'
 ```
 
-**Esperado:** la cadena aparece escapada con `<`, sin cerrar el bloque `<script>`.
+**Esperado:** la cadena aparece escapada dentro del atributo, sin cerrarlo.
 
 ### 9. HTML del footer (M1)
 

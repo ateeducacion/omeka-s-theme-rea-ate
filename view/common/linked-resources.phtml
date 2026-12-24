@@ -12,12 +12,7 @@ if ($this->status()->isSiteRequest()) {
     $valueLang = $filterLocale ? [$lang, ''] : null;
 }
 
-$displayValue = function ($value) use ($valueLang) {
-    if (!$value) return '';
-    $linked = $value->valueResource();
-    return $linked ? $linked->displayTitle(null, $valueLang) : (string) $value;
-};
-
+$valueLabel = $this->plugin('ValueLabel');
 $escape     = $this->plugin('escapeHtml');
 $escapeAttr = $this->plugin('escapeHtmlAttr');
 ?>
@@ -64,13 +59,13 @@ $escapeAttr = $this->plugin('escapeHtmlAttr');
                         <?php if ($edLevel): ?>
                             <div class="property" data-term="lrmi:educationalLevel">
                                 <dt><?php echo $escape($this->translate('Nivel educativo')); ?></dt>
-                                <dd class="value"><?php echo $escape($displayValue($edLevel)); ?></dd>
+                                <dd class="value"><?php echo $escape($valueLabel($edLevel, $valueLang)); ?></dd>
                             </div>
                         <?php endif; ?>
                         <?php if ($about): ?>
                             <div class="property" data-term="schema:about">
                                 <dt><?php echo $escape($this->translate('Materia')); ?></dt>
-                                <dd class="value"><?php echo $escape($displayValue($about)); ?></dd>
+                                <dd class="value"><?php echo $escape($valueLabel($about, $valueLang)); ?></dd>
                             </div>
                         <?php endif; ?>
                         <?php if ($lrt): ?>

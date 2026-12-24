@@ -3,6 +3,7 @@ $translate = $this->plugin('translate');
 $escape    = $this->plugin('escapeHtml');
 $escapeAttr = $this->plugin('escapeHtmlAttr');
 $this->htmlElement('body')->appendAttribute('class', 'item-set resource browse');
+$this->inlineScript()->appendFile($this->assetUrl('js/item-set-filter.js'));
 
 $api    = $this->api();
 $siteId = $this->currentSite()->id();
@@ -235,5 +236,3 @@ uksort($etapas, function ($a, $b) use ($stageRanks, $etapas) {
 <?php $this->trigger('view.browse.after'); ?>
 
 <?= $pagination ?>
-
-<?= $this->partial('omeka/site/item-set/_browse-filter-script') ?>

@@ -5,9 +5,11 @@ $escapeAttr = $this->plugin('escapeHtmlAttr');
 $this->inlineScript()->appendFile($this->assetUrl('js/browse.js'));
 $this->htmlElement('body')->appendAttribute('class', 'item resource browse');
 
-$user = $this->identity();
-$adminBasePath = $user ? $this->url('admin') : '';
-$showToolboxForUser = $this->CanEditInCurrentSite();
+// The site role decides who sees the toolbox; Omeka's ACL decides, item by item,
+// which actions it offers (a site editor may hold a global role that cannot delete).
+$showToolbox = $this->CanEditInCurrentSite();
+$adminBasePath = $showToolbox ? $this->url('admin') : '';
+$hasDeletableItem = false;
 
 $filterLocale = (bool) $this->siteSetting('filter_locale_values');
 $lang = $this->lang();
@@ -16,15 +18,22 @@ $valueLang = $filterLocale ? [$lang, ''] : null;
 $site = $this->currentSite();
 $query = $this->params()->fromQuery();
 $itemSetShow = isset($itemSet);
+$itemSetRegions = [];
 if ($itemSetShow) {
     $this->headLink()->appendStylesheet($this->assetUrl('css/resource-page-blocks.css', 'Omeka'));
 
-    $mainBlockContent = $this->resourcePageBlocks($itemSet);
-    $mainHasBlocks = $mainBlockContent->hasBlocks();
-    $leftSidebarBlockContent = $this->resourcePageBlocks($itemSet, 'left');
-    $leftSidebarHasBlocks = $leftSidebarBlockContent->hasBlocks();
-    $rightSidebarBlockContent = $this->resourcePageBlocks($itemSet, 'right');
-    $rightSidebarHasBlocks = $rightSidebarBlockContent->hasBlocks();
+    // Each region is rendered once, in display order; empty ones are left out.
+    foreach ([
+        'sidebar-region sidebar-region--left' => 'left',
+        'main-region' => 'main',
+        'sidebar-region sidebar-region--right' => 'right',
+    ] as $regionClass => $region) {
+        $regionBlocks = $this->resourcePageBlocks($itemSet, $region);
+        $blockContent = $regionBlocks->hasBlocks() ? $regionBlocks->getBlocks() : '';
+        if ($blockContent) {
+            $itemSetRegions[$regionClass] = $blockContent;
+        }
+    }
 
     $this->htmlElement('body')->appendAttribute('class', 'item-set');
     $query['item_set_id'] = $itemSet->id();
@@ -37,8 +46,8 @@ $isGrid = strpos($layoutSetting, 'grid') !== false;
 $bodyTerm = $this->siteSetting('browse_body_property_term');
 $currentView = $isGrid ? 'grid' : 'list';
 
-if (isset($_GET['view'])) {
-    if ($_GET['view'] === 'list') {
+if (isset($query['view'])) {
+    if ($query['view'] === 'list') {
         $gridState = '';
         $listState = 'disabled';
         $isGrid = false;
@@ -62,7 +71,7 @@ $searchAction = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: $this-
     ['site-slug' => $site->slug(), 'controller' => 'item', 'action' => 'browse'],
     true
 );
-$fulltextSearch = (string) ($query['fulltext_search'] ?? '');
+$fulltextSearch = $this->plugin('QueryParam')->text($query, 'fulltext_search');
 $sortSelector = $this->browse()->renderSortSelector('items');
 
 $renderHiddenInputs = function (string $name, $value) use (&$renderHiddenInputs, $escapeAttr): string {
@@ -85,62 +94,19 @@ $renderHiddenInputs = function (string $name, $value) use (&$renderHiddenInputs,
     );
 };
 
-$getFirstValue = function ($resource, array $terms) {
-    foreach ($terms as $term) {
-        $value = $resource->value($term);
-        if ($value) {
-            return $value;
-        }
-    }
-    return null;
-};
-
-// Returns display string for a value: title if resource-linked, raw string otherwise.
-$displayValue = function ($value) use ($valueLang) {
-    if (!$value) return '';
-    $linked = $value->valueResource();
-    return $linked ? $linked->displayTitle(null, $valueLang) : (string) $value;
-};
+$valueLabel = $this->plugin('ValueLabel');
 ?>
 
-<?php if ($itemSetShow): ?>
-    <?php if (($mainHasBlocks && $blockContent = $mainBlockContent->getBlocks())
-        || ($leftSidebarHasBlocks && $blockContent = $leftSidebarBlockContent->getBlocks())
-        || ($rightSidebarHasBlocks && $blockContent = $rightSidebarBlockContent->getBlocks())): ?>
-
-        <?php
-        $additionalContainerClasses = '';
-        if ($mainHasBlocks && $leftSidebarHasBlocks && $rightSidebarHasBlocks) {
-            $additionalContainerClasses = 'regions-container--all';
-        }
-        ?>
-
-        <div class="regions-container <?php echo $additionalContainerClasses; ?>">
-            <?php if ($leftSidebarHasBlocks && $blockContent = $leftSidebarBlockContent->getBlocks()): ?>
-                <div class="sidebar-region sidebar-region--left">
-                    <div class="metadata">
-                        <?php echo $blockContent; ?>
-                    </div>
+<?php if ($itemSetRegions): ?>
+    <div class="regions-container <?php echo count($itemSetRegions) === 3 ? 'regions-container--all' : ''; ?>">
+        <?php foreach ($itemSetRegions as $regionClass => $blockContent): ?>
+            <div class="<?php echo $escapeAttr($regionClass); ?>">
+                <div class="metadata">
+                    <?php echo $blockContent; ?>
                 </div>
-            <?php endif; ?>
-
-            <?php if ($mainHasBlocks && $blockContent = $mainBlockContent->getBlocks()): ?>
-                <div class="main-region">
-                    <div class="metadata">
-                        <?php echo $blockContent; ?>
-                    </div>
-                </div>
-            <?php endif; ?>
-
-            <?php if ($rightSidebarHasBlocks && $blockContent = $rightSidebarBlockContent->getBlocks()): ?>
-                <div class="sidebar-region sidebar-region--right">
-                    <div class="metadata">
-                        <?php echo $blockContent; ?>
-                    </div>
-                </div>
-            <?php endif; ?>
-        </div>
-    <?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
 <?php endif; ?>
 
 <section class="resource-browse-page">
@@ -203,7 +169,7 @@ $displayValue = function ($value) use ($valueLang) {
                 </div>
             <?php endif; ?>
 
-            <?php if ($user && $showToolboxForUser): ?>
+            <?php if ($showToolbox && $this->userIsAllowed('Omeka\Entity\Item', 'create')): ?>
                 <div class="resource-browse-toolbar__actions">
                     <a
                         class="button item-actions"
@@ -228,11 +194,11 @@ $displayValue = function ($value) use ($valueLang) {
             $resourceUrl = $item->siteUrl();
             $thumbnail = $this->thumbnail($item, 'large');
             $resourceType = $item->value('lrmi:learningResourceType');
-            $educationalLevel = $getFirstValue($item, ['lrmi:educationalLevel', 'lom:educationalLevel']);
+            $educationalLevel = $valueLabel->first($item, ['lrmi:educationalLevel', 'lom:educationalLevel']);
             // Topic: the stage subject OERManager derives on each REA (lrmi:educationalAlignment →
             // cur:Materia, «Matemáticas (ESO)») before schema:about, which now names a subject in
             // one year («Matemáticas · 1º ESO») and repeats the level pill beside it.
-            $topic = $getFirstValue($item, ['lrmi:educationalAlignment', 'schema:about', 'dcterms:subject']);
+            $topic = $valueLabel->first($item, ['lrmi:educationalAlignment', 'schema:about', 'dcterms:subject']);
             $durationVal = $item->value('lrmi:timeRequired');
             $durationMinutes = $durationVal ? (int)(string)$durationVal : 0;
             $body = $bodyTerm ? $item->value($bodyTerm, ['lang' => $valueLang]) : $item->displayDescription(null, $valueLang);
@@ -243,6 +209,17 @@ $displayValue = function ($value) use ($valueLang) {
             if ($createdDate instanceof DateTimeInterface) {
                 $daysAgo = (new DateTimeImmutable('now'))->diff($createdDate)->days;
             }
+
+            $canUpdate = $showToolbox && $item->userIsAllowed('update');
+            $canDelete = $showToolbox && $item->userIsAllowed('delete');
+            $hasDeletableItem = $hasDeletableItem || $canDelete;
+            $adminActions = $canUpdate || $canDelete ? [
+                'item' => $item,
+                'title' => $title,
+                'adminBasePath' => $adminBasePath,
+                'canUpdate' => $canUpdate,
+                'canDelete' => $canDelete,
+            ] : null;
             ?>
             <li class="item resource <?php echo $isGrid ? 'resource-card' : 'resource-row'; ?>">
                 <?php if ($isGrid): ?>
@@ -269,7 +246,7 @@ $displayValue = function ($value) use ($valueLang) {
 
                     <div class="resource-card__body">
                         <?php if ($topic): ?>
-                            <p class="resource-card__eyebrow"><?php echo $escape($displayValue($topic)); ?></p>
+                            <p class="resource-card__eyebrow"><?php echo $escape($valueLabel($topic, $valueLang)); ?></p>
                         <?php endif; ?>
 
                         <h2 class="resource-card__title">
@@ -279,7 +256,7 @@ $displayValue = function ($value) use ($valueLang) {
 
                         <div class="resource-card__meta">
                             <?php if ($educationalLevel): ?>
-                                <span class="resource-level-pill"><?php echo $escape($displayValue($educationalLevel)); ?></span>
+                                <span class="resource-level-pill"><?php echo $escape($valueLabel($educationalLevel, $valueLang)); ?></span>
                             <?php endif; ?>
                             <?php if ($durationMinutes > 0): ?>
                                 <span class="resource-duration-chip">
@@ -293,7 +270,7 @@ $displayValue = function ($value) use ($valueLang) {
                             <p class="resource-card__summary"><?php echo $escape($summary); ?></p>
                         <?php endif; ?>
 
-                        <?php if ($daysAgo !== null || ($user && $showToolboxForUser)): ?>
+                        <?php if ($daysAgo !== null || $adminActions): ?>
                             <div class="resource-catalog-footer">
                                 <?php if ($daysAgo !== null): ?>
                                     <span class="resource-days-ago">
@@ -301,18 +278,8 @@ $displayValue = function ($value) use ($valueLang) {
                                     </span>
                                 <?php endif; ?>
 
-                                <?php if ($user && $showToolboxForUser): ?>
-                                    <ul class="resource-admin-actions">
-                                        <li>
-                                            <a class="o-icon-edit" title="<?php echo $escapeAttr($translate('Edit')); ?>" href="<?php echo $escapeAttr($adminBasePath . '/item/' . $item->id() . '/edit'); ?>" aria-label="<?php echo $escapeAttr($translate('Edit')); ?>"></a>
-                                        </li>
-                                        <li>
-                                            <a class="o-icon-add" title="<?php echo $escapeAttr($translate('Add media')); ?>" href="<?php echo $escapeAttr($adminBasePath . '/item/' . $item->id() . '/edit#item-media'); ?>" aria-label="<?php echo $escapeAttr($translate('Add media')); ?>"></a>
-                                        </li>
-                                        <li>
-                                            <a class="o-icon-delete" title="<?php echo $escapeAttr($translate('Delete')); ?>" href="#" aria-label="<?php echo $escapeAttr($translate('Delete')); ?>" data-item-id="<?php echo (int) $item->id(); ?>" data-item-title="<?php echo $escapeAttr($title); ?>"></a>
-                                        </li>
-                                    </ul>
+                                <?php if ($adminActions): ?>
+                                    <?php echo $this->partial('common/resource-admin-actions', $adminActions); ?>
                                 <?php endif; ?>
                             </div>
                         <?php endif; ?>
@@ -341,7 +308,7 @@ $displayValue = function ($value) use ($valueLang) {
                             <?php endif; ?>
 
                             <?php if ($educationalLevel): ?>
-                                <span class="resource-row__level-pill"><?php echo $escape($displayValue($educationalLevel)); ?></span>
+                                <span class="resource-row__level-pill"><?php echo $escape($valueLabel($educationalLevel, $valueLang)); ?></span>
                             <?php endif; ?>
                             <?php if ($durationMinutes > 0): ?>
                                 <span class="resource-duration-chip">
@@ -352,7 +319,7 @@ $displayValue = function ($value) use ($valueLang) {
                         </div>
 
                         <?php if ($topic): ?>
-                            <p class="resource-row__eyebrow"><?php echo $escape($displayValue($topic)); ?></p>
+                            <p class="resource-row__eyebrow"><?php echo $escape($valueLabel($topic, $valueLang)); ?></p>
                         <?php endif; ?>
 
                         <h2 class="resource-row__title">
@@ -363,7 +330,7 @@ $displayValue = function ($value) use ($valueLang) {
                             <p class="resource-row__summary"><?php echo $escape($summary); ?></p>
                         <?php endif; ?>
 
-                        <?php if ($daysAgo !== null || ($user && $showToolboxForUser)): ?>
+                        <?php if ($daysAgo !== null || $adminActions): ?>
                             <div class="resource-catalog-footer">
                                 <?php if ($daysAgo !== null): ?>
                                     <span class="resource-days-ago">
@@ -371,18 +338,8 @@ $displayValue = function ($value) use ($valueLang) {
                                     </span>
                                 <?php endif; ?>
 
-                                <?php if ($user && $showToolboxForUser): ?>
-                                    <ul class="resource-admin-actions">
-                                        <li>
-                                            <a class="o-icon-edit" title="<?php echo $escapeAttr($translate('Edit')); ?>" href="<?php echo $escapeAttr($adminBasePath . '/item/' . $item->id() . '/edit'); ?>" aria-label="<?php echo $escapeAttr($translate('Edit')); ?>"></a>
-                                        </li>
-                                        <li>
-                                            <a class="o-icon-add" title="<?php echo $escapeAttr($translate('Add media')); ?>" href="<?php echo $escapeAttr($adminBasePath . '/item/' . $item->id() . '/edit#item-media'); ?>" aria-label="<?php echo $escapeAttr($translate('Add media')); ?>"></a>
-                                        </li>
-                                        <li>
-                                            <a class="o-icon-delete" title="<?php echo $escapeAttr($translate('Delete')); ?>" href="#" aria-label="<?php echo $escapeAttr($translate('Delete')); ?>" data-item-id="<?php echo (int) $item->id(); ?>" data-item-title="<?php echo $escapeAttr($title); ?>"></a>
-                                        </li>
-                                    </ul>
+                                <?php if ($adminActions): ?>
+                                    <?php echo $this->partial('common/resource-admin-actions', $adminActions); ?>
                                 <?php endif; ?>
                             </div>
                         <?php endif; ?>
@@ -396,28 +353,6 @@ $displayValue = function ($value) use ($valueLang) {
     <?php echo $this->pagination(); ?>
 </section>
 
-<?php if ($user && $showToolboxForUser): ?>
-<?php
-    // This is a valid admin CSRF token sitting in the DOM of a public page. It is only
-    // rendered for users who can already delete items, but it does mean any XSS on the
-    // public site escalates straight to item deletion: keeping this theme free of XSS
-    // sinks is load-bearing, not cosmetic.
-    // getHash() rather than getHash(true): regenerating on every public page render
-    // invalidates the token of any admin form the user has open in another tab.
-    $csrfElement = new \Laminas\Form\Element\Csrf('confirmform_csrf');
-    $csrfToken = $csrfElement->getCsrfValidator()->getHash();
-?>
-<div id="delete-confirm-modal" class="delete-confirm-modal" hidden
-     data-csrf-token="<?php echo $escapeAttr($csrfToken); ?>"
-     data-admin-base-path="<?php echo $escapeAttr($this->url('admin')); ?>">
-    <div class="delete-confirm-modal__overlay"></div>
-    <div class="delete-confirm-modal__content">
-        <h3><?php echo $escape($translate('Confirm Delete')); ?></h3>
-        <p><?php echo $escape($translate('Are you sure you want to delete the item')); ?> "<span id="delete-item-title"></span>"?</p>
-        <div class="delete-confirm-modal__actions">
-            <button type="button" class="button btn--secondary" id="delete-cancel"><?php echo $escape($translate('Cancel')); ?></button>
-            <button type="button" class="button" id="delete-confirm"><?php echo $escape($translate('Confirm Delete')); ?></button>
-        </div>
-    </div>
-</div>
+<?php if ($hasDeletableItem): ?>
+<?php echo $this->partial('common/delete-confirm-modal'); ?>
 <?php endif; ?>

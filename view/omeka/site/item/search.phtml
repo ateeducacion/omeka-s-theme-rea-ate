@@ -5,6 +5,7 @@ $this->inlineScript()->appendFile($this->assetUrl('js/advanced-search.js'));
 $this->htmlElement('body')->appendAttribute('class', 'items search advanced-search-edu');
 
 $query = $this->params()->fromQuery();
+$queryParam = $this->plugin('QueryParam');
 
 // Property ID lookups — installation-independent.
 $eduPropTerms = [
@@ -35,25 +36,16 @@ $propIdOf = function ($field) use ($eduProps): int {
     }
     return is_string($field) ? (int) ($eduProps[$field] ?? 0) : 0;
 };
-$addExisting = function (int $pid, $values) use (&$existingPropValues): void {
-    if (!$pid) {
-        return;
-    }
-    foreach ((array) $values as $v) {
-        if (is_scalar($v) && (string) $v !== '') {
-            $existingPropValues[$pid][] = (string) $v;
-        }
+$addExisting = function (int $pid, array $values) use (&$existingPropValues): void {
+    if ($pid) {
+        $existingPropValues[$pid] = array_merge($existingPropValues[$pid] ?? [], $values);
     }
 };
-foreach ($query['property'] ?? [] as $ep) {
-    if (is_array($ep)) {
-        $addExisting($propIdOf($ep['property'] ?? 0), $ep['text'] ?? []);
-    }
+foreach ($queryParam->rows($query, 'property') as $ep) {
+    $addExisting($propIdOf($ep['property'] ?? 0), $queryParam->items($ep, 'text'));
 }
-foreach ($query['filter'] ?? [] as $ef) {
-    if (is_array($ef)) {
-        $addExisting($propIdOf($ef['field'] ?? 0), $ef['val'] ?? []);
-    }
+foreach ($queryParam->rows($query, 'filter') as $ef) {
+    $addExisting($propIdOf($ef['field'] ?? 0), $queryParam->items($ef, 'val'));
 }
 
 // Returns all existing text values for a property term (array).
@@ -62,17 +54,14 @@ $propVals = function (string $term) use ($eduProps, $existingPropValues): array 
 };
 
 // Pre-select lrmi:LearningResource class unless already set by the user.
-$lrmiClassId = null;
-if (empty($query['resource_class_id'])) {
+$lrmiClassId = (int) ($queryParam->items($query, 'resource_class_id')[0] ?? 0) ?: null;
+if ($lrmiClassId === null) {
     try {
         $cls = $this->api()->searchOne('resource_classes', ['term' => 'lrmi:LearningResource'])->getContent();
         if ($cls) {
             $lrmiClassId = $cls->id();
-            $query['resource_class_id'] = [$lrmiClassId];
         }
     } catch (\Exception $e) {}
-} else {
-    $lrmiClassId = (int) ($query['resource_class_id'][0] ?? 0) ?: null;
 }
 
 // Both the count and the collections filter are scoped to the current site: the
@@ -96,7 +85,7 @@ try {
         'site_id' => $siteId, 'sort_by' => 'dcterms:title', 'sort_order' => 'asc', 'limit' => 100,
     ])->getContent();
 } catch (\Exception $e) {}
-$selectedItemSets = array_map('intval', $query['item_set_id'] ?? []);
+$selectedItemSets = array_map('intval', $queryParam->items($query, 'item_set_id'));
 $itemSetTitles    = [];
 foreach ($availableItemSets as $_is) {
     $itemSetTitles[$_is->id()] = $_is->displayTitle();
@@ -220,8 +209,8 @@ $subjectVals  = $propVals($subjectTerm);    // multi-value pills
 // integer value from the actual stored data. Values are passed to JS as JSON array.
 // Display uses custom dur_min/dur_max params (unknown to Omeka, just for UI state).
 $durPropId  = $eduProps['lrmi:timeRequired'] ?? 0;
-$durationMin = (string) ($query['dur_min'] ?? '');
-$durationMax = (string) ($query['dur_max'] ?? '');
+$durationMin = $queryParam->text($query, 'dur_min');
+$durationMax = $queryParam->text($query, 'dur_max');
 
 // Query distinct integer values for this property via Omeka-S API.
 // Used by JS to build exact OR-eq conditions (Omeka doesn't support gte/lte on literals).
@@ -230,6 +219,7 @@ if ($durPropId) {
     try {
         $durItems = $this->api()->search('items', [
             'property' => [['property' => (int) $durPropId, 'type' => 'ex']],
+            'site_id'  => $siteId,
             'limit'    => 500,
         ])->getContent();
         $durValSet = [];
@@ -259,8 +249,8 @@ $subjectOptions = [
     'Filosofía', 'Educación Física', 'Música', 'Artes Plásticas',
 ];
 
-$sortBy    = $escape($query['sort_by'] ?? '');
-$sortOrder = $escape($query['sort_order'] ?? 'desc');
+$sortBy    = $queryParam->text($query, 'sort_by');
+$sortOrder = $queryParam->text($query, 'sort_order', 'desc');
 ?>
 
 <?php /* ── Page header ─────────────────────────────────────────────── */ ?>
@@ -319,7 +309,7 @@ $sortOrder = $escape($query['sort_order'] ?? 'desc');
             </span>
             <input class="bs-hero-search__input" type="text" name="search"
                    id="edu-search"
-                   value="<?php echo $escape($query['search'] ?? ''); ?>"
+                   value="<?php echo $escape($queryParam->text($query, 'search')); ?>"
                    placeholder="<?php echo $escape($translate('P. ej. «ecosistemas de Canarias» o «laurisilva»…')); ?>">
             <button class="bs-hero-search__submit" type="submit">
                 <?php echo $translate('Buscar'); ?>

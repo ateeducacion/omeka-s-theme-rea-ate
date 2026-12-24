@@ -61,6 +61,9 @@ class DownloadName extends AbstractHelper
     /** Removes what file systems or the attribute reject and tidies spacing. */
     private function clean(string $text): string
     {
+        // Bidirectional controls reorder what the user reads: a right-to-left
+        // override in a title can disguise the real extension («…fdp.exe»).
+        $text = preg_replace('/[\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $text) ?? '';
         // Control characters, line breaks and tabs become spaces.
         $text = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $text) ?? '';
         // A colon reads as a separator: «Agua: ciclo» → «Agua - ciclo».

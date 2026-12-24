@@ -761,6 +761,10 @@ msgstr ""
 msgid "Are you sure you want to delete the item"
 msgstr ""
 
+#: view/common/delete-confirm-modal.phtml:30
+msgid "The item could not be deleted. Reload the page and try again."
+msgstr ""
+
 #: view/omeka/site/item/browse.phtml:418 view/omeka/site/item/show.phtml:293
 msgid "Cancel"
 msgstr ""

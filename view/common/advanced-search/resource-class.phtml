@@ -1,14 +1,7 @@
 <?php
 $translate = $this->plugin('translate');
 // Prepare the resource class query.
-$ids = isset($query['resource_class_id']) ? $query['resource_class_id'] : [];
-if (!is_array($ids)) {
-    $ids = [$ids];
-}
-$ids = array_filter($ids);
-if (!$ids) {
-    $ids = [null];
-}
+$ids = array_filter($this->plugin('QueryParam')->items($query, 'resource_class_id')) ?: [null];
 $optionsQuery = [];
 if ($this->status()->isSiteRequest()) {
     if ($this->siteSetting('vocabulary_scope') === 'sitewide') {

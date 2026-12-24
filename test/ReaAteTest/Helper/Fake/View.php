@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ReaAteTest\Helper\Fake;
 
-/** The view plugins CurriculumAnchor calls: api, themeSetting, translate, url. */
+/** The view plugins the helpers call: api, themeSetting, translate, url and theme helpers. */
 class View
 {
     /** @var Api */
@@ -22,6 +22,12 @@ class View
     public function api(): Api
     {
         return $this->api;
+    }
+
+    public function plugin(string $name): object
+    {
+        $class = 'OmekaTheme\\Helper\\' . $name;
+        return new $class();
     }
 
     /** @return mixed */

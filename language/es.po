@@ -766,7 +766,11 @@ msgstr "Confirmar eliminación"
 
 #: view/omeka/site/item/browse.phtml:416 view/omeka/site/item/show.phtml:291
 msgid "Are you sure you want to delete the item"
-msgstr "¿Está seguro de que desea eliminar la ficha?"
+msgstr "¿Está seguro de que desea eliminar la ficha"
+
+#: view/common/delete-confirm-modal.phtml:30
+msgid "The item could not be deleted. Reload the page and try again."
+msgstr "No se pudo eliminar la ficha. Recargue la página e inténtelo de nuevo."
 
 #: view/omeka/site/item/browse.phtml:418 view/omeka/site/item/show.phtml:293
 msgid "Cancel"

@@ -15,7 +15,12 @@ class ShadeColor extends AbstractHelper
      */
     public function __invoke($color, $percent)
     {
-        $num = base_convert(substr($color, 1), 16, 10);
+        $hex = substr($color, 1);
+        if (strlen($hex) === 3) {
+            // CssToken::color() also accepts the short form (#abc).
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        $num = hexdec($hex);
         $amt = round(2.55 * $percent);
         $r = ($num >> 16) + $amt;
         $b = ($num >> 8 & 0x00ff) + $amt;

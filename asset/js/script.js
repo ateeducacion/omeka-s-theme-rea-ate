@@ -111,54 +111,92 @@ const freedomScripts = () => {
         }
     });
 
-    // Delete confirmation modal
+    // Log out without leaving the page. Without JavaScript the link logs out too.
+    const logoutButton = document.getElementById('logout-button');
+    if (logoutButton) {
+        logoutButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            const logoutUrl = logoutButton.href;
+            fetch(logoutUrl, { credentials: 'same-origin' })
+                // Reload even on failure: the page then shows the real session state.
+                .then(() => window.location.reload())
+                .catch(() => { window.location.href = logoutUrl; });
+        });
+    }
+
+    // Delete confirmation dialog (view/common/delete-confirm-modal.phtml)
     const deleteModal = document.getElementById('delete-confirm-modal');
     if (deleteModal) {
-        const titleSpan = document.getElementById('delete-item-title');
-        const csrfToken = deleteModal.getAttribute('data-csrf-token');
-        const adminBasePath = deleteModal.getAttribute('data-admin-base-path');
+        const deleteConfirm = document.getElementById('delete-confirm');
+        const deleteCancel = document.getElementById('delete-cancel');
+        const deleteError = document.getElementById('delete-error');
+        const { csrfToken, adminBasePath, redirectUrl } = deleteModal.dataset;
         let currentItemId = null;
+        let pending = false;
 
-        document.querySelectorAll('.o-icon-delete').forEach(function(btn) {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                currentItemId = this.getAttribute('data-item-id');
-                titleSpan.textContent = this.getAttribute('data-item-title');
-                deleteModal.style.display = 'flex';
-            });
-        });
+        // A deletion cannot be aborted once sent, so the dialog stays until it ends.
+        const setPending = (value) => {
+            pending = value;
+            deleteConfirm.disabled = value;
+            deleteCancel.disabled = value;
+        };
 
-        document.getElementById('delete-cancel').addEventListener('click', function() {
-            deleteModal.style.display = 'none';
-            currentItemId = null;
-        });
-
-        deleteModal.querySelector('.delete-confirm-modal__overlay').addEventListener('click', function() {
-            deleteModal.style.display = 'none';
-            currentItemId = null;
-        });
-
-        document.getElementById('delete-confirm').addEventListener('click', function() {
-            if (!currentItemId) return;
-            const deleteUrl = adminBasePath + '/item/' + currentItemId + '/delete';
-            const params = new URLSearchParams();
-            params.append('confirmform_csrf', csrfToken);
-            fetch(deleteUrl, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: params.toString()
-            }).then(function(response) {
-                if (response.ok) {
-                    window.location.reload();
-                } else {
-                    deleteModal.style.display = 'none';
+        document.querySelectorAll('[data-delete-item]').forEach((button) => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                if (pending) {
+                    return;
                 }
-            }).catch(function() {
-                deleteModal.style.display = 'none';
+                currentItemId = button.dataset.deleteItem;
+                document.getElementById('delete-item-title').textContent = button.dataset.itemTitle;
+                deleteError.hidden = true;
+                // Firefox keeps the disabled state of buttons across a reload.
+                setPending(false);
+                deleteModal.showModal();
             });
+        });
+
+        const closeModal = () => {
+            if (!pending) {
+                deleteModal.close();
+            }
+        };
+        deleteCancel.addEventListener('click', closeModal);
+        deleteModal.querySelector('.delete-confirm-modal__overlay').addEventListener('click', closeModal);
+        deleteModal.addEventListener('cancel', (event) => {
+            if (pending) {
+                event.preventDefault();
+            }
+        });
+
+        deleteConfirm.addEventListener('click', async () => {
+            const itemUrl = adminBasePath + '/item/' + encodeURIComponent(currentItemId);
+            setPending(true);
+            try {
+                await fetch(itemUrl + '/delete', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    body: new URLSearchParams({ confirmform_csrf: csrfToken })
+                });
+                // Omeka answers a rejected token with the same redirect as a deletion,
+                // so ask for the item: only a missing one was deleted.
+                const check = await fetch(itemUrl, { credentials: 'same-origin', cache: 'no-store' });
+                if (check.status !== 404) {
+                    throw new Error('Item not deleted');
+                }
+                if (redirectUrl) {
+                    window.location.assign(redirectUrl);
+                } else {
+                    window.location.reload();
+                }
+            } catch (error) {
+                setPending(false);
+                deleteError.hidden = false;
+                // Browsers may let a second Escape close the dialog anyway.
+                if (!deleteModal.open) {
+                    deleteModal.showModal();
+                }
+            }
         });
     }
 
@@ -188,31 +226,23 @@ const freedomScripts = () => {
     // property, stay visible. Without JavaScript the title simply repeats.
     // Same for the REA seal: the hero pill already says it, so hide the
     // schema:additionalType row when its single value is the seal.
-    const heroSeal = document.querySelector('.item-hero .rea-seal');
-    if (heroSeal) {
-        const sealText = heroSeal.textContent.replace(/\s+/g, ' ').trim();
-        document.querySelectorAll('.block-metadata .property[data-term="schema:additionalType"]').forEach((property) => {
-            const values = property.querySelectorAll('.value');
-            const content = values.length === 1 ? (values[0].querySelector('.value-content') || values[0]) : null;
-            if (content && content.textContent.replace(/\s+/g, ' ').trim() === sealText) {
-                property.classList.add('is-hero-duplicate');
-            }
-        });
-    }
-
-    const heroTitle = document.querySelector('.item-hero__title');
-    if (heroTitle) {
-        const normalize = (text) => text.replace(/\s+/g, ' ').trim();
-        const shown = normalize(heroTitle.textContent);
-        document.querySelectorAll('.block-metadata .property[data-term="dcterms:title"]').forEach((property) => {
+    const normalizeText = (text) => text.replace(/\s+/g, ' ').trim();
+    const hideHeroDuplicate = (heroElement, term) => {
+        if (!heroElement) {
+            return;
+        }
+        const shown = normalizeText(heroElement.textContent);
+        document.querySelectorAll('.block-metadata .property[data-term="' + term + '"]').forEach((property) => {
             // .value is a dd or li; .value-content leaves out the locale tag.
             const values = property.querySelectorAll('.value');
             const content = values.length === 1 ? (values[0].querySelector('.value-content') || values[0]) : null;
-            if (content && normalize(content.textContent) === shown) {
+            if (content && normalizeText(content.textContent) === shown) {
                 property.classList.add('is-hero-duplicate');
             }
         });
-    }
+    };
+    hideHeroDuplicate(document.querySelector('.item-hero .rea-seal'), 'schema:additionalType');
+    hideHeroDuplicate(document.querySelector('.item-hero__title'), 'dcterms:title');
 
     // Prevent empty search form submission
     document.querySelectorAll('.main-header__search-form form').forEach(function(form) {

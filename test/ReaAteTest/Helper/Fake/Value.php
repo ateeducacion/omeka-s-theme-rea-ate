@@ -4,16 +4,32 @@ declare(strict_types=1);
 
 namespace ReaAteTest\Helper\Fake;
 
-/** Minimal stand-in for Omeka's ValueRepresentation: a literal or a linked item. */
+/** Minimal stand-in for Omeka's ValueRepresentation: a literal, a URI or a linked item. */
 class Value
 {
     /** @var Item|string */
     private $content;
+    /** @var string|null */
+    private $uri;
 
-    /** @param Item|string $content */
-    public function __construct($content)
+    /**
+     * @param Item|string $content The linked item, or the literal or URI label.
+     * @param string|null $uri Makes it a URI value.
+     */
+    public function __construct($content, ?string $uri = null)
     {
         $this->content = $content;
+        $this->uri = $uri;
+    }
+
+    public function uri(): ?string
+    {
+        return $this->uri;
+    }
+
+    public function value(): ?string
+    {
+        return is_string($this->content) ? $this->content : null;
     }
 
     public function valueResource(): ?Item
@@ -23,7 +39,8 @@ class Value
 
     public function __toString(): string
     {
-        // Like Omeka, a linked value casts to its resource URL.
+        // Like Omeka, a URI casts to its label (empty without one) and a linked value to
+        // its resource URL.
         return is_string($this->content) ? $this->content : 'http://example.org/api/items/' . $this->content->id();
     }
 }

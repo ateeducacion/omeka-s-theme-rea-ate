@@ -34,6 +34,11 @@ class Item
         return $this->title;
     }
 
+    public function siteUrl(): string
+    {
+        return '/item/' . $this->id;
+    }
+
     /** @return Value|Value[]|null */
     public function value(string $term, array $options = [])
     {

@@ -1,4 +1,4 @@
-<script>
+// Client-side filters of the collections page (view/omeka/site/item-set/browse.phtml).
 (function () {
     var filters = {
         etapa:    document.getElementById('filter-etapa'),
@@ -51,4 +51,3 @@
         });
     }
 })();
-</script>

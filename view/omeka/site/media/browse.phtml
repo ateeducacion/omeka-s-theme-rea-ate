@@ -14,10 +14,11 @@ $gridState = ($layoutSetting == 'togglegrid') ? 'disabled' : '';
 $listState = ($layoutSetting == 'togglelist') ? 'disabled': '';
 $isGrid = (strpos($layoutSetting, 'grid') !== false) ? true : false;
 $bodyTerm = $this->siteSetting('browse_body_property_term');
-$bodyTruncate = $this->themeSetting('truncate_body_property');
+$bodyTruncate = $this->plugin('CssToken')->keyword($this->themeSetting('truncate_body_property'), ['full', 'fadeout', 'ellipsis'], '');
 
-if (isset($_GET['view'])) {
-	if ('list' === $_GET['view']) {
+$requestedView = $this->params()->fromQuery('view');
+if ($requestedView !== null) {
+	if ('list' === $requestedView) {
 		$gridState = '';
 		$listState = 'disabled';
 		$isGrid = false;
@@ -70,7 +71,7 @@ if (isset($_GET['view'])) {
                 <div class="resource__meta <?php echo ($isGrid) ? '' : 'media-object-section'; ?>">
                     <?php echo $media->link($media->displayTitle(null, $valueLang)); ?>
                     <?php if ($body): ?>
-                        <div class="description <?php echo ($bodyTruncate) ? $bodyTruncate : ''; ?>"><?php echo $escape($body); ?></div>
+                        <div class="description <?php echo $bodyTruncate; ?>"><?php echo $escape($body); ?></div>
                     <?php endif; ?>
                 </div>
             </div>
