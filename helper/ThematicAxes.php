@@ -10,7 +10,7 @@ use Laminas\View\Helper\AbstractHelper;
  *
  * Each linked axis gets the search of its resources (the same one the
  * AdvancedSearch metadata-search-link builds), its item page and its definition.
- * A literal has a label only. Nothing is escaped here.
+ * A literal or a URI has a label only. Nothing is escaped here.
  */
 class ThematicAxes extends AbstractHelper
 {
@@ -22,6 +22,8 @@ class ThematicAxes extends AbstractHelper
      */
     public function __invoke(array $values): array
     {
+        // Through the view: Omeka loads the file of a theme helper only when asked for it.
+        $valueLabel = $this->getView()->plugin('ValueLabel');
         $axes = [];
         foreach ($values as $value) {
             $linked = $value->valueResource();
@@ -34,8 +36,11 @@ class ThematicAxes extends AbstractHelper
                     'itemUrl'     => $linked->siteUrl(),
                     'description' => $description ? trim(strip_tags((string) $description)) : '',
                 ];
-            } elseif (trim((string) $value) !== '') {
-                $axes[] = ['label' => trim((string) $value), 'url' => null, 'itemUrl' => null, 'description' => ''];
+                continue;
+            }
+            $label = trim($valueLabel($value));
+            if ($label !== '') {
+                $axes[] = ['label' => $label, 'url' => null, 'itemUrl' => null, 'description' => ''];
             }
         }
 

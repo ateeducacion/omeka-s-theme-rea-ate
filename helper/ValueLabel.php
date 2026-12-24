@@ -9,7 +9,7 @@ use Laminas\View\Helper\AbstractHelper;
  * the label of a URI (its address when it has none), or the literal text.
  *
  * A string cast is not enough: a linked value casts to its resource URL and a URI
- * value to its address. The result is not escaped.
+ * without a label to nothing. The result is not escaped.
  *
  * Usage:
  *   $valueLabel = $this->plugin('ValueLabel');

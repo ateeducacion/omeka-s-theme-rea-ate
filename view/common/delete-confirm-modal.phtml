@@ -14,7 +14,11 @@ $escapeAttr = $this->plugin('escapeHtmlAttr');
 
 // getHash() rather than getHash(true): regenerating on every public page render
 // invalidates the token of any admin form the user has open in another tab.
-$csrfElement = new \Laminas\Form\Element\Csrf('confirmform_csrf');
+// The timeout is the one of Omeka's forms (12 hours): the default, 5 minutes, would also
+// shorten the life of the admin confirmation forms, which share this session container.
+$csrfElement = new \Laminas\Form\Element\Csrf('confirmform_csrf', [
+    'csrf_options' => ['timeout' => 43200],
+]);
 $csrfToken = $csrfElement->getCsrfValidator()->getHash();
 ?>
 <dialog id="delete-confirm-modal" class="delete-confirm-modal" aria-labelledby="delete-confirm-title"

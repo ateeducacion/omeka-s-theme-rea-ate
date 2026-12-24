@@ -13,16 +13,22 @@ use ReaAteTest\Helper\Fake\View;
 
 class ThematicAxesTest extends TestCase
 {
+    private ThematicAxes $helper;
+
+    protected function setUp(): void
+    {
+        $this->helper = new ThematicAxes();
+        $this->helper->setView(new View(new Api([]), []));
+    }
+
     public function testLinkedAxesGetLinksAndLiteralsOnlyALabel(): void
     {
-        $helper = new ThematicAxes();
-        $helper->setView(new View(new Api([]), []));
         $axis = new Item(9, 'Igualdad', [
             'skos:definition' => ['<p>Definición</p>'],
             'dcterms:description' => ['Descripción'],
         ]);
 
-        $axes = $helper([new Value($axis), new Value('  Suelto '), new Value(' ')]);
+        $axes = ($this->helper)([new Value($axis), new Value('  Suelto '), new Value(' ')]);
 
         $this->assertCount(2, $axes);
         $this->assertSame('Igualdad', $axes[0]['label']);
@@ -36,5 +42,20 @@ class ThematicAxesTest extends TestCase
             ['label' => 'Suelto', 'url' => null, 'itemUrl' => null, 'description' => ''],
             $axes[1]
         );
+    }
+
+    public function testUriShowsItsLabelOrItsAddress(): void
+    {
+        $uri = 'https://example.org/eje/1';
+        $axes = ($this->helper)([new Value('Igualdad', $uri), new Value('', $uri)]);
+
+        $this->assertSame(['Igualdad', $uri], array_column($axes, 'label'));
+    }
+
+    public function testDescriptionFallsBackToDctermsDescription(): void
+    {
+        $axis = new Item(9, 'Igualdad', ['dcterms:description' => ['Descripción']]);
+
+        $this->assertSame('Descripción', ($this->helper)([new Value($axis)])[0]['description']);
     }
 }

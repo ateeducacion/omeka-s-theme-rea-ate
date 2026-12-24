@@ -39,10 +39,8 @@ class Value
 
     public function __toString(): string
     {
-        // Like Omeka, a URI casts to its address and a linked value to its resource URL.
-        if ($this->uri !== null) {
-            return $this->uri;
-        }
+        // Like Omeka, a URI casts to its label (empty without one) and a linked value to
+        // its resource URL.
         return is_string($this->content) ? $this->content : 'http://example.org/api/items/' . $this->content->id();
     }
 }

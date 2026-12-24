@@ -128,37 +128,60 @@ const freedomScripts = () => {
     const deleteModal = document.getElementById('delete-confirm-modal');
     if (deleteModal) {
         const deleteConfirm = document.getElementById('delete-confirm');
+        const deleteCancel = document.getElementById('delete-cancel');
         const deleteError = document.getElementById('delete-error');
         const { csrfToken, adminBasePath, redirectUrl } = deleteModal.dataset;
         let currentItemId = null;
+        let pending = false;
+
+        // A deletion cannot be aborted once sent, so the dialog stays until it ends.
+        const setPending = (value) => {
+            pending = value;
+            deleteConfirm.disabled = value;
+            deleteCancel.disabled = value;
+        };
 
         document.querySelectorAll('[data-delete-item]').forEach((button) => {
             button.addEventListener('click', (event) => {
                 event.preventDefault();
+                if (pending) {
+                    return;
+                }
                 currentItemId = button.dataset.deleteItem;
                 document.getElementById('delete-item-title').textContent = button.dataset.itemTitle;
                 deleteError.hidden = true;
+                // Firefox keeps the disabled state of buttons across a reload.
+                setPending(false);
                 deleteModal.showModal();
             });
         });
 
-        const closeModal = () => deleteModal.close();
-        document.getElementById('delete-cancel').addEventListener('click', closeModal);
+        const closeModal = () => {
+            if (!pending) {
+                deleteModal.close();
+            }
+        };
+        deleteCancel.addEventListener('click', closeModal);
         deleteModal.querySelector('.delete-confirm-modal__overlay').addEventListener('click', closeModal);
+        deleteModal.addEventListener('cancel', (event) => {
+            if (pending) {
+                event.preventDefault();
+            }
+        });
 
         deleteConfirm.addEventListener('click', async () => {
-            deleteConfirm.disabled = true;
+            const itemUrl = adminBasePath + '/item/' + encodeURIComponent(currentItemId);
+            setPending(true);
             try {
-                const response = await fetch(adminBasePath + '/item/' + encodeURIComponent(currentItemId) + '/delete', {
+                await fetch(itemUrl + '/delete', {
                     method: 'POST',
                     credentials: 'same-origin',
                     body: new URLSearchParams({ confirmform_csrf: csrfToken })
                 });
-                // Omeka answers a rejected token with the same redirect as a deletion;
-                // only the messages on the page it leads to tell them apart. An older
-                // success message may still be queued, so an error always wins.
-                const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-                if (!response.ok || page.querySelector('.messages .error') || !page.querySelector('.messages .success')) {
+                // Omeka answers a rejected token with the same redirect as a deletion,
+                // so ask for the item: only a missing one was deleted.
+                const check = await fetch(itemUrl, { credentials: 'same-origin', cache: 'no-store' });
+                if (check.status !== 404) {
                     throw new Error('Item not deleted');
                 }
                 if (redirectUrl) {
@@ -167,8 +190,12 @@ const freedomScripts = () => {
                     window.location.reload();
                 }
             } catch (error) {
+                setPending(false);
                 deleteError.hidden = false;
-                deleteConfirm.disabled = false;
+                // Browsers may let a second Escape close the dialog anyway.
+                if (!deleteModal.open) {
+                    deleteModal.showModal();
+                }
             }
         });
     }

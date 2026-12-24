@@ -81,7 +81,7 @@ class DownloadNameTest extends TestCase
     public function testQuitaLosControlesBidireccionales(): void
     {
         // U+202E shows «Fichafdp.exe» as «Fichaexe.pdf» in a file manager.
-        $this->assertSame('Fichafdp.zip', (new DownloadName())("Ficha\u{202E}fdp\u{2066}", null, 'zip'));
+        $this->assertSame('Fichafdp.zip', (new DownloadName())("Ficha\u{202E}fdp\u{2066}\u{061C}", null, 'zip'));
     }
 
     public function testSinTituloUtilizableDevuelveNull(): void
