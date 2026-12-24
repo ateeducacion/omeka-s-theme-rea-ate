@@ -388,9 +388,9 @@ criterios prioritarios). Existe un scope de commit `a11y` propio.
 - **Sin pruebas automatizadas de accesibilidad.** Todo se verifica a mano.
 - **Desbordamiento horizontal en móvil** en componentes preexistentes (chips de
   `dcterms:relation`, buscador de la cabecera), afectando a SC 1.4.10 Reflow.
-- **Google Fonts externo**: Inter y Material Symbols se cargan desde
-  `fonts.googleapis.com`. Es a la vez un problema de RGPD y un riesgo de rendimiento; el
-  *self-hosting* está planificado en la Fase 2 de la auditoría.
+- **Fuentes propias**: Inter y Material Symbols se sirven desde `asset/fonts/` (ver su
+  `README.md`). Los módulos que cargan fuentes de Google por su cuenta, como HelpAssistant y
+  GlobalLandingPage, siguen haciéndolo.
 - **CSP estricta**: el tema ya no tiene JavaScript inline propio en sus plantillas, pero el
   core de Omeka S y los módulos siguen emitiendo scripts inline que la impiden.
 

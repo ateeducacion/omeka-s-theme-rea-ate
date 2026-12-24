@@ -107,6 +107,7 @@ npm ci
 
 - Paleta oficial del Gobierno de Canarias (azul institucional `#0C2C84`, amarillo solar `#FFB300`)
 - Sistema de tokens CSS `--ate-*` aplicados desde `layout.phtml`
+- Fuentes Inter y Material Symbols servidas por el propio tema (`asset/fonts/`), sin peticiones a Google
 - Barra de logos institucionales configurable (hasta 8 logos con enlace opcional)
 
 ---
