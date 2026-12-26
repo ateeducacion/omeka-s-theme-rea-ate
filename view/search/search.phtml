@@ -280,9 +280,19 @@ if ($showMapView) {
                 <?= $searchConfig->renderSearchFilters($query, ['template' => 'common/search-filters-links']) ?>
             </div>
             <?php endif; ?>
+            <?php
+            // Without the filters but with the text, which is not one of them.
+            $sent = array_filter($this->params()->fromQuery(), static fn ($value): bool => $value !== '' && $value !== []);
+            $sentText = array_intersect_key($sent, ['q' => true, 'fulltext_search' => true]);
+            $sentFilters = array_diff_key($sent, $sentText, array_flip([
+                'page', 'per_page', 'limit', 'offset', 'sort', 'sort_by', 'sort_order', 'view', 'submit', 'csrf',
+            ]));
+            ?>
             <?= $partial('common/no-results', [
                 'text' => trim((string) $query->getQuery()),
-                'clearUrl' => strtok((string) $this->serverUrl(true), '?'),
+                'clearUrl' => $sentFilters
+                    ? strtok((string) $this->serverUrl(true), '?') . ($sentText ? '?' . http_build_query($sentText) : '')
+                    : null,
             ]) ?>
             <?php endif; ?>
         </div>

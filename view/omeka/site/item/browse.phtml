@@ -194,9 +194,13 @@ $this->plugin('PageMeta')(
     </div>
 
     <?php if (!$totalResults): ?>
+        <?php // Without the filters but with the text, which is not one of them. ?>
+        <?php $hasFilters = $activeFilters['rest'] || count($activeFilters['filters']) > ($fulltextSearch !== '' ? 1 : 0); ?>
         <?php echo $this->partial('common/no-results', [
             'text' => $fulltextSearch,
-            'clearUrl' => $activeFiltersHtml !== '' ? $activeFilters['clearUrl'] : null,
+            'clearUrl' => $hasFilters
+                ? $searchAction . ($fulltextSearch !== '' ? '?' . http_build_query(['fulltext_search' => $fulltextSearch]) : '')
+                : null,
         ]); ?>
     <?php elseif ($fulltextSearch !== ''): ?>
         <?php echo $this->partial('common/word-forms', ['text' => $fulltextSearch, 'action' => $searchAction]); ?>

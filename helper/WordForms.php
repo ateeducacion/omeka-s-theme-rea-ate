@@ -57,7 +57,7 @@ class WordForms extends AbstractHelper
         }
 
         $variants = [];
-        foreach (['singular', 'plural'] as $form) {
+        foreach (['singular', 'singularInE', 'plural'] as $form) {
             $variant = implode(' ', array_map([self::class, $form], $words));
             if ($variant !== implode(' ', $words)) {
                 $variants[] = $variant;
@@ -72,6 +72,10 @@ class WordForms extends AbstractHelper
         if (mb_strlen($word) < 4) {
             return $word;
         }
+        if (preg_match('/[^aeiouáéíóú][lrdjns]es$/u', $word)) {
+            // nombres, calles, verdes: no singular ends in two consonants.
+            return mb_substr($word, 0, -1);
+        }
         if (preg_match('/^(.+)([aeiou])(n|s)es$/u', $word, $m)) {
             // volcanes: volcán. Words such as «imágenes» already carry their accent.
             $accent = ['a' => 'á', 'e' => 'é', 'i' => 'í', 'o' => 'ó', 'u' => 'ú'];
@@ -85,6 +89,14 @@ class WordForms extends AbstractHelper
         }
 
         return preg_match('/^(.+[aeiouáéó])s$/u', $word, $m) ? $m[1] : $word;
+    }
+
+    /** «-es» is also the plural of a word in «-e»: clases, paisajes, enlaces. */
+    private static function singularInE(string $word): string
+    {
+        return mb_strlen($word) > 3 && str_ends_with($word, 'es')
+            ? mb_substr($word, 0, -1)
+            : self::singular($word);
     }
 
     private static function plural(string $word): string

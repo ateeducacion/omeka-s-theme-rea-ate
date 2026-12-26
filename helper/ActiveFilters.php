@@ -147,6 +147,9 @@ class ActiveFilters extends AbstractHelper
         if (!is_array($row)) {
             return [];
         }
+        if (in_array('not', [$row['joiner'] ?? null, $row['join'] ?? null], true)) {
+            return null;
+        }
         $type = $row['type'] ?? 'eq';
         $property = $this->property($row[$field] ?? null);
         if (!$property || !is_string($type) || !in_array($type, self::VALUE_TYPES, true)) {

@@ -24,6 +24,10 @@ class RelatedResources extends AbstractHelper
         $courses = $this->linked($item, 'lrmi:educationalLevel');
         $themes = $this->linked($item, 'dcterms:relation');
 
+        // Only AdvancedSearch takes a list of values in a row; Omeka alone fails with it, so
+        // it gets the first one.
+        $takesLists = $this->getView()->getHelperPluginManager()->has('getSearchConfig');
+
         $related = [];
         foreach ([
             $subjects && $courses
@@ -37,7 +41,12 @@ class RelatedResources extends AbstractHelper
             }
             $rows = [];
             foreach ($terms as $term => $ids) {
-                $rows[] = ['joiner' => 'and', 'property' => $term, 'type' => 'res', 'text' => $ids];
+                $rows[] = [
+                    'joiner' => 'and',
+                    'property' => $term,
+                    'type' => 'res',
+                    'text' => $takesLists ? $ids : (string) $ids[0],
+                ];
             }
             $items = $this->getView()->api()->search('items', [
                 'site_id' => $siteId,

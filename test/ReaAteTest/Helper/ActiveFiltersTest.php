@@ -109,6 +109,15 @@ class ActiveFiltersTest extends TestCase
         );
     }
 
+    public function testAnExcludedValueIsNotShownAsAskedFor(): void
+    {
+        $rows = [['join' => 'not', 'field' => 'dcterms:creator', 'type' => 'in', 'val' => ['Ana']]];
+        $active = $this->active(['filter' => $rows]);
+
+        $this->assertSame([], $active['filters']);
+        $this->assertSame(['filter' => $rows], $active['rest']);
+    }
+
     public function testAMalformedQueryDoesNotFail(): void
     {
         foreach ([

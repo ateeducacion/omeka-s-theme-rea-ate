@@ -29,9 +29,11 @@ class RelatedResourcesTest extends TestCase
         };
     }
 
-    private function ids(object $api, array $values): array
+    private function ids(object $api, array $values, bool $advancedSearch = true): array
     {
-        $related = (new Renderer(['api' => static fn () => $api]))
+        $plugins = ['api' => static fn () => $api]
+            + ($advancedSearch ? ['getSearchConfig' => static fn () => null] : []);
+        $related = (new Renderer($plugins))
             ->plugin('RelatedResources')(new Item(1, 'R1', $values), 3);
 
         return array_map(static fn (Item $item): int => $item->id(), $related);
@@ -48,6 +50,19 @@ class RelatedResourcesTest extends TestCase
         ]));
         $this->assertSame([3, 3, 3], array_column($api->queries, 'site_id'));
         $this->assertCount(2, $api->queries[0]['property']);
+    }
+
+    public function testOmekaAloneGetsOneTextPerRow(): void
+    {
+        // Its property search trims the text: a list there is a 500 error in every resource page.
+        $subjects = ['lrmi:educationalAlignment' => [new Item(20, 'Matemáticas', []), new Item(21, 'Lengua', [])]];
+        $alone = $this->api([[2]]);
+        $module = $this->api([[2]]);
+
+        $this->assertSame([2], $this->ids($alone, $subjects, false));
+        $this->assertSame('20', $alone->queries[0]['property'][0]['text']);
+        $this->ids($module, $subjects);
+        $this->assertSame([20, 21], $module->queries[0]['property'][0]['text']);
     }
 
     public function testAResourceWithoutLinksAsksNothing(): void
