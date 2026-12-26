@@ -120,7 +120,7 @@ class CatalogueTest extends TestCase
             'a filter without equivalent' => [['fulltext_search' => 'agua', 'has_media' => '1'], null],
             'collection, facets and order' => [
                 ['item_set_id' => ['4'], 'facet' => ['a' => ['b']], 'sort_by' => 'created', 'sort_order' => 'desc'],
-                ['item_set_id' => ['4'], 'facet' => ['a' => ['b']], 'sort' => 'created desc'],
+                ['item_set_id' => ['4'], 'facet' => ['a' => ['b']], 'sort' => 'id desc'],
             ],
             'the order that Omeka adds' => [
                 ['sort_by' => 'created', 'sort_by_default' => '', 'sort_order' => 'desc', 'sort_order_default' => ''],

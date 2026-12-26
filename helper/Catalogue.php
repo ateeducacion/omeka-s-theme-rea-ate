@@ -144,7 +144,10 @@ class Catalogue extends AbstractHelper
         }
 
         $sortBy = $query['sort_by'] ?? null;
+        // AdvancedSearch cannot order by date; the ids grow with it.
+        $sortBy = ['created' => 'id', 'title' => 'dcterms:title'][is_string($sortBy) ? $sortBy : ''] ?? $sortBy;
         if (is_string($sortBy) && !isset($result['sort'])) {
+            // The page ignores an order that its configuration does not list.
             $result['sort'] = $sortBy . (($query['sort_order'] ?? null) === 'desc' ? ' desc' : ' asc');
         }
 
