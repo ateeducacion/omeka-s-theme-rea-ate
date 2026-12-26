@@ -1,0 +1,40 @@
+<?php
+/**
+ * What can be done with the list on screen. The browser knows whose it is: the visitor's
+ * own can be named, copied and emptied; someone else's can be kept.
+ *
+ * @var int[] $ids Resources that the address asks for.
+ * @var string $name
+ * @var int $missing How many of them the site does not show.
+ */
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$translate = $this->plugin('translate');
+$this->inlineScript()->appendFile($this->assetUrl('js/media-share.js'));
+?>
+<div class="resource-list-tools" id="resource-list-tools" data-ids="<?php echo $escapeAttr(implode(',', $ids)); ?>">
+    <?php if ($missing > 0): ?>
+    <p><?php echo $escape(sprintf(
+        $translate($missing === 1 ? '%s recurso de esta lista ya no está disponible.' : '%s recursos de esta lista ya no están disponibles.'),
+        $missing
+    )); ?></p>
+    <?php endif; ?>
+
+    <div class="resource-list-tools__own" hidden>
+        <p><?php echo $escape($translate('La lista se guarda en este navegador. Para abrirla en otro equipo o compartirla, copia el enlace.')); ?></p>
+        <label for="resource-list-name"><?php echo $escape($translate('Nombre de la lista')); ?></label>
+        <input type="text" id="resource-list-name" maxlength="80" value="<?php echo $escapeAttr($name); ?>">
+        <button type="button" class="button media-copy" id="resource-list-copy" data-copy-text=""
+            data-copied-message="<?php echo $escapeAttr($translate('Enlace copiado')); ?>"
+            data-copy-fallback-message="<?php echo $escapeAttr($translate('Copy this text:')); ?>">
+            <span class="material-symbols-outlined" aria-hidden="true">link</span>
+            <span class="media-copy__label"><?php echo $escape($translate('Copiar enlace')); ?></span>
+        </button>
+        <button type="button" class="button button--secondary" id="resource-list-empty"><?php echo $escape($translate('Vaciar mi lista')); ?></button>
+    </div>
+
+    <div class="resource-list-tools__shared" hidden>
+        <p><?php echo $escape($translate('Quien visita el sitio puede crear y compartir listas como esta; no las hace ni las revisa el equipo del repositorio.')); ?></p>
+        <button type="button" class="button" id="resource-list-keep"><?php echo $escape($translate('Añadir todos a mi lista')); ?></button>
+    </div>
+</div>

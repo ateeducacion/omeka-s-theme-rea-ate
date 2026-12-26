@@ -37,6 +37,16 @@ class CatalogueItem extends Item
         return null;
     }
 
+    public function resourceClass(): object
+    {
+        return new class {
+            public function term(): string
+            {
+                return 'lrmi:LearningResource';
+            }
+        };
+    }
+
     public function itemSets(): array
     {
         return [];

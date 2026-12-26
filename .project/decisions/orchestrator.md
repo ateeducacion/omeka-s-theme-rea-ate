@@ -1471,6 +1471,20 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-26] PROPOSED — Lists of resources live in the browser and in their address
+
+**Context:** A teacher who found useful resources could not keep them or pass them to a colleague.
+
+**Decision:** Each visitor has one list, in `localStorage`, filled with a button on the cards and on the page of the resource. Sharing it is sharing `/item?id=1,2&lista=Name`, which Omeka already answers; `item/browse.phtml` shows it as a list. A saved link is a saved list, so someone who needs several keeps several links.
+
+**Why not on the server:** a theme has no tables, most visitors have no account, and nothing is stored about anyone.
+
+**Limits:** One hundred resources per list. Clearing the browser data loses the own list; its link brings it back. The name comes from the address, so anybody can write it: it is escaped, cut at 80 characters, never used as the title of the page or of the link preview, and the page says that a visitor made the list and is not indexed.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |

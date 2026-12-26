@@ -1,0 +1,24 @@
+<?php
+/**
+ * Way to the visitor's list, on every page; asset/js/resource-list.js shows it when the
+ * list has something, and reads from it where lists open and where to keep them.
+ */
+if (!$this->themeSetting('resource_lists', '1')) {
+    return;
+}
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$translate = $this->plugin('translate');
+$slug = $this->currentSite()->slug();
+$this->inlineScript()->appendFile($this->assetUrl('js/resource-list.js'));
+?>
+<a class="my-list-link" id="my-list-link" hidden
+    href="<?php echo $escapeAttr($this->url('site/resource', ['site-slug' => $slug, 'controller' => 'item', 'action' => 'browse'])); ?>"
+    data-storage-key="<?php echo $escapeAttr('rea-list:' . $slug); ?>"
+    data-full-message="<?php echo $escapeAttr($translate('La lista está completa: admite 100 recursos.')); ?>"
+    data-empty-message="<?php echo $escapeAttr($translate('¿Vaciar la lista? No se puede deshacer.')); ?>">
+    <span class="material-symbols-outlined" aria-hidden="true">bookmarks</span>
+    <?php echo $escape($translate('Mi lista')); ?>
+    <span class="my-list-link__count"></span>
+</a>
+<div class="screen-reader-text" id="my-list-status" role="status"></div>
