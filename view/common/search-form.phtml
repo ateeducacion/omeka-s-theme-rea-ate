@@ -9,13 +9,21 @@ $translate = $this->plugin('translate');
 $escapeAttr = $this->plugin('escapeHtmlAttr');
 $idPrefix = $escapeAttr($idPrefix ?? '');
 
+$queryParam = $this->plugin('QueryParam');
+$sent = $this->params()->fromQuery();
+$cataloguePath = $this->plugin('Catalogue')()->path();
+$searchName = 'fulltext_search';
 $searchAction = $this->siteSetting('search_type', 'sitewide') === 'cross-site'
     ? $this->url('site/cross-site-search', ['action' => 'results'], true)
     : $this->url('site/resource', ['controller' => 'index', 'action' => 'search'], true);
-$searchValue = $this->plugin('QueryParam')->text($this->params()->fromQuery(), 'fulltext_search');
+if ($cataloguePath !== null && $this->siteSetting('search_type', 'sitewide') !== 'cross-site') {
+    $searchAction = $cataloguePath;
+    $searchName = 'q';
+}
+$searchValue = $queryParam->text($sent, 'fulltext_search') ?: $queryParam->text($sent, $searchName);
 ?>
 <form action="<?php echo $escapeAttr($searchAction); ?>" id="<?php echo $idPrefix; ?>search-form" aria-label="<?php echo $escapeAttr($translate('Search')); ?>" role="search">
-    <input type="text" id="<?php echo $idPrefix; ?>fulltext-search" name="fulltext_search" value="<?php echo $escapeAttr($searchValue); ?>"
+    <input type="text" id="<?php echo $idPrefix; ?>fulltext-search" name="<?php echo $searchName; ?>" value="<?php echo $escapeAttr($searchValue); ?>"
         aria-label="<?php echo $escapeAttr($translate('Query')); ?>">
     <button id="<?php echo $idPrefix; ?>search-submit" type="submit" aria-label="<?php echo $escapeAttr($translate('Submit')); ?>" title="<?php echo $escapeAttr($translate('Submit')); ?>"><span class="o-icon-search" aria-hidden="true"></span></button>
 </form>

@@ -1457,6 +1457,20 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-26] PROPOSED — One catalogue, in the page the site chooses
+
+**Context:** The resources were listed in three places with different order, filters and design: `/item`, the AdvancedSearch page with facets and `/index/search`.
+
+**Decision:** A theme setting, `catalogue_page`, names the AdvancedSearch page (or the site page that contains one). The `Catalogue` helper sends `/item` and the header search there and translates the query (`property[]` rows to `filter[]`, text to `q`, order to `sort`). The links already written, inside and outside the theme, keep working because `/item` redirects. A query with a filter that has no equivalent stays in `/item`: dropping it would show resources nobody asked for. `/index/search` keeps pages and collections, and only counts the resources. Collections keep their own page.
+
+**Why a setting and empty by default:** the theme cannot know which page a site uses, and a site without AdvancedSearch has only `/item`. A name that the site does not have is ignored.
+
+**Consequences:** The order of the results belongs to the AdvancedSearch configuration: without a sort list, it shows the oldest first. The edit and delete buttons that `/item` showed on each card are not in the facet page; editors have them on the page of the resource. The redirect is temporary (302), so the setting can be undone.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |

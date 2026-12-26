@@ -1,4 +1,11 @@
 <?php
+// One catalogue: unless this is a collection, the page the site chose lists the resources.
+$catalogueUrl = isset($itemSet) ? null : $this->plugin('Catalogue')()->urlFor($this->params()->fromQuery());
+if ($catalogueUrl !== null) {
+    $this->plugin('Catalogue')()->redirect($catalogueUrl);
+    return;
+}
+
 $translate = $this->plugin('translate');
 $escape = $this->plugin('escapeHtml');
 $escapeAttr = $this->plugin('escapeHtmlAttr');

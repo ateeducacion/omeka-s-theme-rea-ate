@@ -20,6 +20,12 @@ $itemResults = $results['items'] ?? null;
 $totalItems  = $itemResults ? (int) $itemResults['total'] : 0;
 $itemList    = $itemResults ? $itemResults['resources'] : [];
 
+// One catalogue: the resources are listed there, and only counted here.
+$catalogue = $this->plugin('Catalogue')();
+if ($catalogue->path() !== null) {
+    $itemList = [];
+}
+
 $hasQuery = isset($query) && trim((string) $query) !== '';
 $this->plugin('PageMeta')($hasQuery ? sprintf($translate('Resultados para "%s"'), $query) : $translate('Buscar'));
 ?>
@@ -49,14 +55,13 @@ $this->plugin('PageMeta')($hasQuery ? sprintf($translate('Resultados para "%s"')
     <?php if (!$hasQuery): ?>
         <p><?php echo $escape($translate('Introduce un término de búsqueda.')); ?></p>
 
-    <?php elseif (empty($results) || (!$itemList && empty($results['site_pages']['resources']) && empty($results['item_sets']['resources']))): ?>
+    <?php elseif (empty($results) || (!$totalItems && empty($results['site_pages']['resources']) && empty($results['item_sets']['resources']))): ?>
         <?php echo $this->partial('common/no-results', ['text' => trim((string) $query)]); ?>
 
     <?php else: ?>
 
         <?php echo $this->partial('common/word-forms', [
             'text' => trim((string) $query),
-            'action' => $url('site/resource', ['controller' => 'item', 'action' => 'browse'], true),
         ]); ?>
 
         <?php if ($itemList): ?>
@@ -141,6 +146,13 @@ $this->plugin('PageMeta')($hasQuery ? sprintf($translate('Resultados para "%s"')
                     ); ?>
                 </p>
             <?php endif; ?>
+        <?php elseif ($totalItems): ?>
+            <p class="search-view-all">
+                <?php echo $hyperlink(
+                    sprintf($translate('Ver todos los resultados (%s recursos)'), $totalItems),
+                    $catalogue->url(['fulltext_search' => $query])
+                ); ?>
+            </p>
         <?php endif; ?>
 
         <?php foreach (['site_pages' => 'Páginas del sitio', 'item_sets' => 'Colecciones'] as $type => $label):

@@ -3,19 +3,22 @@
  * «También puedes buscar: volcán (3)». Prints nothing without other forms.
  *
  * @var string $text   What was searched.
- * @var string $action Page that receives the search, without query.
+ * @var string|null $action Page that receives the search, without query; without it, the catalogue.
  */
 $forms = $this->plugin('WordForms')($text, (int) $this->currentSite()->id());
 if (!$forms) {
     return;
 }
+$formUrl = fn (string $form): string => isset($action)
+    ? $action . '?' . http_build_query(['fulltext_search' => $form])
+    : $this->plugin('Catalogue')()->url(['fulltext_search' => $form]);
 $escape = $this->plugin('escapeHtml');
 $escapeAttr = $this->plugin('escapeHtmlAttr');
 ?>
 <p class="word-forms">
     <?php echo $escape($this->translate('También puedes buscar:')); ?>
     <?php foreach ($forms as $form => $total): ?>
-    <a href="<?php echo $escapeAttr($action . '?' . http_build_query(['fulltext_search' => $form])); ?>"><?php echo $escape($form); ?></a>
+    <a href="<?php echo $escapeAttr($formUrl((string) $form)); ?>"><?php echo $escape($form); ?></a>
     <span>(<?php echo (int) $total; ?>)</span>
     <?php endforeach; ?>
 </p>

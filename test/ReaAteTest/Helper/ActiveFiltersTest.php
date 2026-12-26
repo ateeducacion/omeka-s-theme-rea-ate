@@ -129,4 +129,18 @@ class ActiveFiltersTest extends TestCase
         }
         $this->assertSame('999', $this->active(['item_set_id' => '999'])['filters'][0]['value']);
     }
+
+    /** The search page receives a range of minutes as its values, without the two ends. */
+    public function testSaysARangeOfMinutesThatArrivesAsAList(): void
+    {
+        $active = $this->active([
+            'q' => 'agua',
+            'facet' => ['x' => ['y']],
+            'filter' => [['field' => '11', 'type' => 'list', 'val' => ['20', '100', '45']]],
+        ]);
+
+        $this->assertSame([], $active['rest']);
+        $this->assertSame('de 20 a 100 min', $active['filters'][1]['value']);
+        $this->assertSame('/item?q=agua&facet%5Bx%5D%5B0%5D=y', $active['filters'][1]['url']);
+    }
 }

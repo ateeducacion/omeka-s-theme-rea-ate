@@ -230,6 +230,14 @@ if ($showMapView) {
         <div id="active-filter-chips" class="active-filter-chips" aria-live="polite"></div>
         <?php endif; ?>
 
+        <?php $searchedText = trim((string) $query->getQuery()); ?>
+        <?php if ($searchedText !== '' && !$isAdmin): ?>
+        <?php if ($documentCount) echo $partial('common/word-forms', ['text' => $searchedText]); ?>
+        <p class="search-elsewhere">
+            <a href="<?= $plugins->get('escapeHtmlAttr')($url('site/resource', ['site-slug' => $site->slug(), 'controller' => 'index', 'action' => 'search'], ['query' => ['fulltext_search' => $searchedText]])) ?>"><?= $escape(sprintf($translate('Buscar «%s» en páginas y colecciones'), $searchedText)) ?></a>
+        </p>
+        <?php endif; ?>
+
         <?php $this->trigger('view.browse.before'); ?>
 
         <?php if ($documentCount): ?>
