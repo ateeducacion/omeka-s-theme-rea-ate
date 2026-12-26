@@ -1,0 +1,36 @@
+<?php
+/** @var array $credits ResourceCredits: authors, holders, publishers, citation. */
+$escape    = $this->plugin('escapeHtml');
+$escAttr   = $this->plugin('escapeHtmlAttr');
+$translate = $this->plugin('translate');
+
+// One name is often both the author and the rights holder: do not repeat it.
+$rows = array_filter([
+    $translate('Authorship') => $credits['authors'],
+    $translate('Rights holder') => $credits['holders'] === $credits['authors'] ? [] : $credits['holders'],
+    $translate('Published by') => $credits['publishers'] === $credits['authors'] ? [] : $credits['publishers'],
+]);
+$this->inlineScript()->appendFile($this->assetUrl('js/media-share.js'));
+?>
+<section class="item-credits" aria-labelledby="item-credits-title">
+    <h2 class="item-credits__title" id="item-credits-title"><?php echo $escape($translate('Credits')); ?></h2>
+    <div class="sidebar-row item-credits__row">
+        <dl class="item-credits__list">
+            <?php foreach ($rows as $label => $names): ?>
+            <div>
+                <dt><?php echo $escape($label); ?></dt>
+                <?php foreach ($names as $name): ?>
+                <dd><?php echo $escape($name); ?></dd>
+                <?php endforeach; ?>
+            </div>
+            <?php endforeach; ?>
+        </dl>
+        <button type="button" class="media-copy item-credits__copy"
+            data-copy-text="<?php echo $escAttr($credits['citation']); ?>"
+            data-copied-message="<?php echo $escAttr($translate('Citation copied')); ?>"
+            data-copy-fallback-message="<?php echo $escAttr($translate('Copy this text:')); ?>">
+            <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+            <span class="media-copy__label"><?php echo $escape($translate('Copy citation')); ?></span>
+        </button>
+    </div>
+</section>

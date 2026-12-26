@@ -13,17 +13,24 @@ $safeUrl = $this->plugin('SafeUrl');
 $logos = [];
 
 for ($i = 1; $i <= 8; $i++) {
-    $logoUrl = $this->themeSettingAssetUrl("logos_bar_logo_$i");
-    if (!$logoUrl) {
+    $logo = $this->themeSettingAsset("logos_bar_logo_$i");
+    if (!$logo) {
         continue;
     }
+    $linkUrl = $safeUrl($this->themeSetting("logos_bar_link_$i"));
+    // The alternative text of the asset names the organisation. A linked logo needs a
+    // name in any case: without that text, the site it opens.
+    $alt = trim((string) $logo->altText());
+    if ($alt === '' && $linkUrl) {
+        $alt = (string) parse_url($linkUrl, PHP_URL_HOST);
+    }
     $logos[] = [
-        'logoUrl' => $logoUrl,
+        'logoUrl' => $logo->assetUrl(),
         // Laminas\Form\Element\Url validates this on save, but a value written through
         // the API or straight to the database never passes through that validator.
         // A rejected URL renders the logo without a link rather than as a dead <a>.
-        'linkUrl' => $safeUrl($this->themeSetting("logos_bar_link_$i")),
-        'alt'     => '',
+        'linkUrl' => $linkUrl,
+        'alt'     => $alt,
     ];
 }
 

@@ -37,7 +37,7 @@ const mediaShareScript = () => {
 
     function showCopied(button) {
         const icon = button.querySelector('.material-symbols-outlined');
-        const tooltip = button.querySelector('.media-action-tooltip');
+        const tooltip = button.querySelector('.media-action-tooltip, .media-copy__label');
         if (!button.dataset.icon) {
             button.dataset.icon = icon.textContent;
             button.dataset.tooltip = tooltip.textContent;
@@ -85,7 +85,7 @@ const mediaShareScript = () => {
             .then(() => showCopied(button))
             .catch(() => {
                 // Last resort: let the user copy it by hand.
-                const actions = button.closest('.media-actions');
+                const actions = button.closest('[data-copy-fallback-message]');
                 window.prompt(actions ? actions.dataset.copyFallbackMessage : '', text);
             });
     });

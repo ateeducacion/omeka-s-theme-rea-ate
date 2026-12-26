@@ -95,6 +95,13 @@ $renderHiddenInputs = function (string $name, $value) use (&$renderHiddenInputs,
 };
 
 $valueLabel = $this->plugin('ValueLabel');
+
+$this->plugin('PageMeta')(
+    $itemSetShow ? (string) $itemSet->displayTitle(null, $valueLang) : $translate('Recursos'),
+    $itemSetShow
+        ? (string) $itemSet->displayDescription(null, $valueLang)
+        : $translate('Catálogo completo del canal de recursos educativos.')
+);
 ?>
 
 <?php if ($itemSetRegions): ?>
@@ -192,7 +199,8 @@ $valueLabel = $this->plugin('ValueLabel');
             <?php
             $title = $item->displayTitle(null, $valueLang);
             $resourceUrl = $item->siteUrl();
-            $thumbnail = $this->thumbnail($item, 'large');
+            // Lists show it at 200 px at most; the images below the fold wait for the scroll.
+            $thumbnail = $this->thumbnail($item, $isGrid ? 'large' : 'medium', ['alt' => '', 'loading' => 'lazy']);
             $resourceType = $item->value('lrmi:learningResourceType');
             $educationalLevel = $valueLabel->first($item, ['lrmi:educationalLevel', 'lom:educationalLevel']);
             // Topic: the stage subject OERManager derives on each REA (lrmi:educationalAlignment →
@@ -204,11 +212,7 @@ $valueLabel = $this->plugin('ValueLabel');
             $body = $bodyTerm ? $item->value($bodyTerm, ['lang' => $valueLang]) : $item->displayDescription(null, $valueLang);
             $summary = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $body)));
 
-            $createdDate = $item->created();
-            $daysAgo = null;
-            if ($createdDate instanceof DateTimeInterface) {
-                $daysAgo = (new DateTimeImmutable('now'))->diff($createdDate)->days;
-            }
+            $addedDate = $this->plugin('AddedDate')($item, 'resource-days-ago');
 
             $canUpdate = $showToolbox && $item->userIsAllowed('update');
             $canDelete = $showToolbox && $item->userIsAllowed('delete');
@@ -224,7 +228,7 @@ $valueLabel = $this->plugin('ValueLabel');
             <li class="item resource <?php echo $isGrid ? 'resource-card' : 'resource-row'; ?>">
                 <?php if ($isGrid): ?>
                     <div class="resource-card__media">
-                        <a class="resource-card__media-link" href="<?php echo $escapeAttr($resourceUrl); ?>">
+                        <a class="resource-card__media-link" href="<?php echo $escapeAttr($resourceUrl); ?>" tabindex="-1" aria-hidden="true">
                             <?php if ($thumbnail): ?>
                                 <?php echo $thumbnail; ?>
                             <?php else: ?>
@@ -270,13 +274,9 @@ $valueLabel = $this->plugin('ValueLabel');
                             <p class="resource-card__summary"><?php echo $escape($summary); ?></p>
                         <?php endif; ?>
 
-                        <?php if ($daysAgo !== null || $adminActions): ?>
+                        <?php if ($addedDate || $adminActions): ?>
                             <div class="resource-catalog-footer">
-                                <?php if ($daysAgo !== null): ?>
-                                    <span class="resource-days-ago">
-                                        <?php echo $escape(sprintf($translate($daysAgo == 1 ? '%s day ago' : '%s days ago'), $daysAgo)); ?>
-                                    </span>
-                                <?php endif; ?>
+                                <?php echo $addedDate; ?>
 
                                 <?php if ($adminActions): ?>
                                     <?php echo $this->partial('common/resource-admin-actions', $adminActions); ?>
@@ -286,7 +286,7 @@ $valueLabel = $this->plugin('ValueLabel');
                     </div>
                 <?php else: ?>
                     <div class="resource-row__media">
-                        <a class="resource-row__media-link" href="<?php echo $escapeAttr($resourceUrl); ?>">
+                        <a class="resource-row__media-link" href="<?php echo $escapeAttr($resourceUrl); ?>" tabindex="-1" aria-hidden="true">
                             <?php if ($thumbnail): ?>
                                 <?php echo $thumbnail; ?>
                             <?php else: ?>
@@ -330,13 +330,9 @@ $valueLabel = $this->plugin('ValueLabel');
                             <p class="resource-row__summary"><?php echo $escape($summary); ?></p>
                         <?php endif; ?>
 
-                        <?php if ($daysAgo !== null || $adminActions): ?>
+                        <?php if ($addedDate || $adminActions): ?>
                             <div class="resource-catalog-footer">
-                                <?php if ($daysAgo !== null): ?>
-                                    <span class="resource-days-ago">
-                                        <?php echo $escape(sprintf($translate($daysAgo == 1 ? '%s day ago' : '%s days ago'), $daysAgo)); ?>
-                                    </span>
-                                <?php endif; ?>
+                                <?php echo $addedDate; ?>
 
                                 <?php if ($adminActions): ?>
                                     <?php echo $this->partial('common/resource-admin-actions', $adminActions); ?>

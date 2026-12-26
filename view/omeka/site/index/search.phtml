@@ -21,6 +21,7 @@ $totalItems  = $itemResults ? (int) $itemResults['total'] : 0;
 $itemList    = $itemResults ? $itemResults['resources'] : [];
 
 $hasQuery = isset($query) && trim((string) $query) !== '';
+$this->plugin('PageMeta')($hasQuery ? sprintf($translate('Resultados para "%s"'), $query) : $translate('Buscar'));
 ?>
 
 <section class="resource-browse-page">
@@ -59,7 +60,7 @@ $hasQuery = isset($query) && trim((string) $query) !== '';
                     <?php
                     $title         = $item->displayTitle(null, $valueLang);
                     $resourceUrl   = $item->siteUrl();
-                    $thumbnail     = $this->thumbnail($item, 'large');
+                    $thumbnail     = $this->thumbnail($item, 'large', ['alt' => '', 'loading' => 'lazy']);
                     $resourceType  = $item->value('lrmi:learningResourceType');
                     $eduLevel      = $valueLabel->first($item, ['lrmi:educationalLevel', 'lom:educationalLevel']);
                     // Topic: the stage subject OERManager derives on each REA (lrmi:educationalAlignment →
@@ -70,14 +71,11 @@ $hasQuery = isset($query) && trim((string) $query) !== '';
                         ? $item->value($bodyTerm, ['lang' => $valueLang])
                         : $item->displayDescription(null, $valueLang);
                     $summary       = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $body)));
-                    $createdDate   = $item->created();
-                    $daysAgo       = ($createdDate instanceof DateTimeInterface)
-                        ? (new DateTimeImmutable('now'))->diff($createdDate)->days
-                        : null;
+                    $addedDate     = $this->plugin('AddedDate')($item, 'resource-days-ago');
                     ?>
                     <li class="item resource resource-card">
                         <div class="resource-card__media">
-                            <a class="resource-card__media-link" href="<?php echo $escapeAttr($resourceUrl); ?>">
+                            <a class="resource-card__media-link" href="<?php echo $escapeAttr($resourceUrl); ?>" tabindex="-1" aria-hidden="true">
                                 <?php if ($thumbnail): ?>
                                     <?php echo $thumbnail; ?>
                                 <?php else: ?>
@@ -115,14 +113,9 @@ $hasQuery = isset($query) && trim((string) $query) !== '';
                                 <p class="resource-card__summary"><?php echo $escape($summary); ?></p>
                             <?php endif; ?>
 
-                            <?php if ($daysAgo !== null): ?>
+                            <?php if ($addedDate): ?>
                                 <div class="resource-catalog-footer">
-                                    <span class="resource-days-ago">
-                                        <?php echo $escape(sprintf(
-                                            $translate($daysAgo === 1 ? '%s day ago' : '%s days ago'),
-                                            $daysAgo
-                                        )); ?>
-                                    </span>
+                                    <?php echo $addedDate; ?>
                                 </div>
                             <?php endif; ?>
                         </div>

@@ -32,6 +32,11 @@ class CatalogueItem extends Item
         return new \DateTime('-3 days');
     }
 
+    public function thumbnailDisplayUrl(string $type): ?string
+    {
+        return null;
+    }
+
     public function itemSets(): array
     {
         return [];

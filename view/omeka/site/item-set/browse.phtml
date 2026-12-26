@@ -110,6 +110,8 @@ uksort($etapas, function ($a, $b) use ($stageRanks, $etapas) {
     return (($stageRanks[$a] ?? PHP_INT_MAX) <=> ($stageRanks[$b] ?? PHP_INT_MAX))
         ?: strcoll($etapas[$a], $etapas[$b]);
 });
+
+$this->plugin('PageMeta')($translate('Colecciones'), $translate('Recursos agrupados por colección temática.'));
 ?>
 
 <!-- PAGE HEADER -->

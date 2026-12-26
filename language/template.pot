@@ -1143,3 +1143,74 @@ msgstr ""
 #. Not in the theme sources: module templates or dynamic labels use it.
 msgid "Refine search"
 msgstr ""
+
+#: view/common/item-credits.phtml
+msgid "Credits"
+msgstr ""
+
+#: view/common/item-credits.phtml
+msgid "Authorship"
+msgstr ""
+
+#: view/common/item-credits.phtml
+msgid "Rights holder"
+msgstr ""
+
+#: view/common/item-credits.phtml
+msgid "Published by"
+msgstr ""
+
+#: view/common/item-credits.phtml
+msgid "Copy citation"
+msgstr ""
+
+#: view/common/item-credits.phtml
+msgid "Citation copied"
+msgstr ""
+
+#: helper/ResourceCredits.php
+#, php-format
+msgid "Licence: %s"
+msgstr ""
+
+#: helper/ResourceCredits.php
+#, php-format
+msgid "Licence: %1$s (%2$s)"
+msgstr ""
+
+#: helper/AddedDate.php
+#, php-format
+msgid "Added on %s"
+msgstr ""
+
+#: helper/MediaMarkup.php
+msgid "Open in a new tab"
+msgstr ""
+
+#: helper/MediaMarkup.php
+msgid "Launch SCORM Package in new window"
+msgstr ""
+
+#: helper/MediaMarkup.php
+msgid "Download original SCORM package file"
+msgstr ""
+
+#: helper/MediaMarkup.php
+msgid "Launch SCORM Package"
+msgstr ""
+
+#: helper/MediaMarkup.php
+msgid "Download Package"
+msgstr ""
+
+#: helper/MediaMarkup.php
+msgid "SCORM Version:"
+msgstr ""
+
+#: helper/MediaMarkup.php
+msgid "File Size:"
+msgstr ""
+
+#: helper/MediaMarkup.php
+msgid "Type:"
+msgstr ""

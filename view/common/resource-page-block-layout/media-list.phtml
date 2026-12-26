@@ -9,7 +9,7 @@ $resourceMedia = $resource->media();
         <dd class="value">
             <?php 
                 // Render just the thumbnail linked to the media page, without the title.
-                echo $media->linkRaw($this->thumbnail($media, 'square'));
+                echo $media->linkRaw($this->thumbnail($media, 'square', ['alt' => (string) $media->displayTitle()]));
             ?>
         </dd>
         <?php endforeach; ?>

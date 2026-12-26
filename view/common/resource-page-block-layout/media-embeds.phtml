@@ -51,6 +51,16 @@ foreach ($resourceMedia as $media) {
         break;
     }
 }
+
+$mediaMarkup = $this->plugin('MediaMarkup');
+$resourceTitle = (string) $resource->displayTitle();
+// Save a file under the resource title, not the stored hash; the media title tells
+// several files apart.
+$downloadNameOf = fn ($media): ?string => $this->plugin('DownloadName')(
+    $resourceTitle,
+    count($resourceMedia) > 1 ? (string) $media->displayTitle() : null,
+    $media->extension()
+);
 ?>
 <?php if ($resourceMedia): ?>
 <div class="media-embeds">
@@ -67,7 +77,7 @@ foreach ($resourceMedia as $media) {
                     </div>
                 </div>
             <?php elseif ($isExeLearning($media)): ?>
-                <?php $exeTitle = $media->displayTitle(); ?>
+                <?php $exeTitle = $mediaMarkup->title($media, $resourceTitle); ?>
                 <div class="exelearning-card<?php echo $exeTitle ? ' exelearning-card--titled' : ''; ?>">
                     <div class="exelearning-card__header">
                         <div class="exelearning-card__icon">
@@ -81,7 +91,7 @@ foreach ($resourceMedia as $media) {
                         </div>
                     </div>
                     <div class="exelearning-card__body">
-                        <?php echo $media->render(); ?>
+                        <?php echo $mediaMarkup($media, $exeTitle, $downloadNameOf($media)); ?>
                     </div>
                 </div>
             <?php elseif ($type === 'LearningObject'): ?>
@@ -95,7 +105,7 @@ foreach ($resourceMedia as $media) {
                         </div>
                     </div>
                     <div class="scorm-card__body">
-                        <?php echo $media->render(); ?>
+                        <?php echo $mediaMarkup($media, $resourceTitle, $downloadNameOf($media)); ?>
                     </div>
                 </div>
             <?php else: ?>
@@ -108,13 +118,7 @@ foreach ($resourceMedia as $media) {
                         <?php
                         $downloadLabel = $this->translate('Descargar') . ': ' . $media->displayTitle();
                         $tipId = 'media-' . $media->id() . '-tip-';
-                        // Save the file under the resource title, not the stored
-                        // hash; the media title tells several files apart.
-                        $downloadName = $this->plugin('DownloadName')(
-                            (string) $resource->displayTitle(),
-                            count($resourceMedia) > 1 ? (string) $media->displayTitle() : null,
-                            $media->extension()
-                        );
+                        $downloadName = $downloadNameOf($media);
                         ?>
                         <div class="media-actions" data-copy-fallback-message="<?php echo $escAttr($this->translate('Copy this text:')); ?>">
                             <a href="<?php echo $escAttr($media->originalUrl()); ?>" download<?php echo $downloadName ? '="' . $escAttr($downloadName) . '"' : ''; ?> class="media-action media-download"

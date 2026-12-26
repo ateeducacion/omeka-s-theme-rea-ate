@@ -115,7 +115,7 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
         $resourceType = $resource->getControllerName();
         $heading = $headingTerm ? $resource->value($headingTerm, ['default' => $untitled, 'lang' => $langValue]) : $resource->displayTitle($untitled, $langValue);
         $body = $bodyTerm ? $resource->value($bodyTerm, ['lang' => $langValue, 'default' => '']) : $resource->displayDescription(null, $langValue);
-        $resourceThumbnail = $noThumbnail ? null : $thumbnail($resource, $thumbnailType);
+        $resourceThumbnail = $noThumbnail ? null : $thumbnail($resource, $thumbnailType, ['alt' => '', 'loading' => 'lazy']);
         $card = $curriculum ? $curriculum->card($resource) : null;
         $idPrefix = 'result-' . $resource->id();
         // Only a recognised Creative Commons URI gets the short badge; any
@@ -132,7 +132,7 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
         <?php if (!$noThumbnail): ?>
         <div class="resource-thumbnail<?= $resourceThumbnail ? '' : ($allThumbnail ? ' default-thumbnail' : '') ?>">
             <?php if ($resourceThumbnail || $allThumbnail): ?>
-            <?= $hyperlink->raw('<div class="image-parent">' . ($resourceThumbnail ?: $defaultThumbnail) . '</div>', $resourceUrl, ['class' => 'resource-link']) ?>
+            <?= $hyperlink->raw('<div class="image-parent">' . ($resourceThumbnail ?: $defaultThumbnail) . '</div>', $resourceUrl, ['class' => 'resource-link', 'tabindex' => '-1', 'aria-hidden' => 'true']) ?>
             <?php endif; ?>
         </div>
         <?php endif; ?>

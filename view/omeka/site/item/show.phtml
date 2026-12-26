@@ -142,11 +142,15 @@ $_kw = array_values(array_unique(array_filter($_kw)));
 if ($_kw) $_jl['keywords'] = implode(', ', $_kw);
 unset($_kw, $_subjects);
 
-// $_resolve, not a string cast: a linked creator/publisher casts to its resource URL.
-$_creator = $_resolve($item->value('dcterms:creator'));
-if ($_creator !== '') $_jl['creator'] = ['@type' => 'Person', 'name' => $_creator];
-$_pub = $_resolve($item->value('dcterms:publisher'));
-if ($_pub !== '') $_jl['publisher'] = ['@type' => 'Organization', 'name' => $_pub];
+// Everybody the resource credits, not only the first author. Schema.org takes a plain
+// Thing here: the catalogue does not say whether a name is a person or an organisation.
+$credits = $this->plugin('ResourceCredits')($item, $valueLang);
+foreach (['creator' => 'authors', 'copyrightHolder' => 'holders', 'publisher' => 'publishers'] as $_prop => $_key) {
+    foreach ($credits[$_key] ?? [] as $_name) {
+        $_jl[$_prop][] = ['@type' => $_prop === 'publisher' ? 'Organization' : 'Thing', 'name' => $_name];
+    }
+}
+unset($_key, $_name);
 
 if ($item->primaryMedia()) {
     $_jl['thumbnailUrl'] = $item->primaryMedia()->thumbnailUrl('medium');
@@ -163,7 +167,16 @@ $this->headScript()->appendScript(
     // JSON_HEX_TAG above already keeps the content from closing the <script> element.
     ['noescape' => true]
 );
-unset($_valueLabel, $_resolve, $_jl, $_desc, $_prop, $_term, $_v, $_r, $_tVals, $_t, $_aVals, $_a, $_relVals, $_rel, $_creator, $_pub);
+unset($_valueLabel, $_resolve, $_jl, $_desc, $_prop, $_term, $_v, $_r, $_tVals, $_t, $_aVals, $_a, $_relVals, $_rel);
+
+$_cover = $item->thumbnailDisplayUrl('large');
+$this->plugin('PageMeta')(
+    (string) $item->displayTitle(null, $valueLang),
+    (string) $item->displayDescription(null, $valueLang),
+    $_cover ? (string) $_cover : null,
+    $item->siteUrl(null, true)
+);
+unset($_cover);
 ?>
 
 <?php if ($breadcrumbs): ?>
@@ -194,17 +207,7 @@ unset($_valueLabel, $_resolve, $_jl, $_desc, $_prop, $_term, $_v, $_r, $_tVals, 
     </div>
 
     <div class="item-hero__right">
-        <?php
-        $createdDate = $item->created();
-        $diff = (new DateTime())->diff($createdDate);
-        $daysAgo = $diff->days;
-        ?>
-        <span class="days-ago-tag">
-            <?php echo $escape(sprintf(
-                $translate($daysAgo == 1 ? '%s day ago' : '%s days ago'),
-                $daysAgo
-            )); ?>
-        </span>
+        <?php echo $this->plugin('AddedDate')($item, 'days-ago-tag'); ?>
 
         <?php if ($canUpdate || $canDelete): ?>
         <div class="admin-actions">
@@ -243,7 +246,7 @@ unset($_valueLabel, $_resolve, $_jl, $_desc, $_prop, $_term, $_v, $_r, $_tVals, 
 // es configuración del sitio (AdvancedResourceTemplate) y puede no incluir dcterms:license.
 $licenseValue = $item->value('dcterms:license');
 if ($licenseValue && !$licenseValue->uri()) $licenseValue = null;
-$hasRightSidebar = $rightSidebarHasBlocks || ($projectItem !== null) || ($licenseValue !== null);
+$hasRightSidebar = $rightSidebarHasBlocks || ($projectItem !== null) || ($licenseValue !== null) || $credits;
 if ($mainHasBlocks || $leftSidebarHasBlocks || $hasRightSidebar):
     $bodyClass = 'item-body';
     if ($leftSidebarHasBlocks) $bodyClass .= ' item-body--has-left';
@@ -266,6 +269,7 @@ if ($mainHasBlocks || $leftSidebarHasBlocks || $hasRightSidebar):
 
     <?php if ($hasRightSidebar): ?>
     <aside class="item-sidebar item-sidebar--right">
+        <?php if ($credits): echo $this->partial('common/item-credits', ['credits' => $credits]); endif; ?>
         <?php if ($licenseValue): echo $this->partial('common/item-license', ['value' => $licenseValue]); endif; ?>
         <?php if ($rightSidebarHasBlocks): echo $rightSidebarBlockContent->getBlocks(); endif; ?>
         <?php echo $this->partial('common/project-funding', ['projectItem' => $projectItem]); ?>
