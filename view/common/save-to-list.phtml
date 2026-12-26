@@ -1,0 +1,22 @@
+<?php
+/**
+ * Button that keeps a resource in the visitor's list (asset/js/resource-list.js), which
+ * lives in their browser. Hidden without JavaScript, and only on learning resources.
+ *
+ * @var \Omeka\Api\Representation\AbstractResourceEntityRepresentation $resource
+ * @var string|null $class Extra classes.
+ */
+$resourceClass = $this->themeSetting('resource_lists', '1') ? $resource->resourceClass() : null;
+if (!$resourceClass || $resourceClass->term() !== 'lrmi:LearningResource') {
+    return;
+}
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$translate = $this->plugin('translate');
+?>
+<button type="button" class="<?php echo $escapeAttr(trim('save-to-list ' . ($class ?? ''))); ?>" hidden
+    data-list-item="<?php echo (int) $resource->id(); ?>">
+    <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
+    <span class="save-to-list__label" data-saved="<?php echo $escapeAttr($translate('Guardado')); ?>"><?php echo $escape($translate('Guardar')); ?></span>
+    <span class="screen-reader-text"><?php echo $escape($resource->displayTitle()); ?></span>
+</button>

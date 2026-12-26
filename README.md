@@ -63,6 +63,7 @@ npm ci
 - Integración con módulo Advanced Search (facetas, paginación, refine)
 - **Facetas agrupadas**: los valores de las facetas listadas en el ajuste *Facetas agrupadas* (p. ej. `lrmi:educationalLevel`) se agrupan por etapa educativa (Primaria, ESO, Bachillerato…). Los grupos se descubren a partir del catálogo, sin definirlos a mano: la etapa (`cur:etapa`) de cada curso, en el orden del ajuste *Orden de las etapas*, o el `schema:DefinedTermSet` de cada término, en el orden de su `schema:position`
 - Panel de filtros activos como chips eliminables
+- **Listas de recursos** (ajuste *Listas de recursos*, activo por defecto): el botón «Guardar» reúne recursos en «Mi lista», que queda en el navegador de cada persona (hasta 100). Se comparte con un enlace, `/item?id=1,2&lista=Nombre`, que muestra la lista a quien lo abre y le deja añadirla a la suya. El sitio no almacena listas ni datos de nadie
 - **Un solo catálogo** (ajuste *Página única del catálogo*, vacío por defecto): el listado `/item`, los enlaces de curso, materia y temática y el buscador de la cabecera llevan a la página de AdvancedSearch indicada, con los mismos filtros. Si un filtro no tiene equivalente en esa página, la búsqueda se queda en `/item` en lugar de perderlo. Las colecciones conservan su página. Conviene que la configuración de AdvancedSearch tenga `id desc` (los más recientes) como primera opción de orden (sin ella salen primero los recursos más antiguos) y muestre el total de resultados
 
 ### Resultados de búsqueda

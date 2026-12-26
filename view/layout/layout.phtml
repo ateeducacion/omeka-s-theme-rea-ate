@@ -137,6 +137,8 @@ $this->htmlElement('body')->setAttribute('data-api-items-base', $this->basePath(
 
 		<?php echo $this->partial('common/header', ['userBar' => $userBar, 'site' => $site]); ?>
 
+		<?php echo $this->partial('common/my-list-link'); ?>
+
 		<?php echo $this->partial('common/banner'); ?>
 
 		<div id="main-content" class="container" role="main">

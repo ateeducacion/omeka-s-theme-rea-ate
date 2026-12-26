@@ -1322,3 +1322,73 @@ msgstr "Buscar «%s» en páginas y colecciones"
 #: config/theme.ini
 msgid "Página única del catálogo"
 msgstr "Página única del catálogo"
+
+#: view/common/save-to-list.phtml
+msgid "Guardado"
+msgstr "Guardado"
+
+#: view/common/save-to-list.phtml
+msgid "Guardar"
+msgstr "Guardar"
+
+#: view/common/my-list-link.phtml
+msgid "La lista está completa: admite 100 recursos."
+msgstr "La lista está completa: admite 100 recursos."
+
+#: view/common/my-list-link.phtml
+msgid "¿Vaciar la lista? No se puede deshacer."
+msgstr "¿Vaciar la lista? No se puede deshacer."
+
+#: view/common/my-list-link.phtml
+msgid "Mi lista"
+msgstr "Mi lista"
+
+#: view/common/resource-list-tools.phtml
+msgid "La lista se guarda en este navegador. Para abrirla en otro equipo o compartirla, copia el enlace."
+msgstr "La lista se guarda en este navegador. Para abrirla en otro equipo o compartirla, copia el enlace."
+
+#: view/common/resource-list-tools.phtml
+msgid "Nombre de la lista"
+msgstr "Nombre de la lista"
+
+#: view/common/resource-list-tools.phtml
+msgid "Enlace copiado"
+msgstr "Enlace copiado"
+
+#: view/common/resource-list-tools.phtml
+msgid "Copiar enlace"
+msgstr "Copiar enlace"
+
+#: view/common/resource-list-tools.phtml
+msgid "Vaciar mi lista"
+msgstr "Vaciar mi lista"
+
+#: view/common/resource-list-tools.phtml
+msgid "Quien visita el sitio puede crear y compartir listas como esta; no las hace ni las revisa el equipo del repositorio."
+msgstr "Quien visita el sitio puede crear y compartir listas como esta; no las hace ni las revisa el equipo del repositorio."
+
+#: view/common/resource-list-tools.phtml
+msgid "Añadir todos a mi lista"
+msgstr "Añadir todos a mi lista"
+
+#: view/common/resource-list-tools.phtml
+#, php-format
+msgid "%s recurso de esta lista ya no está disponible."
+msgstr "%s recurso de esta lista ya no está disponible."
+
+#: view/common/resource-list-tools.phtml
+#, php-format
+msgid "%s recursos de esta lista ya no están disponibles."
+msgstr "%s recursos de esta lista ya no están disponibles."
+
+#: view/omeka/site/item/browse.phtml
+msgid "Lista de recursos"
+msgstr "Lista de recursos"
+
+#: view/omeka/site/item/browse.phtml
+msgid "Lista creada por una persona que usa el sitio."
+msgstr "Lista creada por una persona que usa el sitio."
+
+#: view/omeka/site/item/browse.phtml
+msgid "Esta lista no tiene recursos."
+msgstr "Esta lista no tiene recursos."

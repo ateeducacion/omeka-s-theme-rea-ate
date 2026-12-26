@@ -26,6 +26,14 @@ $site = $this->currentSite();
 $query = $this->params()->fromQuery();
 $itemSetShow = isset($itemSet);
 $itemSetRegions = [];
+
+// A list that somebody made in their browser and shares by its address: /item?id=1,2&lista=Name.
+$queryParam = $this->plugin('QueryParam');
+$isList = !$itemSetShow && isset($query['lista'], $query['id']) && (bool) $this->themeSetting('resource_lists', '1');
+$listName = $isList ? mb_substr(trim($queryParam->text($query, 'lista')), 0, 80) : '';
+$listIds = $isList
+    ? array_values(array_unique(array_filter(array_map('intval', explode(',', implode(',', $queryParam->items($query, 'id')))))))
+    : [];
 if ($itemSetShow) {
     $this->headLink()->appendStylesheet($this->assetUrl('css/resource-page-blocks.css', 'Omeka'));
 
@@ -104,11 +112,15 @@ $renderHiddenInputs = function (string $name, $value) use (&$renderHiddenInputs,
 $valueLabel = $this->plugin('ValueLabel');
 
 $this->plugin('PageMeta')(
-    $itemSetShow ? (string) $itemSet->displayTitle(null, $valueLang) : $translate('Recursos'),
+    // Never the name of a list, which anybody writes: it would be the title of the link preview.
+    $itemSetShow ? (string) $itemSet->displayTitle(null, $valueLang) : $translate($isList ? 'Lista de recursos' : 'Recursos'),
     $itemSetShow
         ? (string) $itemSet->displayDescription(null, $valueLang)
-        : $translate('Catálogo completo del canal de recursos educativos.')
+        : ($isList ? null : $translate('Catálogo completo del canal de recursos educativos.'))
 );
+if ($isList) {
+    $this->headMeta()->appendName('robots', 'noindex');
+}
 ?>
 
 <?php if ($itemSetRegions): ?>
@@ -128,11 +140,13 @@ $this->plugin('PageMeta')(
         <div class="resource-browse-header__title-group">
             <h1 class="resource-browse-header__title"><?php echo $itemSetShow
                 ? $escape($itemSet->displayTitle())
-                : $escape($translate('Recursos')); ?></h1>
+                : $escape($listName !== '' ? $listName : $translate($isList ? 'Lista de recursos' : 'Recursos')); ?></h1>
             <p class="resource-browse-header__subtitle">
                 <?php echo $escape($itemSetShow
                     ? $translate('Explora los recursos de esta colección.')
-                    : $translate('Catálogo completo del canal de recursos educativos.')); ?>
+                    : $translate($isList
+                        ? 'Lista creada por una persona que usa el sitio.'
+                        : 'Catálogo completo del canal de recursos educativos.')); ?>
             </p>
         </div>
         <div class="resource-browse-header__controls">
@@ -142,14 +156,23 @@ $this->plugin('PageMeta')(
         </div>
     </header>
 
-    <?php $activeFiltersHtml = trim($this->partial('common/active-filters', $activeFilters)); ?>
+    <?php $activeFiltersHtml = $isList ? '' : trim($this->partial('common/active-filters', $activeFilters)); ?>
     <?php if ($activeFiltersHtml !== ''): ?>
         <div class="resource-browse-filters">
             <?php echo $activeFiltersHtml; ?>
         </div>
     <?php endif; ?>
 
+    <?php if ($isList): ?>
+        <?php echo $this->partial('common/resource-list-tools', [
+            'ids' => $listIds,
+            'name' => $listName,
+            'missing' => count($listIds) - (int) $totalResults,
+        ]); ?>
+    <?php endif; ?>
+
     <div class="resource-browse-toolbar">
+        <?php if (!$isList): ?>
         <div class="resource-browse-toolbar__search">
             <form action="<?php echo $escapeAttr($searchAction); ?>" method="get" role="search" aria-label="<?php echo $escapeAttr($translate('Buscar recursos')); ?>">
                 <label class="screen-reader-text" for="resource-browse-search"><?php echo $escape($translate('Buscar recursos')); ?></label>
@@ -168,6 +191,7 @@ $this->plugin('PageMeta')(
                 <button type="submit"><?php echo $escape($translate('Buscar')); ?></button>
             </form>
         </div>
+        <?php endif; ?>
 
         <div class="resource-browse-toolbar__secondary">
             <div class="resource-browse-toolbar__count">
@@ -200,7 +224,9 @@ $this->plugin('PageMeta')(
         </div>
     </div>
 
-    <?php if (!$totalResults): ?>
+    <?php if ($isList && !$totalResults): ?>
+        <p><?php echo $escape($translate('Esta lista no tiene recursos.')); ?></p>
+    <?php elseif (!$totalResults): ?>
         <?php // Without the filters but with the text, which is not one of them. ?>
         <?php $hasFilters = $activeFilters['rest'] || count($activeFilters['filters']) > ($fulltextSearch !== '' ? 1 : 0); ?>
         <?php echo $this->partial('common/no-results', [
@@ -278,6 +304,7 @@ $this->plugin('PageMeta')(
                             <a href="<?php echo $escapeAttr($resourceUrl); ?>"><?php echo $escape($title); ?></a>
                         </h2>
                         <?php echo $this->partial('common/rea-seal', ['resource' => $item, 'class' => 'rea-seal--card']); ?>
+                        <?php echo $this->partial('common/save-to-list', ['resource' => $item]); ?>
 
                         <div class="resource-card__meta">
                             <?php if ($educationalLevel): ?>
@@ -346,6 +373,7 @@ $this->plugin('PageMeta')(
                         <h2 class="resource-row__title">
                             <a href="<?php echo $escapeAttr($resourceUrl); ?>"><?php echo $escape($title); ?></a>
                         </h2>
+                        <?php echo $this->partial('common/save-to-list', ['resource' => $item]); ?>
 
                         <?php if ($summary !== ''): ?>
                             <p class="resource-row__summary"><?php echo $escape($summary); ?></p>

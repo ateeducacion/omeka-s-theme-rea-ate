@@ -1,0 +1,114 @@
+// The visitor's list: button on each resource, way to it, and its tools.
+
+.save-to-list {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid var(--ate-hairline);
+    border-radius: var(--ate-radius-sm);
+    background: var(--ate-surface-canvas);
+    color: var(--ate-color-brand-blue-dark);
+    font-family: var(--ate-font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+
+    &[hidden] { display: none; }
+
+    .material-symbols-outlined { font-size: 18px; }
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--ate-color-brand-blue-mid);
+        background: var(--ate-surface-soft);
+        color: var(--ate-color-brand-blue-dark);
+    }
+
+    &.is-saved {
+        border-color: var(--ate-color-brand-yellow);
+        background: var(--ate-surface-yellow);
+    }
+
+    &--compact { margin-left: 8px; }
+
+    .resource-card__body > &,
+    .resource-row__body > & { align-self: flex-start; }
+}
+
+.my-list-link {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: var(--ate-radius-pill);
+    background: var(--ate-surface-dark);
+    color: var(--ate-text-on-dark);
+    font-family: var(--ate-font-heading);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+
+    &[hidden] { display: none; }
+
+    &:hover,
+    &:focus {
+        background: var(--ate-surface-dark-soft);
+        color: var(--ate-text-on-dark);
+        text-decoration: underline;
+    }
+
+    @media print { display: none; }
+}
+
+.resource-list-tools {
+    margin: 0 0 24px;
+
+    p { margin: 0 0 12px; }
+
+    &__own:not([hidden]),
+    &__shared:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-radius: var(--ate-radius-md);
+        background: var(--ate-surface-soft);
+    }
+
+    &__own p,
+    &__shared p {
+        flex: 1 0 100%;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    label { margin: 0; font-size: 14px; }
+
+    input {
+        flex: 1 1 200px;
+        max-width: 320px;
+        margin: 0;
+    }
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+    }
+
+    @media print { display: none; }
+}

@@ -1315,3 +1315,73 @@ msgstr ""
 #: config/theme.ini
 msgid "Página única del catálogo"
 msgstr ""
+
+#: view/common/save-to-list.phtml
+msgid "Guardado"
+msgstr ""
+
+#: view/common/save-to-list.phtml
+msgid "Guardar"
+msgstr ""
+
+#: view/common/my-list-link.phtml
+msgid "La lista está completa: admite 100 recursos."
+msgstr ""
+
+#: view/common/my-list-link.phtml
+msgid "¿Vaciar la lista? No se puede deshacer."
+msgstr ""
+
+#: view/common/my-list-link.phtml
+msgid "Mi lista"
+msgstr ""
+
+#: view/common/resource-list-tools.phtml
+msgid "La lista se guarda en este navegador. Para abrirla en otro equipo o compartirla, copia el enlace."
+msgstr ""
+
+#: view/common/resource-list-tools.phtml
+msgid "Nombre de la lista"
+msgstr ""
+
+#: view/common/resource-list-tools.phtml
+msgid "Enlace copiado"
+msgstr ""
+
+#: view/common/resource-list-tools.phtml
+msgid "Copiar enlace"
+msgstr ""
+
+#: view/common/resource-list-tools.phtml
+msgid "Vaciar mi lista"
+msgstr ""
+
+#: view/common/resource-list-tools.phtml
+msgid "Quien visita el sitio puede crear y compartir listas como esta; no las hace ni las revisa el equipo del repositorio."
+msgstr ""
+
+#: view/common/resource-list-tools.phtml
+msgid "Añadir todos a mi lista"
+msgstr ""
+
+#: view/common/resource-list-tools.phtml
+#, php-format
+msgid "%s recurso de esta lista ya no está disponible."
+msgstr ""
+
+#: view/common/resource-list-tools.phtml
+#, php-format
+msgid "%s recursos de esta lista ya no están disponibles."
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml
+msgid "Lista de recursos"
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml
+msgid "Lista creada por una persona que usa el sitio."
+msgstr ""
+
+#: view/omeka/site/item/browse.phtml
+msgid "Esta lista no tiene recursos."
+msgstr ""

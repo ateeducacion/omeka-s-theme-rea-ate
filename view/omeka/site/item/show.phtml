@@ -208,6 +208,7 @@ unset($_cover);
 
     <div class="item-hero__right">
         <?php echo $this->plugin('AddedDate')($item, 'days-ago-tag'); ?>
+        <?php echo $this->partial('common/save-to-list', ['resource' => $item]); ?>
 
         <?php if ($canUpdate || $canDelete): ?>
         <div class="admin-actions">

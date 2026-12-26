@@ -128,6 +128,7 @@ $renderProperty = function (string $property, array $values) use ($escape, $esca
         <div class="resource-heading">
             <?= $hyperlink->raw($escapeValueOrGetHtml($heading), $resourceUrl, ['class' => 'resource-link']) ?>
             <?= $this->partial('common/rea-seal', ['resource' => $resource, 'class' => 'rea-seal--card']) ?>
+            <?= isset($site) ? $this->partial('common/save-to-list', ['resource' => $resource, 'class' => 'save-to-list--compact']) : '' ?>
         </div>
         <?php if (!$noThumbnail): ?>
         <div class="resource-thumbnail<?= $resourceThumbnail ? '' : ($allThumbnail ? ' default-thumbnail' : '') ?>">
