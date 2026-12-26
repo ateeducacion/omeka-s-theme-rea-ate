@@ -1392,3 +1392,7 @@ msgstr "Lista creada por una persona que usa el sitio."
 #: view/omeka/site/item/browse.phtml
 msgid "Esta lista no tiene recursos."
 msgstr "Esta lista no tiene recursos."
+
+#: helper/ActiveFilters.php
+msgid "ningún recurso en ese intervalo"
+msgstr "ningún recurso en ese intervalo"

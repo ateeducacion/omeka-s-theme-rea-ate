@@ -35,7 +35,7 @@ class Catalogue extends AbstractHelper
     ];
 
     /** Parameters that the search page reads with the same name and meaning. */
-    private const SHARED = ['item_set_id', 'resource_class_id', 'facet', 'filter', 'sort'];
+    private const SHARED = ['item_set_id', 'resource_class_id', 'facet', 'sort'];
 
     /** @var string|null|false False until it is looked up. */
     private $path = false;
@@ -68,7 +68,7 @@ class Catalogue extends AbstractHelper
     public function urlFor(array $query): ?string
     {
         $path = $this->path();
-        $translated = $path === null ? null : self::translate($query);
+        $translated = $path === null ? null : self::translate($query, fn (int $id): ?string => $this->term($id));
 
         return $translated === null ? null : self::address($path, $translated);
     }
@@ -85,10 +85,11 @@ class Catalogue extends AbstractHelper
     /**
      * Omeka's query in AdvancedSearch's words.
      *
+     * @param callable(int): ?string $term Term of a property, from its id.
      * @return array|null Null when a filter has no equivalent: leaving it out would
      *                    show resources that the visitor did not ask for.
      */
-    public static function translate(array $query): ?array
+    public static function translate(array $query, callable $term): ?array
     {
         if (isset($query['sort_by_default'])) {
             // Omeka wrote its own order; the search page has one.
@@ -106,41 +107,26 @@ class Catalogue extends AbstractHelper
             $result['q'] = (string) reset($texts);
         }
 
-        $rows = [];
-        foreach ((array) ($query['property'] ?? []) as $row) {
-            if (!is_array($row) || $isEmpty($row['property'] ?? null)) {
-                // An untouched row of the form.
-                continue;
-            }
-            $type = $row['type'] ?? 'eq';
-            $withoutValue = in_array($type, self::TYPES_WITHOUT_VALUE, true);
-            $value = $row['text'] ?? null;
-            if (is_array($value)) {
-                $value = array_values(array_filter($value, static fn ($text): bool => !$isEmpty($text)));
-            }
-            if (!$withoutValue && $isEmpty($value)) {
-                continue;
-            }
-            if (!is_scalar($row['property'])
-                || !in_array($type, self::TYPES, true)
-                || array_diff_key($row, array_flip(['property', 'type', 'text', 'joiner']))
-            ) {
-                return null;
-            }
-            $filter = ['field' => (string) $row['property'], 'type' => $type, 'val' => $withoutValue ? '1' : $value];
-            if ($rows && in_array($row['joiner'] ?? null, ['or', 'not'], true)) {
-                $filter['join'] = $row['joiner'];
-            }
-            $rows[] = $filter;
+        $property = self::rows($query['property'] ?? [], ['property', 'text', 'joiner'], $term);
+        $filter = self::rows($query['filter'] ?? [], ['field', 'val', 'join'], $term);
+        if ($property === null || $filter === null) {
+            return null;
+        }
+        $rows = array_merge($property, $filter);
+        if ($property && $filter && in_array('or', array_column($rows, 'join'), true)) {
+            // Omeka reads them as two groups; in a single one, «or» would reach the other's.
+            return null;
         }
 
-        $rest = array_diff_key($query, $texts, array_flip(self::PRESENTATION), ['property' => true]);
+        $rest = array_diff_key($query, $texts, array_flip(self::PRESENTATION), [
+            'property' => true, 'filter' => true,
+        ]);
         if (array_diff_key($rest, array_flip(self::SHARED))) {
             return null;
         }
         $result += $rest;
         if ($rows) {
-            $result['filter'] = array_merge($rows, array_values((array) ($rest['filter'] ?? [])));
+            $result['filter'] = $rows;
         }
 
         $sortBy = $query['sort_by'] ?? null;
@@ -152,6 +138,70 @@ class Catalogue extends AbstractHelper
         }
 
         return $result;
+    }
+
+    /**
+     * Rows of `property` or `filter` as AdvancedSearch filters.
+     *
+     * @param mixed $sent
+     * @param string[] $keys Names of the field, the value and the joiner in those rows.
+     * @return array[]|null Null when a row cannot be said in the same way.
+     */
+    private static function rows($sent, array $keys, callable $term): ?array
+    {
+        [$fieldKey, $valueKey, $joinKey] = $keys;
+        $isEmpty = static fn ($value): bool => $value === '' || $value === null || $value === [];
+        $rows = [];
+        foreach ((array) $sent as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $type = $row['type'] ?? 'eq';
+            $withoutValue = in_array($type, self::TYPES_WITHOUT_VALUE, true);
+            $value = $row[$valueKey] ?? null;
+            if (is_array($value)) {
+                $value = array_values(array_filter($value, static fn ($text): bool => !$isEmpty($text)));
+            }
+            if (!$withoutValue && $isEmpty($value)) {
+                // An untouched row of the form.
+                continue;
+            }
+            $field = $row[$fieldKey] ?? null;
+            if (!is_scalar($field)
+                // «Any property»: AdvancedSearch would drop the row and show everything.
+                || $isEmpty($field)
+                || !in_array($type, self::TYPES, true)
+                || array_diff_key($row, array_flip([$fieldKey, $valueKey, $joinKey, 'type']))
+            ) {
+                return null;
+            }
+            // The theme's form sends the id of the property; the search page fails with it.
+            $field = ctype_digit((string) $field) ? $term((int) $field) : (string) $field;
+            if ($field === null) {
+                return null;
+            }
+            $join = $row[$joinKey] ?? null;
+            if (!$rows && $join === 'not') {
+                // It ignores the joiner of the first row, and would show what is left out.
+                return null;
+            }
+            $filter = ['field' => $field, 'type' => $type, 'val' => $withoutValue ? '1' : $value];
+            if ($rows && in_array($join, ['or', 'not'], true)) {
+                $filter['join'] = $join;
+            }
+            $rows[] = $filter;
+        }
+
+        return $rows;
+    }
+
+    private function term(int $id): ?string
+    {
+        try {
+            return (string) $this->getView()->api()->read('properties', $id)->getContent()->term();
+        } catch (\Exception $e) {
+            return null;
+        }
     }
 
     /** @param string $name Slug of a search page, or «page/slug» of a site page that has one. */
