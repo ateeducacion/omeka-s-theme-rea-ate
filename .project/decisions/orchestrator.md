@@ -1431,6 +1431,18 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-26] PROPOSED — The resource page says who made it, and names itself
+
+**Context:** An evaluation of the system on 2026-12-25 found that the resource page shows neither author nor rights holder, although all the licences in use but CC0 require credit; that every resource page had the same title; and that downloads and the SCORM card kept what the viewer modules print (a hash as file name, English texts, a frame without title).
+
+**Decision:** `ResourceCredits` reads author, rights holder and publisher in the page, not in the metadata block, whose fields are site configuration (as the licence does, R-02). `PageMeta` writes title, description and Open Graph tags. `MediaMarkup` completes the modules' HTML by looking for known pieces instead of copying their templates, so another module version at worst prints what it did before. The icon font keeps every icon and loses its `FILL` and `wght` axes: 1.1 MB to 0.4 MB.
+
+**Consequences:** Icons cannot be filled or bolder. A logo has a name only if its asset has alternative text: with a link and no text, the theme uses the domain it opens. The JSON-LD gives authors as `Thing`, because the catalogue does not say which are people. The date replaces «hace N días».
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |
