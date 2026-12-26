@@ -126,6 +126,10 @@ class CatalogueTest extends TestCase
                 ['sort_by' => 'created', 'sort_by_default' => '', 'sort_order' => 'desc', 'sort_order_default' => ''],
                 [],
             ],
+            'the order that the visitor asks for' => [
+                ['sort_by' => 'title', 'sort_by_default' => null, 'sort_order' => 'asc'],
+                ['sort' => 'dcterms:title asc'],
+            ],
             'rows and filters together' => [
                 ['property' => [$row], 'filter' => [3 => ['field' => 'x', 'type' => 'in', 'val' => 'y']]],
                 ['filter' => [$filter, ['field' => 'x', 'type' => 'in', 'val' => 'y']]],

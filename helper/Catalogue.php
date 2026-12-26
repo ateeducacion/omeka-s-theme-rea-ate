@@ -90,7 +90,7 @@ class Catalogue extends AbstractHelper
      */
     public static function translate(array $query): ?array
     {
-        if (array_key_exists('sort_by_default', $query)) {
+        if (isset($query['sort_by_default'])) {
             // Omeka wrote its own order; the search page has one.
             unset($query['sort_by'], $query['sort_order']);
         }
