@@ -1465,7 +1465,7 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 **Why a setting and empty by default:** the theme cannot know which page a site uses, and a site without AdvancedSearch has only `/item`. A name that the site does not have is ignored.
 
-**Consequences:** The order of the results belongs to the AdvancedSearch configuration: without a sort list, it shows the oldest first. The edit and delete buttons that `/item` showed on each card are not in the facet page; editors have them on the page of the resource. The redirect is temporary (302), so the setting can be undone.
+**Consequences:** The order of the results belongs to the AdvancedSearch configuration: without a sort list, it shows the oldest first. Its own search cannot sort by date of creation, so the newest first is `id desc`. The edit and delete buttons that `/item` showed on each card are not in the facet page; editors have them on the page of the resource. The redirect is temporary (302), so the setting can be undone.
 
 **Agent:** orchestrator
 
