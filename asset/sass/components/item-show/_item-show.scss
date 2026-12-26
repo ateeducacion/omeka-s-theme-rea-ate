@@ -512,3 +512,25 @@ body.item.resource.show {
         &:focus-visible .license-badge__label { text-decoration: underline; }
     }
 }
+
+.related-resources {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--ate-hairline-soft);
+
+    &__title {
+        margin: 0 0 14px;
+        font-size: 20px;
+    }
+
+    &__list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+}
+
+.report-problem { font-size: 13px; }
