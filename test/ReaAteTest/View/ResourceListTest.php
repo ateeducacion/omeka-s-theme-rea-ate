@@ -11,6 +11,9 @@ use ReaAteTest\Helper\Fake\Renderer;
 /** Lists that visitors make in their browser and share by address (/item?id=1,2&lista=Name). */
 class ResourceListTest extends TestCase
 {
+    /** @var array<int, string[]> What the page writes with headMeta()->appendName(). */
+    private array $meta = [];
+
     private function browse(array $query, array $settings = []): string
     {
         $params = new class ($query) {
@@ -23,7 +26,24 @@ class ResourceListTest extends TestCase
             }
         };
 
+        $this->meta = [];
+        $headMeta = new class ($this->meta) {
+            public function __construct(private array &$meta)
+            {
+            }
+            public function appendName(string $name, string $content): self
+            {
+                $this->meta[] = [$name, $content];
+                return $this;
+            }
+            public function appendProperty(): self
+            {
+                return $this;
+            }
+        };
+
         return (new Renderer([
+            'headMeta' => static fn () => $headMeta,
             'params' => static fn () => $params,
             'CanEditInCurrentSite' => static fn (): bool => false,
         ], $settings))
@@ -56,5 +76,15 @@ class ResourceListTest extends TestCase
         $this->assertStringNotContainsString('data-list-item', $html);
         $this->assertStringNotContainsString('resource-list-tools', $html);
         $this->assertStringNotContainsString('Mar<', $html);
+    }
+
+    public function testSearchEnginesLeaveListsOut(): void
+    {
+        $this->browse(['id' => '5', 'lista' => 'Mar']);
+        $this->assertContains(['robots', 'noindex'], $this->meta);
+
+        // The catalogue itself has to be found.
+        $this->browse([]);
+        $this->assertNotContains(['robots', 'noindex'], $this->meta);
     }
 }

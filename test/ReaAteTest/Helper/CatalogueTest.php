@@ -91,7 +91,10 @@ class CatalogueTest extends TestCase
     #[DataProvider('queries')]
     public function testSaysTheQueryInTheWordsOfTheOtherSearch(array $query, ?array $expected): void
     {
-        $this->assertEquals($expected, Catalogue::translate($query));
+        $this->assertEquals($expected, Catalogue::translate(
+            $query,
+            static fn (int $id): ?string => [11 => 'lrmi:timeRequired', 12 => 'lrmi:educationalLevel'][$id] ?? null
+        ));
     }
 
     public static function queries(): array
@@ -130,13 +133,34 @@ class CatalogueTest extends TestCase
                 ['sort_by' => 'title', 'sort_by_default' => null, 'sort_order' => 'asc'],
                 ['sort' => 'dcterms:title asc'],
             ],
+            'the id of a property, as the advanced form sends it' => [
+                ['filter' => [['join' => 'and', 'field' => '12', 'type' => 'in', 'val' => ['Infantil']]]],
+                ['filter' => [['field' => 'lrmi:educationalLevel', 'type' => 'in', 'val' => ['Infantil']]]],
+            ],
+            'the id of no property' => [['property' => [['property' => '99', 'type' => 'res', 'text' => '7']]], null],
+            'any property' => [['property' => [['property' => '', 'type' => 'in', 'text' => 'mar']]], null],
+            'any field' => [['filter' => [['type' => 'in', 'val' => 'mar']]], null],
+            'leaving out in the first row' => [['property' => [['joiner' => 'not'] + $row]], null],
+            'leaving out in the first row with a value' => [
+                ['property' => [['joiner' => 'not', 'text' => ''] + $row, ['joiner' => 'not'] + $row]],
+                null,
+            ],
+            'leaving out after another row' => [
+                ['property' => [$row, ['joiner' => 'not'] + $row]],
+                ['filter' => [$filter, ['join' => 'not'] + $filter]],
+            ],
+            'leaving out in the first filter' => [['filter' => [['join' => 'not'] + $filter]], null],
+            'alternatives in one of the two groups' => [
+                ['property' => [$row, ['joiner' => 'or'] + $row], 'filter' => [$filter]],
+                null,
+            ],
             'rows and filters together' => [
                 ['property' => [$row], 'filter' => [3 => ['field' => 'x', 'type' => 'in', 'val' => 'y']]],
                 ['filter' => [$filter, ['field' => 'x', 'type' => 'in', 'val' => 'y']]],
             ],
             'duration' => [
                 ['dur_min' => '20', 'property' => [['property' => '11', 'type' => 'list', 'text' => ['20', '30']]]],
-                ['filter' => [['field' => '11', 'type' => 'list', 'val' => ['20', '30']]]],
+                ['filter' => [['field' => 'lrmi:timeRequired', 'type' => 'list', 'val' => ['20', '30']]]],
             ],
         ];
     }

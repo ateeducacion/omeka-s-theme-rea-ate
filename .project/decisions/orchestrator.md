@@ -1485,6 +1485,18 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-26] PROPOSED — The single catalogue translates property ids and leaves three searches in /item
+
+**Context:** A check of the merged theme found that, with `catalogue_page` set, the advanced search by course or duration answered with a 500 error, and that two searches lost their filter.
+
+**Decision:** `Catalogue::translate()` turns the id of a property, which the form sends in `property` and `filter`, into its term: the search page fails with an id. It leaves in `/item` what that page would read differently: text in any property, a first row that excludes, and `or` when both kinds of row are present, because Omeka groups them apart.
+
+**Checked with:** the real form in a browser and the totals of both pages.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |

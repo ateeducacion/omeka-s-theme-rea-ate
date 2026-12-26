@@ -1385,3 +1385,7 @@ msgstr ""
 #: view/omeka/site/item/browse.phtml
 msgid "Esta lista no tiene recursos."
 msgstr ""
+
+#: helper/ActiveFilters.php
+msgid "ningún recurso en ese intervalo"
+msgstr ""

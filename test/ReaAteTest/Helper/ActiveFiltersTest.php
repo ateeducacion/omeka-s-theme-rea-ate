@@ -143,4 +143,12 @@ class ActiveFiltersTest extends TestCase
         $this->assertSame('de 20 a 100 min', $active['filters'][1]['value']);
         $this->assertSame('/item?q=agua&facet%5Bx%5D%5B0%5D=y', $active['filters'][1]['url']);
     }
+
+    public function testSaysThatNoResourceLastsThatLong(): void
+    {
+        $active = $this->active(['filter' => [['field' => '11', 'type' => 'list', 'val' => ['__no_match__']]]]);
+
+        $this->assertSame('ningún recurso en ese intervalo', $active['filters'][0]['value']);
+        $this->assertSame('/item', $active['filters'][0]['url']);
+    }
 }

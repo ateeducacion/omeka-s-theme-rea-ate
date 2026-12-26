@@ -104,3 +104,17 @@ test('reaches the results that arrive later', async () => {
     assert.equal(button(9).hidden, false);
     assert.match(button(9).textContent, /Guardado/);
 });
+
+test('does not keep the list of someone else when both do not fit', () => {
+    const ids = Array.from({ length: 99 }, (_, i) => i + 100);
+    const { $, alerts, kept } = load({ stored: { ids, name: 'Mar' }, body: tools('5,7') });
+    $('resource-list-keep').click();
+    assert.deepEqual(alerts, ['full']);
+    assert.deepEqual(kept(), { ids, name: 'Mar' });
+
+    // The same ones again add nothing, so they fit.
+    const full = Array.from({ length: 100 }, (_, i) => i + 100);
+    const other = load({ stored: { ids: full, name: '' }, body: tools('100,101') });
+    other.$('resource-list-keep').click();
+    assert.deepEqual(other.alerts, []);
+});

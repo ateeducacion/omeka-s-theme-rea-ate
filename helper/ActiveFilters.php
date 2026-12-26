@@ -169,6 +169,10 @@ class ActiveFilters extends AbstractHelper
         }
         foreach ($items as $value) {
             $shown = $value;
+            if ($property['term'] === 'lrmi:timeRequired' && $value === '__no_match__') {
+                // What the advanced form sends when no resource lasts that long.
+                $shown = $this->getView()->plugin('translate')('ningún recurso en ese intervalo');
+            }
             if ($type === 'res') {
                 $item = ctype_digit($value) ? $this->read('items', (int) $value) : null;
                 $shown = $item ? (string) $item->displayTitle() : $value;
