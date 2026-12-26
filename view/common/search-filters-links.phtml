@@ -1,0 +1,27 @@
+<?php
+/**
+ * Override of the AdvancedSearch template: the search in force as chips in words, the
+ * same ones as in Omeka's own list. The facets have theirs (advanced-search-list.js).
+ *
+ * @var array $filters What the module would list, for what the theme has no words for.
+ */
+$path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+$active = $this->plugin('ActiveFilters')($this->params()->fromQuery(), $path);
+
+if (!$active['rest']) {
+    echo $this->partial('common/active-filters', $active);
+    return;
+}
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+?>
+<ul class="search-filters">
+    <?php foreach ($filters as $label => $values): ?>
+    <li class="filter">
+        <span class="filter-label"><?php echo $escape($label); ?></span>
+        <?php foreach ($values as $url => $value): ?>
+        <a href="<?php echo $escapeAttr($url); ?>" class="filter-value"><?php echo $escape($value); ?></a>
+        <?php endforeach; ?>
+    </li>
+    <?php endforeach; ?>
+</ul>

@@ -8,7 +8,7 @@
 $escape = $this->plugin('escapeHtml');
 $escapeAttr = $this->plugin('escapeHtmlAttr');
 $translate = $this->plugin('translate');
-$catalogue = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], true);
+$catalogue = $this->plugin('Catalogue')()->url();
 $links = array_filter([
     $translate('Quitar los filtros') => $clearUrl ?? null,
     $translate('Buscar por curso, materia o tipo') => $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], true),
@@ -19,7 +19,7 @@ $links = array_filter([
 <div class="no-results">
     <p class="no-results__title"><?php echo $escape($translate('No hemos encontrado recursos con esa búsqueda.')); ?></p>
     <?php if (($text ?? '') !== ''): ?>
-    <?php echo $this->partial('common/word-forms', ['text' => $text, 'action' => $catalogue]); ?>
+    <?php echo $this->partial('common/word-forms', ['text' => $text]); ?>
     <p><?php echo $escape($translate('Prueba con menos palabras o con otras más generales.')); ?></p>
     <?php endif; ?>
     <ul class="no-results__links">

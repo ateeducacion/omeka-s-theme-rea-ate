@@ -27,6 +27,7 @@ class ActiveFilters extends AbstractHelper
         'lrmi:learningResourceType' => 'Tipo de recurso', // @translate
         'lrmi:educationalRole' => 'Audiencia destinataria', // @translate
         'dcterms:relation' => 'Temática', // @translate
+        'lrmi:timeRequired' => 'Duración', // @translate
     ];
 
     /** Row types that look for a value; the rest (without value, excluded…) need words of their own. */
@@ -34,7 +35,9 @@ class ActiveFilters extends AbstractHelper
 
     /** Not filters: how the results are shown, or fields the form sends for itself. */
     private const NOT_FILTERS = [
-        'per_page', 'limit', 'offset', 'sort_by', 'sort_order', 'view', 'submit', 'csrf',
+        'per_page', 'limit', 'offset', 'sort', 'sort_by', 'sort_order', 'view', 'submit', 'csrf',
+        // AdvancedSearch shows these two beside the results.
+        'facet', 'refine',
     ];
 
     /** @var array<string, array{term: string, label: string}|null> */
@@ -96,7 +99,7 @@ class ActiveFilters extends AbstractHelper
             unset($rest[$key]);
         }
 
-        $keep = array_intersect_key($query, array_flip(['view', 'sort_by', 'sort_order']));
+        $keep = array_intersect_key($query, array_flip(['view', 'sort', 'sort_by', 'sort_order']));
 
         return [
             'filters' => array_map(static fn (array $entry): array => [
@@ -157,7 +160,14 @@ class ActiveFilters extends AbstractHelper
         }
 
         $entries = [];
-        foreach ($this->getView()->plugin('QueryParam')->items($row, $values) as $value) {
+        $items = $this->getView()->plugin('QueryParam')->items($row, $values);
+        if ($property['term'] === 'lrmi:timeRequired' && count($items) > 1) {
+            // A range that arrived without its ends: «de 20 a 60 min» rather than every value in it.
+            unset($query[$name][$index]);
+            $range = sprintf($this->getView()->plugin('translate')('de %1$s a %2$s min'), min($items), max($items));
+            return [[$property['label'], $range, $query]];
+        }
+        foreach ($items as $value) {
             $shown = $value;
             if ($type === 'res') {
                 $item = ctype_digit($value) ? $this->read('items', (int) $value) : null;

@@ -56,4 +56,28 @@ class SiteSearchTest extends TestCase
         $html = $this->search('<script>x</script>', []);
         $this->assertStringNotContainsString('<script>', $html);
     }
+
+    /** With one catalogue the resources are listed there: here, how many and the way to them. */
+    public function testLeavesTheResourcesToTheCatalogue(): void
+    {
+        $catalogue = new class {
+            public function path(): string
+            {
+                return '/s/demo/rea';
+            }
+            public function url(array $query): string
+            {
+                return '/s/demo/rea?q=' . $query['fulltext_search'];
+            }
+        };
+        $html = (new Renderer(['Catalogue' => static fn () => $catalogue]))->render('omeka/site/index/search', [
+            'query' => 'agua',
+            'results' => ['items' => ['total' => 9, 'resources' => [new CatalogueItem(5, 'Ciclo del agua')]]],
+        ]);
+
+        $this->assertStringNotContainsString('Ciclo del agua', $html);
+        $this->assertStringContainsString('/s/demo/rea?q=agua', $html);
+        $this->assertStringContainsString('9 recursos', $html);
+        $this->assertStringNotContainsString('No hemos encontrado', $html);
+    }
 }

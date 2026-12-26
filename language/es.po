@@ -1313,3 +1313,12 @@ msgstr "recurso"
 #: view/search/search.phtml
 msgid "Filtros"
 msgstr "Filtros"
+
+#: view/search/search.phtml
+#, php-format
+msgid "Buscar «%s» en páginas y colecciones"
+msgstr "Buscar «%s» en páginas y colecciones"
+
+#: config/theme.ini
+msgid "Página única del catálogo"
+msgstr "Página única del catálogo"
