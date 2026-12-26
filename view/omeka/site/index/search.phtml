@@ -50,9 +50,14 @@ $this->plugin('PageMeta')($hasQuery ? sprintf($translate('Resultados para "%s"')
         <p><?php echo $escape($translate('Introduce un término de búsqueda.')); ?></p>
 
     <?php elseif (empty($results) || (!$itemList && empty($results['site_pages']['resources']) && empty($results['item_sets']['resources']))): ?>
-        <p><?php echo $escape($translate('No result found')); ?></p>
+        <?php echo $this->partial('common/no-results', ['text' => trim((string) $query)]); ?>
 
     <?php else: ?>
+
+        <?php echo $this->partial('common/word-forms', [
+            'text' => trim((string) $query),
+            'action' => $url('site/resource', ['controller' => 'item', 'action' => 'browse'], true),
+        ]); ?>
 
         <?php if ($itemList): ?>
             <ul class="resources resource-grid" data-disable-masonry="true">

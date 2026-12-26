@@ -1443,6 +1443,20 @@ Limiting the axes to two or three per REA still waits for OERManager TASK-086.
 
 ---
 
+## [2026-12-26] PROPOSED — The search says what it is doing and what to do next
+
+**Context:** The same evaluation found that the filters in force showed internal data («Educational Level es recurso con ID: 46277») and could not be removed; that the resource types of the advanced search were not those of the catalogue; that a search without results was a dead end; that «volcanes» and «volcán» find different things; and that on a phone all the facets come before the results.
+
+**Decision:** `ActiveFilters` names what the theme's own forms write and leaves the rest to Omeka. The types come from the vocabulary of the resource template, limited to those in use, plus the values outside it that older resources keep; they are matched whole, not by containing a word. `WordForms` offers the singular or the plural with its number of results instead of changing the search, because the index belongs to Omeka and AdvancedSearch. On small screens the facets fold behind a button. `RelatedResources` goes by subject and course, then subject, then theme, with three queries at most. `report_problem_target` is empty by default, so «Avisar de un problema» does not appear until somebody decides who answers.
+
+**Consequences:** While the catalogue holds literal types («infografía») beside the vocabulary («Materiales visuales: Infografías»), both show, under «Otros tipos» the first; cleaning them is a content task. `AccessibleMarkupTest` watches the faults visible in the source; contrast and keyboard still need a browser.
+
+**Not decided here:** one catalogue instead of two (`/item` and the AdvancedSearch page), and saved lists.
+
+**Agent:** orchestrator
+
+---
+
 ## Estado actual del proyecto
 
 | Aspecto | Estado |

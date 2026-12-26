@@ -22,6 +22,11 @@ class Blank implements \IteratorAggregate
         return 0;
     }
 
+    public function getTotalResults(): int
+    {
+        return 0;
+    }
+
     public function getIterator(): \Iterator
     {
         return new \EmptyIterator();

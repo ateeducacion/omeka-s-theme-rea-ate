@@ -187,15 +187,6 @@ $levelChips = [
     '1º Bachillerato', '2º Bachillerato',
     'FP Básica', 'FP Grado Medio', 'FP Grado Superior',
 ];
-$typeChips = [
-    ['v' => 'Vídeo',                    'i' => 'play_circle'],
-    ['v' => 'SCORM',                    'i' => 'interactive_space'],
-    ['v' => 'PDF',                      'i' => 'picture_as_pdf'],
-    ['v' => 'Texto',                    'i' => 'description'],
-    ['v' => 'Infografía',               'i' => 'image'],
-    ['v' => 'Situación de aprendizaje', 'i' => 'account_tree'],
-    ['v' => 'Objeto de aprendizaje',    'i' => 'school'],
-];
 $audienceChips = ['Alumnado', 'Docente', 'Familias', 'NEAE', 'Centros educativos'];
 
 // Pre-selected chip values per group (arrays for multi-select).
@@ -212,32 +203,72 @@ $durPropId  = $eduProps['lrmi:timeRequired'] ?? 0;
 $durationMin = $queryParam->text($query, 'dur_min');
 $durationMax = $queryParam->text($query, 'dur_max');
 
-// Query distinct integer values for this property via Omeka-S API.
-// Used by JS to build exact OR-eq conditions (Omeka doesn't support gte/lte on literals).
+// The values in use: durations, for the exact OR-eq conditions JS builds (Omeka doesn't
+// support gte/lte on literals), and resource types, for their buttons.
 $durValues = null; // null → JS falls back to multiples-of-5
-if ($durPropId) {
+$typePropId = $eduProps['lrmi:learningResourceType'] ?? 0;
+$usedTypes = [];
+$allTypesSeen = false;
+$_rows = [];
+foreach (array_filter([$durPropId, $typePropId]) as $_pid) {
+    $_rows[] = ['joiner' => 'or', 'property' => (int) $_pid, 'type' => 'ex'];
+}
+if ($_rows) {
     try {
-        $durItems = $this->api()->search('items', [
-            'property' => [['property' => (int) $durPropId, 'type' => 'ex']],
-            'site_id'  => $siteId,
-            'limit'    => 500,
-        ])->getContent();
+        $_response = $this->api()->search('items', ['property' => $_rows, 'site_id' => $siteId, 'limit' => 500]);
         $durValSet = [];
-        foreach ($durItems as $dItem) {
-            $dVal = $dItem->value('lrmi:timeRequired');
-            if ($dVal) {
-                $txt = trim($dVal->value());
-                if (ctype_digit($txt) && (int) $txt > 0) {
-                    $durValSet[(int) $txt] = true;
+        foreach ($_response->getContent() as $dItem) {
+            $txt = trim((string) $dItem->value('lrmi:timeRequired'));
+            if (ctype_digit($txt) && (int) $txt > 0) {
+                $durValSet[(int) $txt] = true;
+            }
+            foreach ($dItem->value('lrmi:learningResourceType', ['all' => true]) ?: [] as $_v) {
+                $_type = trim((string) $_v->value());
+                if ($_type !== '' && !$_v->valueResource()) {
+                    $usedTypes[$_type] = true;
                 }
             }
         }
-        ksort($durValSet);
-        $durValues = array_keys($durValSet);
+        $allTypesSeen = $_response->getTotalResults() <= 500;
+        if ($durPropId) {
+            ksort($durValSet);
+            $durValues = array_keys($durValSet);
+        }
     } catch (\Throwable $e) {
         $durValues = null;
     }
 }
+
+// Resource types: the vocabulary of the resource template, in its order and by family
+// («Contenidos multimedia: Vídeos (…)»), then the values from outside it that older
+// resources keep. Only types in use, so no button leads to an empty page.
+$_vocabulary = [];
+if ($typePropId) {
+    try {
+        foreach ($this->api()->search('resource_templates')->getContent() as $_template) {
+            $_tp = $_template->resourceTemplateProperty($typePropId);
+            foreach ($_tp ? $_tp->dataTypes() : [] as $_dt) {
+                $_id = str_starts_with((string) $_dt, 'customvocab:') ? (int) substr((string) $_dt, 12) : 0;
+                foreach ($_id ? $this->api()->read('custom_vocabs', $_id)->getContent()->listTerms() ?? [] : [] as $_term) {
+                    $_vocabulary[$_term] = true;
+                }
+            }
+        }
+    } catch (\Throwable $e) {
+        $_vocabulary = [];
+    }
+}
+$typeFamilies = [];
+foreach ($allTypesSeen ? array_intersect_key($_vocabulary, $usedTypes) : $_vocabulary as $_term => $_) {
+    $_parts = explode(': ', $_term, 2);
+    $typeFamilies[isset($_parts[1]) ? $_parts[0] : ''][$_term] = trim(preg_replace('/\s*\([^)]*\)\s*$/u', '', end($_parts)));
+}
+$_others = array_keys(array_diff_key($usedTypes, $_vocabulary));
+natcasesort($_others);
+foreach ($_others as $_term) {
+    $typeFamilies[$_vocabulary ? $translate('Otros tipos') : ''][$_term] = mb_strtoupper(mb_substr($_term, 0, 1)) . mb_substr($_term, 1);
+}
+unset($_rows, $_pid, $_response, $_v, $_type, $_vocabulary, $_template, $_tp, $_dt, $_id, $_term, $_, $_parts, $_others);
 
 // Subject options for dropdown.
 $subjectOptions = [
@@ -251,16 +282,18 @@ $subjectOptions = [
 
 $sortBy    = $queryParam->text($query, 'sort_by');
 $sortOrder = $queryParam->text($query, 'sort_order', 'desc');
+
+$this->plugin('PageMeta')($translate('Advanced search'));
 ?>
 
 <?php /* ── Page header ─────────────────────────────────────────────── */ ?>
 <div class="bs-page-header">
     <div class="bs-page-header__left">
         <p class="bs-page-header__eyebrow"><?php echo $translate('Recursos educativos'); ?></p>
-        <h2 class="bs-page-header__title">
+        <h1 class="bs-page-header__title">
             <?php echo $translate('Búsqueda avanzada de'); ?>
             <em><?php echo $translate('recursos educativos'); ?></em>
-        </h2>
+        </h1>
     </div>
     <?php if ($totalResources !== null): ?>
     <span class="bs-page-header__count">
@@ -375,26 +408,30 @@ $sortOrder = $queryParam->text($query, 'sort_order', 'desc');
         <?php endif; ?>
 
         <?php /* Type chips — multi-select */ ?>
-        <?php if (isset($eduProps['lrmi:learningResourceType'])): ?>
+        <?php if ($typeFamilies): ?>
         <div class="bs-filter-row">
             <div class="bs-filter-row__label">
                 <?php echo $translate('Tipo de recurso'); ?>
                 <small><?php echo $translate('Uno o varios'); ?></small>
             </div>
             <div class="bs-filter-row__control">
-                <div class="bs-chip-group"
+                <div class="bs-chip-group bs-chip-group--staged"
                      data-prop-id="<?php echo $escape((string) $eduProps['lrmi:learningResourceType']); ?>"
-                     data-prop-type="in">
-                    <?php foreach ($typeChips as $tc): ?>
+                     data-prop-type="list">
+                    <?php foreach ($typeFamilies as $family => $types): ?>
+                    <?php if ($family !== ''): ?>
+                    <span class="bs-chip-group__stage"><?php echo $escape($family); ?></span>
+                    <?php endif; ?>
+                    <?php foreach ($types as $type => $typeLabel):
+                        $isSel = in_array((string) $type, $typeVals, true); ?>
                     <button type="button"
-                            class="bs-chip bs-type-chip<?php echo in_array($tc['v'], $typeVals, true) ? ' selected' : ''; ?>"
-                            aria-pressed="<?php echo in_array($tc['v'], $typeVals, true) ? 'true' : 'false'; ?>"
-                            data-value="<?php echo $escape($tc['v']); ?>">
-                        <span class="bs-type-chip__icon">
-                            <span class="material-symbols-outlined" aria-hidden="true"><?php echo $escape($tc['i']); ?></span>
-                        </span>
-                        <?php echo $escape($tc['v']); ?>
+                            class="bs-chip<?php echo $isSel ? ' selected' : ''; ?>"
+                            aria-pressed="<?php echo $isSel ? 'true' : 'false'; ?>"
+                            data-value="<?php echo $escape((string) $type); ?>"
+                            title="<?php echo $escape((string) $type); ?>">
+                        <?php echo $escape($typeLabel); ?>
                     </button>
+                    <?php endforeach; ?>
                     <?php endforeach; ?>
                 </div>
             </div>
