@@ -47,14 +47,17 @@ class MediaMarkup extends AbstractHelper
     }
 
     /**
-     * The title of a package, or the resource's when it only has the name of its stored
-     * file («4ec977c4….elpx»).
+     * The title of a package, or the resource's when it has none: Omeka then gives the
+     * source, which is the name of the stored file («4ec977c4….elpx») or the address it
+     * was imported from.
      */
     public function title($media, string $resourceTitle): string
     {
         $title = trim((string) $media->displayTitle());
 
-        return $title === '' || preg_match('/^[0-9a-f]{16,}(\.\w+)?$/i', $title) ? $resourceTitle : $title;
+        return $title === '' || preg_match('~^(https?://.*|[0-9a-f]{16,}(\.\w+)?)$~i', $title)
+            ? $resourceTitle
+            : $title;
     }
 
     private function exeLearning(string $html, string $title, ?string $downloadName): string

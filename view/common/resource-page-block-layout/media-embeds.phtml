@@ -58,7 +58,7 @@ $resourceTitle = (string) $resource->displayTitle();
 // several files apart.
 $downloadNameOf = fn ($media): ?string => $this->plugin('DownloadName')(
     $resourceTitle,
-    count($resourceMedia) > 1 ? (string) $media->displayTitle() : null,
+    count($resourceMedia) > 1 ? $mediaMarkup->title($media, $resourceTitle) : null,
     $media->extension()
 );
 ?>
