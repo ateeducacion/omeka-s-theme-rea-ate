@@ -302,7 +302,7 @@
                 }
 
                 .count {
-                    color: $color__gray-58;
+                    color: var(--ate-text-muted);
                     font-size: 0.78rem;
                     font-weight: 400;
                     font-variant-numeric: tabular-nums;

@@ -1150,3 +1150,74 @@ msgstr "Saberes básicos"
 #. Not in the theme sources: module templates or dynamic labels use it.
 msgid "Refine search"
 msgstr "Buscar en los resultados"
+
+#: view/common/item-credits.phtml
+msgid "Credits"
+msgstr "Créditos"
+
+#: view/common/item-credits.phtml
+msgid "Authorship"
+msgstr "Autoría"
+
+#: view/common/item-credits.phtml
+msgid "Rights holder"
+msgstr "Titular de los derechos"
+
+#: view/common/item-credits.phtml
+msgid "Published by"
+msgstr "Publicado por"
+
+#: view/common/item-credits.phtml
+msgid "Copy citation"
+msgstr "Copiar cita"
+
+#: view/common/item-credits.phtml
+msgid "Citation copied"
+msgstr "Cita copiada"
+
+#: helper/ResourceCredits.php
+#, php-format
+msgid "Licence: %s"
+msgstr "Licencia: %s"
+
+#: helper/ResourceCredits.php
+#, php-format
+msgid "Licence: %1$s (%2$s)"
+msgstr "Licencia: %1$s (%2$s)"
+
+#: helper/AddedDate.php
+#, php-format
+msgid "Added on %s"
+msgstr "Añadido el %s"
+
+#: helper/MediaMarkup.php
+msgid "Open in a new tab"
+msgstr "Abrir en una pestaña nueva"
+
+#: helper/MediaMarkup.php
+msgid "Launch SCORM Package in new window"
+msgstr "Abrir el recurso SCORM en una ventana nueva"
+
+#: helper/MediaMarkup.php
+msgid "Download original SCORM package file"
+msgstr "Descargar el paquete SCORM original"
+
+#: helper/MediaMarkup.php
+msgid "Launch SCORM Package"
+msgstr "Abrir el recurso"
+
+#: helper/MediaMarkup.php
+msgid "Download Package"
+msgstr "Descargar el paquete"
+
+#: helper/MediaMarkup.php
+msgid "SCORM Version:"
+msgstr "Versión de SCORM:"
+
+#: helper/MediaMarkup.php
+msgid "File Size:"
+msgstr "Tamaño del archivo:"
+
+#: helper/MediaMarkup.php
+msgid "Type:"
+msgstr "Tipo:"

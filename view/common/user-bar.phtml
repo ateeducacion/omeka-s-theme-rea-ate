@@ -7,8 +7,8 @@ if ($user):
     $url = $urlHelper('admin');
 ?>
 <div id="user-bar" class="main-header__user-bar">
-    <a href="<?php echo $escapeAttr($url); ?>" class="user-account-link" title="<?php echo $translate('Admin Panel'); ?>">
-        <span class="material-symbols-outlined user-bar__icon">account_circle</span>
+    <a href="<?php echo $escapeAttr($url); ?>" class="user-account-link" title="<?php echo $translate('Admin Panel'); ?>" aria-label="<?php echo $escapeAttr($translate('Admin Panel')); ?>">
+        <span class="material-symbols-outlined user-bar__icon" aria-hidden="true">account_circle</span>
     </a>
     <div class="user-bar__info">
         <span class="user-bar__name"><?php echo $hyperlink($user->getName(), $url); ?></span>
@@ -18,8 +18,8 @@ if ($user):
 
 <?php else: ?>
 <div id="user-bar" class="main-header__user-bar">
-    <a href="<?php echo $escapeAttr($this->url('login')); ?>" class="user-account-link" title="<?php echo $translate('Login'); ?>">
-        <span class="material-symbols-outlined user-bar__icon">login</span>
+    <a href="<?php echo $escapeAttr($this->url('login')); ?>" class="user-account-link" title="<?php echo $translate('Login'); ?>" aria-label="<?php echo $escapeAttr($translate('Login')); ?>">
+        <span class="material-symbols-outlined user-bar__icon" aria-hidden="true">login</span>
     </a>
     <div class="user-bar__info">
         <a href="<?php echo $escapeAttr($this->url('login')); ?>" class="button user-bar__logout"><?php echo $translate('Login'); ?></a>

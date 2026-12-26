@@ -10,13 +10,9 @@
     .user-account-link {
         line-height: 0;
 
-        .material-symbols-outlined {
-            transition: font-variation-settings 0.2s ease;
-        }
-
         &:hover .material-symbols-outlined,
         &:focus .material-symbols-outlined {
-            font-variation-settings: 'FILL' 1;
+            color: var(--ate-color-brand-blue-mid);
         }
     }
 
