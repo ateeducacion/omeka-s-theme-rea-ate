@@ -502,3 +502,28 @@
         buildFilterChips();
     }
 })();
+
+// Small screens: the facets fold behind a button, so the results come first. Without
+// JavaScript the button stays hidden and the facets open.
+(function () {
+    function initFacetsToggle() {
+        var button = document.querySelector('.facets-toggle');
+        var wrapper = button && button.closest('.search-results-wrapper');
+        if (!wrapper) return;
+
+        var applied = wrapper.querySelectorAll('.search-facets input[type="checkbox"]:checked').length;
+        button.querySelector('.facets-toggle__count').textContent = applied ? '(' + applied + ')' : '';
+        wrapper.classList.add('has-facets-toggle');
+        button.hidden = false;
+        button.addEventListener('click', function () {
+            var open = wrapper.classList.toggle('facets-open');
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFacetsToggle);
+    } else {
+        initFacetsToggle();
+    }
+})();

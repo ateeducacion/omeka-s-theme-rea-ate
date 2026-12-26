@@ -131,11 +131,28 @@
             min-width: 0;
         }
 
+        > .facets-toggle {
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
         @media (max-width: $lg) {
             > aside.search-facets {
                 flex: 0 0 100%;
                 max-width: 100%;
             }
+
+            &.has-facets-toggle > .facets-toggle {
+                display: inline-flex;
+                flex: 0 0 auto;
+                order: -2; // the facets have -1 in _regions.scss
+            }
+
+            // Alone on its line, whatever the width of the button.
+            > #search-results { flex-basis: 100%; }
+
+            &.has-facets-toggle:not(.facets-open) > aside.search-facets { display: none; }
         }
     }
 
@@ -757,3 +774,36 @@
     from { opacity: 0; transform: scale(.85); }
     to   { opacity: 1; transform: scale(1); }
 }
+
+// ---- «Ver más» of a facet ----
+// The module clears the button's background and the theme's text colour is white.
+#search-facets .facet-see-more-or-less {
+    color: var(--ate-color-brand-blue-dark);
+    text-decoration: underline;
+}
+
+// ---- Nothing found, and other forms of the word ----
+.no-results {
+    margin: 0 0 24px;
+    padding: 20px 24px;
+    border: 1px solid var(--ate-hairline);
+    border-radius: var(--ate-radius-lg);
+    background: var(--ate-surface-soft);
+
+    &__title {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    &__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+}
+
+.word-forms { margin: 0 0 16px; }

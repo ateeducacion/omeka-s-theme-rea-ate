@@ -192,11 +192,26 @@ if ($showMapView) {
     }
 
     $this->htmlElement('body')->appendAttribute('class', 'search-page resource browse');
+    if (!$isPartial) {
+        // Inside a site page, the page already names itself.
+        $this->plugin('PageMeta')($mainTitle);
+    }
     ?>
+    <?php // The page title is hidden to give the results the space: screen readers still need one. ?>
+    <h1 class="screen-reader-text"><?= $escape($mainTitle) ?></h1>
 
 <?php endif; ?>
 
 <div class="search-results-wrapper">
+
+    <?php // Small screens: the facets fold behind this button (advanced-search-list.js), hidden without JavaScript. ?>
+    <?php if ($displayFacets !== 'none'): ?>
+    <button type="button" class="button facets-toggle" aria-expanded="false" aria-controls="search-facets" hidden>
+        <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+        <?= $escape($translate('Filtros')) ?>
+        <span class="facets-toggle__count"></span>
+    </button>
+    <?php endif; ?>
 
     <?php if ($displayFacets === 'before'): ?>
     <aside class="search-facets">
@@ -265,7 +280,20 @@ if ($showMapView) {
                 <?= $searchConfig->renderSearchFilters($query, ['template' => 'common/search-filters-links']) ?>
             </div>
             <?php endif; ?>
-            <?= $translate('The query returned no results') ?>
+            <?php
+            // Without the filters but with the text, which is not one of them.
+            $sent = array_filter($this->params()->fromQuery(), static fn ($value): bool => $value !== '' && $value !== []);
+            $sentText = array_intersect_key($sent, ['q' => true, 'fulltext_search' => true]);
+            $sentFilters = array_diff_key($sent, $sentText, array_flip([
+                'page', 'per_page', 'limit', 'offset', 'sort', 'sort_by', 'sort_order', 'view', 'submit', 'csrf',
+            ]));
+            ?>
+            <?= $partial('common/no-results', [
+                'text' => trim((string) $query->getQuery()),
+                'clearUrl' => $sentFilters
+                    ? strtok((string) $this->serverUrl(true), '?') . ($sentText ? '?' . http_build_query($sentText) : '')
+                    : null,
+            ]) ?>
             <?php endif; ?>
         </div>
 

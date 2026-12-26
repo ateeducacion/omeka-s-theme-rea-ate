@@ -47,7 +47,7 @@ class SiteSearchTest extends TestCase
 
     public function testSaysWhenThereIsNothingToShow(): void
     {
-        $this->assertStringContainsString('No result found', $this->search('agua', []));
+        $this->assertStringContainsString('No hemos encontrado recursos', $this->search('agua', []));
         $this->assertStringContainsString('Introduce un término de búsqueda.', $this->search(' ', []));
     }
 
