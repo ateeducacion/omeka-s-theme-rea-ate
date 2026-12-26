@@ -44,12 +44,6 @@ class Renderer
             'assetUrl' => static fn (string $file): string => '/asset/' . $file,
             'url' => static fn (?string $route = null, ...$args): string
                 => $route === 'admin' ? '/admin' : '/s/demo/item',
-            'currentSite' => static fn (): Blank => new class extends Blank {
-                public function id(): int
-                {
-                    return 1;
-                }
-            },
             'thumbnail' => static fn (): string => '',
             'hyperlink' => static fn (string $text, string $url): string
                 => '<a href="' . $escape($url) . '">' . $escape($text) . '</a>',

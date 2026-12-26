@@ -64,13 +64,13 @@ if (isset($query['view'])) {
 // item set) and passed the total to the paginator: reuse it instead of a second
 // search, which without a limit hydrated every matching item.
 $totalResults = $this->pagination()->getPaginator()->getTotalCount();
+$activeFilters = $this->searchFilters();
 
 $searchAction = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: $this->url(
     'site/resource',
     ['site-slug' => $site->slug(), 'controller' => 'item', 'action' => 'browse'],
     true
 );
-$activeFilters = $this->plugin('ActiveFilters')($this->params()->fromQuery(), $searchAction);
 $fulltextSearch = $this->plugin('QueryParam')->text($query, 'fulltext_search');
 $sortSelector = $this->browse()->renderSortSelector('items');
 
@@ -135,10 +135,9 @@ $this->plugin('PageMeta')(
         </div>
     </header>
 
-    <?php $activeFiltersHtml = trim($this->partial('common/active-filters', $activeFilters)); ?>
-    <?php if ($activeFiltersHtml !== ''): ?>
+    <?php if ($activeFilters): ?>
         <div class="resource-browse-filters">
-            <?php echo $activeFiltersHtml; ?>
+            <?php echo $activeFilters; ?>
         </div>
     <?php endif; ?>
 
@@ -165,7 +164,7 @@ $this->plugin('PageMeta')(
         <div class="resource-browse-toolbar__secondary">
             <div class="resource-browse-toolbar__count">
                 <strong><?php echo (int) $totalResults; ?></strong>
-                <?php echo $escape($translate((int) $totalResults === 1 ? 'recurso' : 'recursos')); ?>
+                <?php echo $escape($translate('recursos')); ?>
             </div>
 
             <?php if (strpos($layoutSetting, 'toggle') !== false): ?>
@@ -192,15 +191,6 @@ $this->plugin('PageMeta')(
             <?php endif; ?>
         </div>
     </div>
-
-    <?php if (!$totalResults): ?>
-        <?php echo $this->partial('common/no-results', [
-            'text' => $fulltextSearch,
-            'clearUrl' => $activeFiltersHtml !== '' ? $activeFilters['clearUrl'] : null,
-        ]); ?>
-    <?php elseif ($fulltextSearch !== ''): ?>
-        <?php echo $this->partial('common/word-forms', ['text' => $fulltextSearch, 'action' => $searchAction]); ?>
-    <?php endif; ?>
 
     <?php $this->trigger('view.browse.before'); ?>
 
