@@ -30,7 +30,9 @@ class AddedDate extends AbstractHelper
             $view->plugin('escapeHtmlAttr')($class),
             $date->format('Y-m-d'),
             $view->plugin('escapeHtml')(
-                sprintf($view->plugin('translate')('Added on %s'), $view->plugin('i18n')->dateFormat($date))
+                // Figures and not the name of the month: PHP writes it in English when the server
+                // lacks the ICU data of the language, as in the Alpine images.
+                sprintf($view->plugin('translate')('Added on %s'), $date->format('d/m/Y'))
             )
         );
     }
