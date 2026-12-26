@@ -76,5 +76,8 @@ class MediaMarkupTest extends TestCase
         $this->assertSame('Robot', $markup->title($this->media('', '', $hash), 'Robot'));
         $this->assertSame('Robot', $markup->title($this->media('', ''), 'Robot'));
         $this->assertSame('Guía', $markup->title($this->media('', '', 'Guía'), 'Robot'));
+        // Without a title, Omeka gives the source: the address of an imported package.
+        $url = 'https://example.org/files/original/' . $hash;
+        $this->assertSame('Robot', $markup->title($this->media('', '', $url), 'Robot'));
     }
 }
