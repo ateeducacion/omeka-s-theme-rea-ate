@@ -113,7 +113,7 @@ $sidebar-row-media: 40px;
     }
 
     &__meta {
-        font-size: 12.5px;
+        font-size: $font__sm-size;
         font-weight: 400;
         line-height: 1.35;
         color: var(--ate-text-muted);
@@ -257,7 +257,7 @@ $sidebar-row-media: 40px;
 
     // Visible label for terms without an icon of their own (fallback «info»).
     &__name {
-        font-size: 12.5px;
+        font-size: $font__sm-size;
         line-height: 1.35;
         color: var(--ate-text-muted);
     }

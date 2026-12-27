@@ -57,7 +57,7 @@
 }
 
 .item-set-browse-header__count {
-  font-size: 12px;
+  font-size: $font__sm-size;
   font-weight: 500;
   color: var(--ate-text-muted);
   padding: 4px 14px;
@@ -86,7 +86,7 @@
 }
 
 .collection-filter-bar__label {
-  font-size: 11px;
+  font-size: $font__sm-size;
   font-weight: 500;
   letter-spacing: 0.4px;
   text-transform: uppercase;
@@ -157,7 +157,7 @@
   background: none;
   border: none;
   font-family: inherit;
-  font-size: 12px;
+  font-size: $font__sm-size;
   font-weight: 700;
   letter-spacing: 0.4px;
   color: var(--ate-text-muted);
@@ -303,7 +303,7 @@
   align-items: center;
   background: var(--ate-color-brand-yellow);
   color: var(--ate-text-on-yellow);
-  font-size: 11px;
+  font-size: $font__sm-size;
   font-weight: 800;
   letter-spacing: 0.6px;
   text-transform: uppercase;
