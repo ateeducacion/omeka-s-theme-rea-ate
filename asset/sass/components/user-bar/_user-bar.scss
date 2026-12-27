@@ -37,7 +37,7 @@
     }
 
     .user-bar__logout {
-        font-size: 0.6rem;
+        font-size: $font__sm-size;
         padding: 2px 4px;
         text-decoration: none;
         background-color: var(--primary);

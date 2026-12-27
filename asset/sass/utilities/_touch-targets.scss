@@ -1,0 +1,62 @@
+// DESIGN.md asks for 44x44px controls. On a small screen the finger needs them; on a
+// larger one the controls keep the size of their component. Links inside a sentence and
+// titles are exempt (WCAG 2.5.8).
+$touch-target: 44px;
+
+@media (max-width: $md) {
+    .sorting select,
+    .sorting button,
+    .search-sort select,
+    .resource-browse-toolbar__search input,
+    .resource-browse-toolbar__search button,
+    .pagination input.page-input-top,
+    .pagination input.gotopage-btn,
+    .pager-wrapper input.page-input-top,
+    .pager-wrapper input.gotopage-btn,
+    .save-to-list,
+    .filter-chip,
+    .chips-clear-all,
+    .property__toggle,
+    .bs-hero-search__input,
+    .bs-hero-search__submit,
+    .bs-more-toggle,
+    .item-credits__copy,
+    .curriculum-card__toggle,
+    .exelearning-toolbar .exelearning-fullscreen-btn,
+    .exelearning-toolbar .exelearning-open-tab-btn,
+    .exelearning-download__primary,
+    .exelearning-download__toggle {
+        min-height: $touch-target;
+    }
+
+    a.item-set-pill,
+    a.curriculum-anchor__level,
+    a.curriculum-card__level,
+    a.curriculum-card__code {
+        display: inline-flex;
+        align-items: center;
+        min-height: $touch-target;
+    }
+
+    .pagination .pager-wrapper .prev,
+    .pagination .pager-wrapper .next,
+    .pager-wrapper .prev,
+    .pager-wrapper .next,
+    a.curriculum-card__code {
+        justify-content: center;
+        min-width: $touch-target;
+        min-height: $touch-target;
+    }
+
+    // The «+» stays small next to its link; only the area that takes the tap grows, and
+    // away from the link.
+    .resource-link-info__btn {
+        position: relative;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -11px -20px -11px 0;
+        }
+    }
+}

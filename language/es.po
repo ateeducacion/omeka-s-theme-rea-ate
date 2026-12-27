@@ -1406,3 +1406,11 @@ msgstr "Sin resultados para «%s»"
 #: view/search/sort-selector.phtml
 msgid "Ordenar"
 msgstr "Ordenar"
+
+#: view/layout/layout.phtml
+msgid "Mostrar la descripción"
+msgstr "Mostrar la descripción"
+
+#: view/layout/layout.phtml
+msgid "No se ha podido cargar la descripción."
+msgstr "No se ha podido cargar la descripción."

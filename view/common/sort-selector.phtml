@@ -1,0 +1,27 @@
+<?php
+/**
+ * Override of the core template (Omeka S 4.2): it prints the names of the orders without
+ * translating them, so «Relevance» stayed in English in a full-text search.
+ *
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var array $sortConfig [sort_by => untranslated label]
+ * @var string|null $sortByQuery
+ * @var string|null $sortOrderQuery
+ */
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+?>
+<form class="sorting" action="">
+    <?php echo $this->queryToHiddenInputs(['sort_by', 'sort_order', 'sort_by_default', 'sort_order_default']); ?>
+    <select name="sort_by" aria-label="<?php echo $escapeAttr($translate('Sort by')); ?>">
+    <?php foreach ($sortConfig as $sortBy => $label): ?>
+        <option value="<?php echo $escapeAttr($sortBy); ?>"<?php echo ($sortByQuery === $sortBy) ? ' selected' : ''; ?>><?php echo $escape($translate($label)); ?></option>
+    <?php endforeach; ?>
+    </select>
+    <select name="sort_order" aria-label="<?php echo $escapeAttr($translate('Sort order')); ?>">
+        <option value="asc"<?php echo ($sortOrderQuery === 'asc') ? ' selected' : ''; ?>><?php echo $escape($translate('Ascending')); ?></option>
+        <option value="desc"<?php echo ($sortOrderQuery === 'desc') ? ' selected' : ''; ?>><?php echo $escape($translate('Descending')); ?></option>
+    </select>
+    <button type="submit"><?php echo $escape($translate('Sort')); ?></button>
+</form>

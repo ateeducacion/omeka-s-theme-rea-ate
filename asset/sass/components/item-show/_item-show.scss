@@ -19,7 +19,7 @@ body.item.resource.show {
         background-color: transparent !important;
         border-bottom: 1px solid var(--ate-hairline-soft);
         border-radius: 0 !important;
-        font-size: 12px !important;
+        font-size: $font__sm-size !important;
         text-transform: none !important;
         width: 100% !important;
 
@@ -109,7 +109,7 @@ body.item.resource.show {
         background: var(--ate-color-brand-blue-mid);
         color: var(--ate-text-on-dark);
         border-radius: var(--ate-radius-pill);
-        font-size: 11px;
+        font-size: $font__sm-size;
         font-weight: 700;
         letter-spacing: 0.4px;
         padding: 3px 10px;
@@ -120,7 +120,7 @@ body.item.resource.show {
     }
 
     .days-ago-tag {
-        font-size: 11px;
+        font-size: $font__sm-size;
         font-weight: 600;
         color: #4a5568; // #6B7280 (muted) only reaches 4.0:1 on surface-soft; #4a5568 → 7.1:1 ✓ WCAG AA
         background: var(--ate-surface-soft);
@@ -314,7 +314,7 @@ body.item.resource.show {
                 border-radius: 0 var(--ate-radius-pill) var(--ate-radius-pill) 0;
                 background: transparent;
                 color: var(--ate-color-brand-blue-mid);
-                font-size: 11px;
+                font-size: $font__sm-size;
                 font-weight: 700;
                 cursor: pointer;
                 transition: background 0.15s, color 0.15s;
@@ -368,7 +368,7 @@ body.item.resource.show {
     // ── Section labels ──────────────────────────────────────
     .item-media-label,
     .item-metadata-label {
-        font-size: 11px;
+        font-size: $font__sm-size;
         font-weight: 700;
         letter-spacing: 1.8px;
         text-transform: uppercase;
@@ -392,7 +392,7 @@ body.item.resource.show {
         margin-top: 1.25rem;
 
         dt {
-            font-size: 11px;
+            font-size: $font__sm-size;
             font-weight: 700;
             letter-spacing: 1.2px;
             text-transform: uppercase;
@@ -407,7 +407,7 @@ body.item.resource.show {
             background: var(--ate-color-brand-blue-mid);
             color: var(--ate-text-on-dark);
             border-radius: var(--ate-radius-pill);
-            font-size: 11px;
+            font-size: $font__sm-size;
             font-weight: 700;
             margin: 0 6px 6px 0;
             padding: 3px 12px;
@@ -438,7 +438,7 @@ body.item.resource.show {
 .item-credits {
     &__title {
         margin: 0 0 8px;
-        font-size: 10px;
+        font-size: $font__sm-size;
         font-weight: 700;
         letter-spacing: 1.4px;
         text-transform: uppercase;
@@ -453,7 +453,7 @@ body.item.resource.show {
         > div + div { margin-top: 10px; }
 
         dt {
-            font-size: 12.5px;
+            font-size: $font__sm-size;
             font-weight: 400;
             color: var(--ate-text-muted);
         }
@@ -495,7 +495,7 @@ body.item.resource.show {
 .item-license {
     &__title {
         margin: 0 0 8px;
-        font-size: 10px;
+        font-size: $font__sm-size;
         font-weight: 700;
         letter-spacing: 1.4px;
         text-transform: uppercase;

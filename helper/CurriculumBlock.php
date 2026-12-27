@@ -54,6 +54,9 @@ class CurriculumBlock extends AbstractHelper
         $properties = [];
         foreach ($view->plugin('SettingLines')((string) $setting) as $term) {
             $values = $anchor::inLang($all[$term]['values'] ?? [], $lang);
+            if ($term === 'dcterms:rights') {
+                $values = $this->withoutRepeatedLicense($resource, $values);
+            }
             if ($values) {
                 $properties[$term] = [
                     'label' => $terms->label($term) ?? $view->translate($all[$term]['property']->label()),
@@ -63,6 +66,43 @@ class CurriculumBlock extends AbstractHelper
         }
 
         return $properties;
+    }
+
+    /**
+     * Rights that only name again the Creative Commons licence of dcterms:license, which
+     * the item page already shows with its badge. A different licence or any other text
+     * stays, and so does everything when the resource has no licence with a badge.
+     */
+    private function withoutRepeatedLicense($resource, array $values): array
+    {
+        $license = $resource->value('dcterms:license');
+        $badge = $license ? $this->getView()->plugin('LicenseBadge')($license->uri()) : null;
+        if (!$badge) {
+            return $values;
+        }
+        $shown = self::licenseConditions($badge['label']);
+
+        return array_values(array_filter(
+            $values,
+            static fn ($value): bool => self::licenseConditions((string) $value) !== $shown
+        ));
+    }
+
+    /** Conditions («by», «nc», «nd», «sa», «zero») a short licence name states, null if it is not one. */
+    private static function licenseConditions(string $name): ?array
+    {
+        if (!preg_match('/^\s*(creative commons|cc[ -]?by|cc[ -]?0)\b[\w\s:.,()\/-]{0,80}$/iu', $name)) {
+            return null;
+        }
+        $words = [
+            'by' => '\bby\b|attribution|atribuci[oó]n|reconocimiento',
+            'nc' => '\bnc\b|non-?\s?commercial|no\s?comercial',
+            'nd' => '\bnd\b|no-?\s?deriv|sin\s?(obra\s?)?deriv',
+            'sa' => '\bsa\b|share-?\s?alike|compartir\s?igual',
+            'zero' => '\bcc[ -]?0\b|\bzero\b',
+        ];
+
+        return array_keys(array_filter($words, static fn (string $w): bool => (bool) preg_match("/$w/iu", $name)));
     }
 
     /**

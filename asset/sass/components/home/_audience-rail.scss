@@ -149,7 +149,7 @@
 }
 
 .audience-card__eyebrow {
-    font-size: 12px;
+    font-size: $font__sm-size;
     font-weight: 700;
     letter-spacing: 1.2px;
     text-transform: uppercase;
@@ -177,7 +177,7 @@
     width: fit-content;
     padding: 8px 14px;
     border-radius: var(--ate-radius-pill);
-    font-size: 12px;
+    font-size: $font__sm-size;
     font-weight: 700;
     letter-spacing: 0.4px;
 }
