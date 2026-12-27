@@ -1400,6 +1400,10 @@ msgstr ""
 msgid "Ordenar"
 msgstr ""
 
+#: view/common/block-template/home-hero.phtml
+msgid "Buscar por título o tema"
+msgstr ""
+
 #: view/layout/layout.phtml
 msgid "Mostrar la descripción"
 msgstr ""

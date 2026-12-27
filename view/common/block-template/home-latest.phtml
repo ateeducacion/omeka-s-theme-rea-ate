@@ -1,0 +1,53 @@
+<?php
+/**
+ * «Browse preview» block «Portada: recursos en tarjetas». Which resources, how many,
+ * the heading and the text of the link are the options of the block.
+ */
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+
+if (!$this->resources) {
+    return;
+}
+$allUrl = $this->url(
+    'site/resource',
+    ['controller' => $this->resourceType, 'action' => 'browse'],
+    ['query' => $this->query],
+    true
+);
+$showBody = in_array('resource-body', $this->components);
+?>
+<section class="home-latest">
+    <?php if ($this->heading || $this->linkText): ?>
+        <div class="home-latest__header">
+            <?php if ($this->heading): ?>
+                <h2 class="home-title"><?php echo $escape($this->heading); ?></h2>
+            <?php endif; ?>
+            <?php if ($this->linkText): ?>
+                <a class="home-latest__all" href="<?php echo $escapeAttr($allUrl); ?>"><?php echo $escape($this->linkText); ?></a>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
+    <ul class="home-latest__grid">
+        <?php foreach ($this->resources as $resource):
+            $thumbnail = $resource->thumbnailDisplayUrl('large');
+            $description = $showBody ? trim(strip_tags((string) $resource->displayDescription())) : '';
+            ?>
+            <li class="home-latest__card">
+                <div class="home-latest__thumbnail">
+                    <?php if ($thumbnail): ?>
+                        <img src="<?php echo $escapeAttr($thumbnail); ?>" alt="" loading="lazy">
+                    <?php else: ?>
+                        <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+                    <?php endif; ?>
+                </div>
+                <h3 class="home-latest__title"><a href="<?php echo $escapeAttr($resource->siteUrl()); ?>"><?php echo $escape($resource->displayTitle()); ?></a></h3>
+                <?php echo $this->partial('common/rea-seal', ['resource' => $resource, 'class' => 'rea-seal--card']); ?>
+                <?php if ($description !== ''): ?>
+                    <p class="home-latest__description"><?php echo $escape($description); ?></p>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</section>

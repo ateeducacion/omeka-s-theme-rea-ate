@@ -103,7 +103,11 @@ npm ci
 
 ### Home
 
-- Rail de audiencias (Profesorado / Alumnado / Familias) con URLs configurables desde el panel de tema
+- **Portada con bloques** (ver [Portada](#portada)): plantilla de página «Portada» y plantillas de
+  bloque para la cabecera con buscador, las cifras, las tarjetas y los recursos recientes. El
+  contenido se cambia desde el editor de páginas, sin HTML a mano ni desactivar el purificador
+- Sin esa plantilla, rail de audiencias (Profesorado / Alumnado / Familias) con URLs configurables
+  desde el panel de tema
 
 ### Identidad visual
 
@@ -111,6 +115,41 @@ npm ci
 - Sistema de tokens CSS `--ate-*` aplicados desde `layout.phtml`
 - Fuentes Inter y Material Symbols servidas por el propio tema (`asset/fonts/`), sin peticiones a Google
 - Barra de logos institucionales configurable (hasta 8 logos con enlace opcional)
+
+---
+
+## Portada
+
+La portada es una página normal del sitio: su contenido está en bloques de Omeka S y su diseño, en el
+tema.
+
+| Quién | Qué cambia | Dónde | Permiso en el sitio |
+|-------|------------|-------|---------------------|
+| Equipo de contenidos | Textos, enlaces, recursos que se muestran y orden de los bloques | Sitio → Páginas → la portada | Editor |
+| Servicios web | Colores y logos | Sitio → Tema → Ajustes | Administrador |
+| Servicios web | Diseño: plantillas y estilos | Este repositorio (`view/common/block-template/home-*`, `asset/sass/components/home/`) | — |
+
+### Montarla
+
+1. Crea una página y, con el engranaje *Configurar diseño*, elige la plantilla **Portada**.
+2. Añade los bloques de la tabla y, con el engranaje de cada uno, elige su plantilla.
+3. En la navegación del sitio, elígela como página de inicio.
+
+| Bloque | Plantilla | Qué se escribe | Qué pone el tema |
+|--------|-----------|----------------|------------------|
+| HTML | Portada: título y buscador | Un encabezado (el título), un texto y, si se quiere, una lista final con enlaces: son los accesos directos | El buscador |
+| HTML | Portada: presentación en columnas | Un encabezado y, por cada columna, un *Encabezado 3* y su texto | Las columnas |
+| HTML | Portada: temáticas | Un encabezado y un texto | Las temáticas que tienen recursos, con cuántos |
+| Mostrar una vista previa | Portada: recursos en tarjetas | Las opciones del bloque: búsqueda, límite, título y texto del enlace | La miniatura y el sello «Recurso educativo abierto» de los que lo tienen |
+
+En cualquiera de los textos, `[recursos]` y `[colecciones]` se sustituyen por los que hay en ese
+momento. Los recuentos solo tienen en cuenta lo público: los recursos del sitio y las colecciones que
+tienen alguno.
+
+Los enlaces pueden ser direcciones completas o relativas al sitio, como `item-set` o
+`item?fulltext_search=agua`: así la página sirve también en otro sitio.
+
+Sin temáticas en la instalación, su bloque no se muestra.
 
 ---
 
@@ -162,12 +201,12 @@ el mismo orden que en `config/theme.ini`.
 Hasta 8 logos institucionales sobre el pie: para cada posición, *Logo N: imagen* y
 *Logo N: enlace (opcional)*.
 
-### Portada: enlaces por audiencia
+### Portada
 
-*Destino de la tarjeta «Profesorado» / «Alumnado» / «Familias»*: URLs de las tarjetas del rail de
-audiencias, que se muestra en la página de inicio del sitio. Por defecto, `item`. Acepta rutas
-relativas al sitio (`item`, `item?fulltext_search=ciencias`), rutas absolutas (`/…`) o URLs
-`http(s)`.
+| Ajuste | Descripción | Por defecto |
+|--------|-------------|-------------|
+| Imagen de la cabecera | Sustituye a la ilustración del tema en el bloque «Portada: cabecera con buscador» | Ilustración del tema |
+| Destino de la tarjeta «Profesorado» / «Alumnado» / «Familias» | Tarjetas que el tema añade a la página de inicio cuando esta **no** usa la plantilla «Portada». Acepta rutas relativas al sitio (`item`, `item?fulltext_search=ciencias`), rutas absolutas (`/…`) o URLs `http(s)` | `item` |
 
 ### Listados
 

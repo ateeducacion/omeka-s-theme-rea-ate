@@ -1,0 +1,16 @@
+<?php
+/** HTML block «Portada: presentación en columnas»: one column per level 3 heading of the editors. */
+$about = $this->plugin('HomeContent')()->sections((string) $block->dataValue('html'));
+?>
+<?php if ($about['html'] !== '' || $about['sections']): ?>
+    <section class="home-about home-text">
+        <?php echo $about['html']; ?>
+        <?php if ($about['sections']): ?>
+            <div class="home-about__columns">
+                <?php foreach ($about['sections'] as $section): ?>
+                    <div><?php echo $section; ?></div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>

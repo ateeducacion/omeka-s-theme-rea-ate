@@ -1407,6 +1407,10 @@ msgstr "Sin resultados para «%s»"
 msgid "Ordenar"
 msgstr "Ordenar"
 
+#: view/common/block-template/home-hero.phtml
+msgid "Buscar por título o tema"
+msgstr "Buscar por título o tema"
+
 #: view/layout/layout.phtml
 msgid "Mostrar la descripción"
 msgstr "Mostrar la descripción"
