@@ -125,8 +125,8 @@ tema.
 
 | Quién | Qué cambia | Dónde | Permiso en el sitio |
 |-------|------------|-------|---------------------|
-| Equipo de contenidos | Textos, enlaces, cifras, tarjetas, recursos que se muestran y orden de los bloques | Sitio → Páginas → la portada | Editor |
-| Servicios web | Imagen de la cabecera, colores y logos | Sitio → Tema → Ajustes | Administrador |
+| Equipo de contenidos | Textos, enlaces, recursos que se muestran y orden de los bloques | Sitio → Páginas → la portada | Editor |
+| Servicios web | Colores y logos | Sitio → Tema → Ajustes | Administrador |
 | Servicios web | Diseño: plantillas y estilos | Este repositorio (`view/common/block-template/home-*`, `asset/sass/components/home/`) | — |
 
 ### Montarla
@@ -135,17 +135,22 @@ tema.
 2. Añade los bloques de la tabla y, con el engranaje de cada uno, elige su plantilla.
 3. En la navegación del sitio, elígela como página de inicio.
 
-| Bloque | Plantilla | Qué se escribe |
-|--------|-----------|----------------|
-| HTML | Portada: cabecera con buscador | Un párrafo corto (el rótulo), un encabezado (el título; lo que va en cursiva sale destacado), el texto y, al final, una lista con enlaces: son los botones. El buscador, la imagen y el último recurso publicado los pone el tema |
-| HTML | Portada: cifras | Una lista. En cada línea, la cifra en negrita y después qué es: «**[recursos]** recursos». `[recursos]` y `[colecciones]` se sustituyen por los que hay en ese momento; cualquier otro texto en negrita sale tal cual |
-| HTML | Portada: tarjetas | Un encabezado y un texto de presentación y, por cada tarjeta, un *Encabezado 3*, un texto y un enlace, que da nombre al botón. Las tarjetas «Profesorado», «Alumnado» y «Familias» llevan icono |
-| Mostrar una vista previa | Portada: recursos en tarjetas | Las opciones del bloque: búsqueda, límite, título y texto del enlace |
+| Bloque | Plantilla | Qué se escribe | Qué pone el tema |
+|--------|-----------|----------------|------------------|
+| HTML | Portada: título y buscador | Un encabezado (el título), un texto y, si se quiere, una lista final con enlaces: son los accesos directos | El buscador |
+| HTML | Portada: cursos | Un encabezado y un texto | Los cursos vigentes del currículo, por etapas, cada uno con sus recursos. Los que no tienen salen apagados y sin enlace |
+| HTML | Portada: temáticas | Un encabezado y un texto | Las temáticas que tienen recursos, con cuántos |
+| Mostrar una vista previa | Portada: recursos en tarjetas | Las opciones del bloque: búsqueda, límite, título y texto del enlace | La miniatura y el sello «Recurso educativo abierto» de los que lo tienen |
+| HTML | Portada: aviso destacado | Un encabezado y un texto | El fondo destacado |
+
+En cualquiera de los textos, `[recursos]` y `[colecciones]` se sustituyen por los que hay en ese
+momento. Los recuentos solo tienen en cuenta lo público: los recursos del sitio y las colecciones que
+tienen alguno.
 
 Los enlaces pueden ser direcciones completas o relativas al sitio, como `item-set` o
 `item?fulltext_search=agua`: así la página sirve también en otro sitio.
 
-Las cifras solo cuentan lo público: los recursos del sitio y las colecciones que tienen alguno.
+Sin el currículo o sin temáticas en la instalación, su bloque no se muestra.
 
 ---
 

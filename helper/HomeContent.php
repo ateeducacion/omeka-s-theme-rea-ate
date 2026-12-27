@@ -4,18 +4,19 @@ namespace OmekaTheme\Helper;
 use Laminas\View\Helper\AbstractHelper;
 
 /**
- * Reads the parts of the home page out of the plain HTML that the editors write, so
- * that they need neither classes nor code: headings, paragraphs, lists and links.
+ * What the home page blocks show: the text that the editors write in plain HTML, with
+ * neither classes nor code, and what the catalogue has now for each course and theme.
  *
  * The HTML comes from Omeka's HTML block, already purified when it was saved. What is
- * returned under an `html` key is markup to print as is; everything else is plain text
- * or an address still to be escaped.
+ * returned under an `html` key, or by html(), is markup to print as is; everything else
+ * is plain text or an address still to be escaped.
  *
  * Usage:
  *   $home = $this->plugin('HomeContent')();
- *   $home->hero($html);  // ['html' => …, 'buttons' => [['text' => …, 'url' => …]]]
- *   $home->cards($html); // ['html' => …, 'cards' => [['title' => …, 'html' => …, …]]]
- *   $home->stats($html); // [['number' => '74', 'label' => 'recursos']]
+ *   $home->hero($html);  // ['html' => …, 'links' => [['text' => …, 'url' => …]]]
+ *   $home->html($html);  // the same HTML, with its figures and safe links
+ *   $home->courses();    // stages, each with its courses and how many resources they have
+ *   $home->themes();     // themes that have resources
  */
 class HomeContent extends AbstractHelper
 {
@@ -27,19 +28,19 @@ class HomeContent extends AbstractHelper
     }
 
     /**
-     * The first heading is the title of the page; a list of links at the end, its buttons.
+     * The first heading is the title of the page; a list of links at the end, its shortcuts.
      *
-     * @return array{html: string, buttons: array<array{text: string, url: string}>}
+     * @return array{html: string, links: array<array{text: string, url: string}>}
      */
     public function hero(string $html): array
     {
         $nodes = $this->nodes($html);
 
-        $buttons = [];
+        $links = [];
         $last = end($nodes);
         if ($last && $this->is($last, ['ul', 'ol'])) {
-            $buttons = $this->links($last);
-            if ($buttons) {
+            $links = $this->links($last);
+            if ($links) {
                 array_pop($nodes);
             }
         }
@@ -52,73 +53,113 @@ class HomeContent extends AbstractHelper
             $output .= $isTitle ? '<h1>' . $this->inner($node) . '</h1>' : $this->outer($node);
         }
 
-        return ['html' => $output, 'buttons' => $buttons];
+        return ['html' => $output, 'links' => $links];
+    }
+
+    /** The HTML of a block, ready to print. */
+    public function html(string $html): string
+    {
+        return implode('', array_map(fn (\DOMElement $node): string => $this->outer($node), $this->nodes($html)));
     }
 
     /**
-     * Each level 3 heading starts a card, which leads to the last link written in it.
-     * What comes before the first one introduces them all.
+     * The courses of the curriculum in use, by stage, from the first to the last. Those
+     * without resources are there too, with no address: the path is shown whole.
      *
-     * @return array{html: string, cards: array<array{title: string, html: string, text: string, url: string}>}
+     * @return array<array{label: string, courses: array}> Empty without the curriculum.
      */
-    public function cards(string $html): array
+    public function courses(): array
     {
-        $intro = '';
-        $cards = [];
-        foreach ($this->nodes($html) as $node) {
-            if ($this->is($node, ['h3'])) {
-                $cards[] = ['title' => $this->text($node), 'html' => '', 'text' => '', 'url' => ''];
+        $view = $this->getView();
+        $anchor = $view->plugin('CurriculumAnchor');
+        $term = (string) $view->themeSetting('curriculum_anchor_level_property') ?: 'lrmi:educationalLevel';
+
+        $rows = [];
+        // Current terms only: retired ones carry skos:changeNote.
+        foreach ($this->search(['resource_class_term' => 'cur:Curso', 'property' => [
+            ['property' => $anchor::CUR_STAGE, 'type' => 'ex'],
+            ['joiner' => 'and', 'property' => 'skos:changeNote', 'type' => 'nex'],
+        ]]) as $course) {
+            $notation = (string) $course->value('skos:notation');
+            $stageValue = $course->value($anchor::CUR_STAGE);
+            $stage = $stageValue ? $stageValue->valueResource() : null;
+            if (!$stage) {
                 continue;
             }
-            if (!$cards) {
-                $intro .= $this->outer($node);
-                continue;
-            }
-            $current = count($cards) - 1;
-            $links = $this->links($node);
-            if ($links) {
-                $link = end($links);
-                $cards[$current]['text'] = $link['text'];
-                $cards[$current]['url'] = $link['url'];
-                // A paragraph that is only the link is the button, not text of the card.
-                if ($this->text($node) === $link['text']) {
-                    continue;
-                }
-            }
-            $cards[$current]['html'] .= $this->outer($node, true);
+            $count = $this->countLinked($term, $course->id());
+            $rows[] = [
+                'title' => (string) $course->displayTitle(),
+                'notation' => $notation,
+                'stage' => (string) $stage->displayTitle(),
+                'rank' => $anchor::stageRank(
+                    (string) $stage->value('skos:notation'),
+                    (string) $stage->value('schema:position'),
+                    $anchor->stageOrder()
+                ),
+                'count' => $count,
+                'url' => $count ? $this->searchUrl($term, $course->id()) : null,
+            ];
         }
 
-        return ['html' => $intro, 'cards' => $cards];
+        return self::stages($rows);
     }
 
     /**
-     * Each element of the list is a figure: the text in bold, and what it counts.
-     * [recursos] and [colecciones] are replaced by how many there are now.
-     *
-     * @return array<array{number: string, label: string}>
+     * @param array[] $rows Courses with their title, notation, stage and rank of the stage.
+     * @return array<array{label: string, courses: array}>
      */
-    public function stats(string $html): array
+    public static function stages(array $rows): array
     {
-        $stats = [];
-        foreach ($this->nodes($html) as $list) {
-            if (!$this->is($list, ['ul', 'ol'])) {
-                continue;
+        usort($rows, static fn (array $a, array $b): int
+            => [$a['rank'], $a['stage']] <=> [$b['rank'], $b['stage']]
+                ?: strnatcmp($a['notation'] . $a['title'], $b['notation'] . $b['title']));
+
+        $stages = [];
+        foreach ($rows as $row) {
+            // «6º Infantil de 5 años» is known by its age; «3º ESO», by its number.
+            $number = $row['title'];
+            $unit = '';
+            $stage = $row['stage'];
+            if (preg_match('~^(\d+)\s*\.?\s*([ºª°])\s*(\S+)(?:.*?\b(\d+)\s+(años?))?~u', $row['title'], $match)) {
+                $number = $match[4] ?? $match[1];
+                $unit = $match[5] ?? $match[2];
+                $stage = $match[3];
             }
-            foreach ($list->getElementsByTagName('li') as $item) {
-                $bold = $item->getElementsByTagName('strong')->item(0)
-                    ?? $item->getElementsByTagName('b')->item(0);
-                $number = $bold ? $this->text($bold) : '';
-                if ($bold) {
-                    $bold->parentNode->removeChild($bold);
-                }
-                $label = $this->text($item);
-                if ($number !== '' || $label !== '') {
-                    $stats[] = ['number' => $this->count($number), 'label' => $label];
-                }
+            $stages[$row['stage']]['label'] = $stages[$row['stage']]['label'] ?? $stage;
+            $stages[$row['stage']]['courses'][] = [
+                'title' => $row['title'], 'number' => $number, 'unit' => $unit,
+                'count' => $row['count'], 'url' => $row['url'],
+            ];
+        }
+
+        return array_values($stages);
+    }
+
+    /**
+     * The themes with resources (dcterms:relation, OERManager ADR-0004), by name.
+     *
+     * @return array<array{label: string, count: int, url: string}>
+     */
+    public function themes(): array
+    {
+        $term = $this->getView()->plugin('ThematicAxes')::TERM;
+        $themes = [];
+        foreach ($this->search([
+            'resource_class_term' => 'schema:DefinedTerm',
+            'property' => [['property' => 'dcterms:identifier', 'type' => 'sw', 'text' => 'tematica:']],
+            'sort_by' => 'title', 'sort_order' => 'asc',
+        ]) as $theme) {
+            $count = $this->countLinked($term, $theme->id());
+            if ($count) {
+                $themes[] = [
+                    'label' => (string) $theme->displayTitle(),
+                    'count' => $count,
+                    'url' => $this->searchUrl($term, $theme->id()),
+                ];
             }
         }
 
-        return $stats;
+        return $themes;
     }
 
     /** Resources of the site that any visitor can see. */
@@ -143,18 +184,6 @@ class HomeContent extends AbstractHelper
         ])->getTotalResults() > 0));
     }
 
-    /** The newest public resource of the site; null when there is none. */
-    public function newestItem(): ?object
-    {
-        $view = $this->getView();
-        $items = $view->api()->search('items', [
-            'site_id' => $view->currentSite()->id(), 'is_public' => true,
-            'sort_by' => 'created', 'sort_order' => 'desc', 'limit' => 1,
-        ])->getContent();
-
-        return $items[0] ?? null;
-    }
-
     /**
      * Address that an editor wrote, or null when it is not safe. Without «https://» or
      * a first «/» it starts at the site («item?q=agua»), so the page can be copied to
@@ -170,13 +199,41 @@ class HomeContent extends AbstractHelper
         return $this->getView()->plugin('SafeUrl')($url);
     }
 
-    private function count(string $number): string
+    /** @return object[] Items of the installation; none when it lacks that vocabulary. */
+    private function search(array $query): array
+    {
+        try {
+            return $this->getView()->api()->search('items', $query)->getContent();
+        } catch (\Exception $e) {
+            return [];
+        }
+    }
+
+    private function countLinked(string $term, int $id): int
+    {
+        $view = $this->getView();
+
+        return $view->api()->search('items', [
+            'property' => [['property' => $term, 'type' => 'res', 'text' => $id]],
+            'site_id' => $view->currentSite()->id(), 'is_public' => true, 'limit' => 0,
+        ])->getTotalResults();
+    }
+
+    private function searchUrl(string $term, int $id): string
+    {
+        return $this->getView()->plugin('Catalogue')()->url([
+            'property' => [['property' => $term, 'type' => 'res', 'text' => (string) $id]],
+        ]);
+    }
+
+    /** [recursos] and [colecciones] are how many there are now. */
+    private function figures(string $html): string
     {
         return (string) preg_replace_callback('~\[(recursos|colecciones)\]~iu', function (array $match): string {
             $total = strtolower($match[1]) === 'recursos' ? $this->countItems() : $this->countItemSets();
 
             return number_format($total, 0, ',', '.');
-        }, $number);
+        }, $html);
     }
 
     /** @return \DOMElement[] Blocks of the HTML, without the empty ones that the editor leaves. */
@@ -187,7 +244,7 @@ class HomeContent extends AbstractHelper
         }
         $document = new \DOMDocument();
         $previous = libxml_use_internal_errors(true);
-        $document->loadHTML('<?xml encoding="UTF-8"><html><body>' . $html . '</body></html>', LIBXML_NONET);
+        $document->loadHTML('<?xml encoding="UTF-8"><html><body>' . $this->figures($html) . '</body></html>', LIBXML_NONET);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
@@ -236,11 +293,11 @@ class HomeContent extends AbstractHelper
         return trim((string) preg_replace('~[\s\x{00A0}]+~u', ' ', $node->textContent));
     }
 
-    /** @param bool $unlink Leave the links as text: the whole card is already one. */
-    private function outer(\DOMElement $node, bool $unlink = false): string
+    /** A link that is not safe is left as text. */
+    private function outer(\DOMElement $node): string
     {
         foreach (iterator_to_array($node->getElementsByTagName('a')) as $link) {
-            $url = $unlink ? null : $this->url($link->getAttribute('href'));
+            $url = $this->url($link->getAttribute('href'));
             if ($url !== null) {
                 $link->setAttribute('href', $url);
                 continue;

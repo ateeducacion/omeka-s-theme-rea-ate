@@ -1,0 +1,25 @@
+<?php
+/** HTML block «Portada: temáticas»: the text of the editors and the themes that have resources. */
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+
+$home = $this->plugin('HomeContent')();
+$themes = $home->themes();
+if (!$themes) {
+    return;
+}
+?>
+<section class="home-themes">
+    <div class="home-text"><?php echo $home->html((string) $block->dataValue('html')); ?></div>
+    <ul class="home-themes__list">
+        <?php foreach ($themes as $theme): ?>
+            <li>
+                <a class="home-themes__link" href="<?php echo $escapeAttr($theme['url']); ?>">
+                    <span><?php echo $escape($theme['label']); ?></span>
+                    <span class="home-themes__count"><?php echo $theme['count']; ?><span class="screen-reader-text"> <?php echo $escape($translate($theme['count'] === 1 ? 'recurso' : 'recursos')); ?></span></span>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</section>

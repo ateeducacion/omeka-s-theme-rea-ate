@@ -1,0 +1,7 @@
+<?php
+/** HTML block «Portada: aviso destacado»: only the text of the editors, on a highlighted surface. */
+$html = $this->plugin('HomeContent')()->html((string) $block->dataValue('html'));
+?>
+<?php if ($html !== ''): ?>
+    <section class="home-note home-text"><?php echo $html; ?></section>
+<?php endif; ?>

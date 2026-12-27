@@ -1411,6 +1411,10 @@ msgstr "Ordenar"
 msgid "Buscar por tema, materia o curso"
 msgstr "Buscar por tema, materia o curso"
 
-#: view/common/block-template/home-hero.phtml
-msgid "Último recurso publicado"
-msgstr "Último recurso publicado"
+#: view/common/block-template/home-courses.phtml
+msgid "%d recurso"
+msgstr "%d recurso"
+
+#: view/common/block-template/home-courses.phtml
+msgid "%d recursos"
+msgstr "%d recursos"

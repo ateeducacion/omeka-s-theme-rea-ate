@@ -1,0 +1,12 @@
+// Block template «Portada: aviso destacado» (common/block-template/home-note).
+.home-note {
+    margin: 48px 0;
+    padding: 24px;
+    border-left: 6px solid var(--ate-color-brand-yellow);
+    background: var(--ate-surface-yellow);
+    color: var(--ate-text-body);
+
+    @media (min-width: $lg) { margin: 72px 0; padding: 36px 48px; }
+
+    > :last-child { margin-bottom: 0; }
+}

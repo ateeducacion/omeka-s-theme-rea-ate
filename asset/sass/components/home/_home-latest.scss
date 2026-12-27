@@ -1,5 +1,11 @@
 // Block template «Portada: recursos en tarjetas» (common/block-template/home-latest).
-.home-latest { margin: 32px 0 40px; }
+.home-latest {
+    margin: 48px 0;
+
+    @media (min-width: $lg) { margin: 72px 0; }
+
+    .rea-seal { margin: 10px 20px 0; max-width: calc(100% - 40px); font-size: 13px; }
+}
 
 .home-latest__header {
     display: flex;
@@ -20,7 +26,7 @@
 
 .home-latest__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
     gap: 18px;
     margin: 0;
     padding: 0;
@@ -32,12 +38,8 @@
     overflow: hidden;
     padding-bottom: 20px;
     border: 1px solid var(--ate-hairline);
-    border-radius: var(--ate-radius-xl);
+    border-radius: var(--ate-radius-md);
     background: var(--ate-surface-canvas);
-    transition: box-shadow 0.24s ease;
-
-    &:hover,
-    &:focus-within { box-shadow: 0 10px 24px color-mix(in srgb, var(--ate-color-brand-blue-dark) 12%, transparent); }
 }
 
 .home-latest__thumbnail {
@@ -71,7 +73,7 @@
             content: "";
             position: absolute;
             inset: 0;
-            border-radius: var(--ate-radius-xl);
+            border-radius: var(--ate-radius-md);
         }
 
         &:hover { text-decoration: underline; }

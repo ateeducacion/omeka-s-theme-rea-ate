@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace ReaAteTest\View;
 
 use PHPUnit\Framework\TestCase;
-use ReaAteTest\Helper\Fake\CatalogueItem;
+use ReaAteTest\Helper\Fake\Item;
 use ReaAteTest\Helper\Fake\Renderer;
 
 /** Block templates of the home page (view/common/block-template). */
 class HomeBlocksTest extends TestCase
 {
-    private function render(string $template, string $html): string
+    private function render(string $template, string $html, array $items = []): string
     {
         $block = new class($html) {
             /** @var string */
@@ -25,29 +25,47 @@ class HomeBlocksTest extends TestCase
                 return $key === 'html' ? $this->html : null;
             }
         };
-        $response = new class {
-            public function getContent(): array
+        // The queries that count come with a limit of 0; the rest bring courses or themes.
+        $api = new class($items) {
+            /** @var array */
+            private $items;
+            public function __construct(array $items)
             {
-                return [new CatalogueItem(7, 'Aves <del> Teide')];
+                $this->items = $items;
             }
-        };
-        $api = new class($response) {
-            /** @var object */
-            private $response;
-            public function __construct(object $response)
+            public function search(string $resource, array $query): object
             {
-                $this->response = $response;
-            }
-            public function search(): object
-            {
-                return $this->response;
+                return new class($this->items, $query) {
+                    /** @var array */
+                    private $items;
+                    /** @var array */
+                    private $query;
+                    public function __construct(array $items, array $query)
+                    {
+                        $this->items = $items;
+                        $this->query = $query;
+                    }
+                    public function getContent(): array
+                    {
+                        return $this->items;
+                    }
+                    public function getTotalResults(): int
+                    {
+                        return ($this->query['property'][0]['text'] ?? 0) === 8 ? 0 : 3;
+                    }
+                };
             }
         };
 
         return (new Renderer([
             'params' => $this->params(),
             'api' => static fn () => $api,
-            'themeSettingAsset' => static fn () => null,
+            'currentSite' => static fn () => new class {
+                public function id(): int
+                {
+                    return 1;
+                }
+            },
         ]))->render('common/block-template/' . $template, ['block' => $block]);
     }
 
@@ -72,7 +90,7 @@ class HomeBlocksTest extends TestCase
         );
         $declared = $matches[1];
 
-        $this->assertCount(5, $declared);
+        $this->assertCount(6, $declared);
         foreach ($declared as $key) {
             $folder = strpos($key, 'page_') === 0 ? 'page-template' : 'block-template';
             $name = substr($key, strrpos($key, '.') + 1);
@@ -80,29 +98,44 @@ class HomeBlocksTest extends TestCase
         }
     }
 
-    public function testHeroHasOneTitleASearchFormAndTheNewestResource(): void
+    public function testHeroHasOneTitleAndASearchForm(): void
     {
-        $html = $this->render('home-hero', '<h2>Título</h2><p>Texto</p>');
+        $html = $this->render('home-hero', '<h2>Título</h2><p>Texto</p><ul><li><a href="/item">A &amp; B</a></li></ul>');
 
         $this->assertSame(1, substr_count($html, '<h1>'));
         $this->assertStringContainsString('id="home-search-form"', $html);
         $this->assertStringContainsString('placeholder=', $html);
-        $this->assertStringContainsString('Aves &lt;del&gt; Teide', $html);
-        $this->assertStringContainsString('home-illustration.svg', $html);
-    }
-
-    public function testCardsLinkOnlyWhenTheyHaveWhere(): void
-    {
-        $html = $this->render('home-cards', '<h3>Familias</h3><p><a href="/item">Ver</a></p><h3>A &amp; B</h3><p>Texto</p>');
-
-        $this->assertSame(1, substr_count($html, '<a '));
-        $this->assertStringContainsString('groups', $html);
         $this->assertStringContainsString('A &amp; B', $html);
     }
 
-    public function testStatsWithoutAListPrintNothing(): void
+    public function testOnlyCoursesWithResourcesAreLinks(): void
     {
-        $this->assertSame('', trim($this->render('home-stats', '<p>Texto</p>')));
+        $stage = new Item(1, 'Educación Primaria', ['skos:notation' => ['PRI']]);
+        $html = $this->render('home-courses', '<h2>Cursos</h2>', [
+            new Item(7, '1º Primaria', ['skos:notation' => ['P01'], 'cur:etapa' => [$stage]]),
+            new Item(8, '2º Primaria', ['skos:notation' => ['P02'], 'cur:etapa' => [$stage]]),
+        ]);
+
+        $this->assertSame(1, substr_count($html, '<a '));
+        $this->assertStringContainsString('1º Primaria, 3 recursos', $html);
+        $this->assertStringContainsString('2º Primaria, 0 recursos', $html);
+    }
+
+    public function testThemesWithoutResourcesAreLeftOut(): void
+    {
+        $html = $this->render('home-themes', '<h2>Temáticas</h2>', [new Item(7, 'Aves <del>', []), new Item(8, 'Vacía', [])]);
+
+        $this->assertStringContainsString('Aves &lt;del&gt;', $html);
+        $this->assertStringNotContainsString('Vacía', $html);
+    }
+
+    /** Without a curriculum or themes there is no heading over nothing. */
+    public function testBlocksWithNothingToShowPrintNothing(): void
+    {
+        foreach (['home-courses', 'home-themes'] as $template) {
+            $this->assertSame('', trim($this->render($template, '<h2>Título</h2>')));
+        }
+        $this->assertSame('', trim($this->render('home-note', '<p>&nbsp;</p>')));
     }
 
     /** The header keeps its form as it was: only the icon in the button. */

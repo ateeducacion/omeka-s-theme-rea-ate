@@ -83,7 +83,7 @@ class HomeContentTest extends TestCase
         ]))->plugin('HomeContent')();
     }
 
-    public function testHeroTakesTheTitleAndTheButtons(): void
+    public function testHeroTakesTheTitleAndTheLinks(): void
     {
         $hero = $this->home()->hero(
             '<p>Rótulo</p><h2>Un <em>archipiélago</em></h2><p>Año</p>'
@@ -95,54 +95,24 @@ class HomeContentTest extends TestCase
         $this->assertSame([
             ['text' => 'Temáticas', 'url' => '/s/demo/item-set'],
             ['text' => 'Más', 'url' => 'https://example.org/a'],
-        ], $hero['buttons']);
+        ], $hero['links']);
     }
 
     /** A list that is not of links is text, and only the first heading is the title. */
-    public function testHeroKeepsWhatIsNotAButton(): void
+    public function testHeroKeepsAListWithoutLinks(): void
     {
         $hero = $this->home()->hero('<h1>A</h1><h2>B</h2><ul><li>uno</li></ul>');
 
         $this->assertSame('<h1>A</h1><h2>B</h2><ul><li>uno</li></ul>', $hero['html']);
-        $this->assertSame([], $hero['buttons']);
+        $this->assertSame([], $hero['links']);
     }
 
-    public function testCardsStartAtEachLevelThreeHeading(): void
+    public function testFiguresCountWhatThereIsNow(): void
     {
-        $content = $this->home()->cards(
-            '<h2>Perfiles</h2><h3>Profesorado</h3><p>Guías <a href="item">y más</a>.</p>'
-            . '<p><a href="item?q=a&amp;b=c">Ver</a></p>'
-            . '<h3>Sin enlace</h3><p>Texto</p>'
+        $this->assertSame(
+            '<p>1.248 recursos en 2 colecciones</p>',
+            $this->home()->html('<p>[recursos] recursos en [Colecciones] colecciones</p>')
         );
-
-        $this->assertSame('<h2>Perfiles</h2>', $content['html']);
-        $this->assertSame([
-            // No link inside the card, which is one itself.
-            [
-                'title' => 'Profesorado',
-                'html' => '<p>Guías y más.</p>',
-                'text' => 'Ver',
-                'url' => '/s/demo/item?q=a&b=c',
-            ],
-            ['title' => 'Sin enlace', 'html' => '<p>Texto</p>', 'text' => '', 'url' => ''],
-        ], array_map(function (array $card): array {
-            $card['html'] = $this->decoded($card['html']);
-            return $card;
-        }, $content['cards']));
-    }
-
-    public function testStatsCountWhatThereIsNow(): void
-    {
-        $stats = $this->home()->stats(
-            '<ul><li><strong>[recursos]</strong> recursos</li><li><strong>[Colecciones]</strong> colecciones</li>'
-            . '<li><strong>LOMLOE</strong> currículo</li><li>&nbsp;</li></ul>'
-        );
-
-        $this->assertSame([
-            ['number' => '1.248', 'label' => 'recursos'],
-            ['number' => '2', 'label' => 'colecciones'],
-            ['number' => 'LOMLOE', 'label' => 'currículo'],
-        ], $stats);
         foreach ($this->queries as [, $query]) {
             $this->assertTrue($query['is_public']);
             $this->assertSame(1, $query['site_id']);
@@ -150,11 +120,37 @@ class HomeContentTest extends TestCase
     }
 
     /** The database is only asked for the figures that the page shows. */
-    public function testFixedStatsAskNothing(): void
+    public function testTextWithoutFiguresAsksNothing(): void
     {
-        $this->home()->stats('<ul><li><strong>12</strong> cursos</li></ul>');
-
+        $this->assertSame('<p>12 cursos</p>', $this->home()->html('<p>12 cursos</p>'));
         $this->assertSame([], $this->queries);
+    }
+
+    public function testStagesKeepTheOrderOfTheCurriculum(): void
+    {
+        $row = static fn (string $title, string $notation, string $stage, int $rank, int $count): array => [
+            'title' => $title, 'notation' => $notation, 'stage' => $stage, 'rank' => $rank,
+            'count' => $count, 'url' => $count ? '/' . $notation : null,
+        ];
+        $stages = HomeContent::stages([
+            $row('2º Primaria', 'P02', 'Educación Primaria', 1, 0),
+            $row('1º Primaria', 'P01', 'Educación Primaria', 1, 4),
+            $row('6º Infantil de 5 años', 'I06', 'Educación Infantil', 0, 3),
+            $row('2º Infantil de 1 año', 'I02', 'Educación Infantil', 0, 0),
+            $row('Acceso a la universidad', 'X', 'Otras', 9, 1),
+        ]);
+
+        $this->assertSame(['Infantil', 'Primaria', 'Otras'], array_column($stages, 'label'));
+        $this->assertSame(
+            [['1', 'año'], ['5', 'años']],
+            array_map(static fn (array $c): array => [$c['number'], $c['unit']], $stages[0]['courses'])
+        );
+        $this->assertSame(
+            [['1', 'º', '/P01'], ['2', 'º', null]],
+            array_map(static fn (array $c): array => [$c['number'], $c['unit'], $c['url']], $stages[1]['courses'])
+        );
+        // A title without a number is shown whole.
+        $this->assertSame('Acceso a la universidad', $stages[2]['courses'][0]['number']);
     }
 
     public function testUnsafeLinksAreDropped(): void
@@ -167,16 +163,15 @@ class HomeContentTest extends TestCase
         $hero = $home->hero('<p><a href="javascript:alert(1)">x</a></p>'
             . '<ul><li><a href="//evil.example">y</a></li></ul>');
         $this->assertStringNotContainsString('<a', $hero['html']);
-        $this->assertSame([], $hero['buttons']);
+        $this->assertSame([], $hero['links']);
     }
 
     public function testEmptyBlocks(): void
     {
         $home = $this->home();
 
-        $this->assertSame(['html' => '', 'buttons' => []], $home->hero(''));
-        $this->assertSame(['html' => '', 'cards' => []], $home->cards('<p>&nbsp;</p>'));
-        $this->assertSame([], $home->stats('<p>Sin lista</p>'));
+        $this->assertSame(['html' => '', 'links' => []], $home->hero(''));
+        $this->assertSame('', $home->html('<p>&nbsp;</p>'));
     }
 
     private function decoded(string $html): string

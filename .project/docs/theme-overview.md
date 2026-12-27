@@ -147,11 +147,13 @@ unitarios no pueden ejecutarse desde otra rama sin ese andamiaje.
 ## 4. Portada y bloques
 
 La portada se compone con la plantilla de página `home` y las plantillas de bloque
-`home-hero`, `home-stats`, `home-cards` (bloque `html`) y `home-latest` (`browsePreview`),
+`home-hero`, `home-courses`, `home-themes`, `home-note` (bloque `html`) y `home-latest`
+(`browsePreview`),
 declaradas en `config/theme.ini` y descritas en el README. El contenido está en los bloques
 y el diseño, en `view/common/block-template/` y `asset/sass/components/home/`. El helper
-`HomeContent` saca del HTML que escribe el equipo de contenidos (encabezados, listas y
-enlaces) las partes que pinta cada plantilla.
+`HomeContent` prepara el HTML que escribe el equipo de contenidos (título, enlaces y cifras)
+y cuenta los recursos públicos de cada curso (`cur:Curso` sin `skos:changeNote`) y de cada
+temática (`schema:DefinedTerm` con identificador `tematica:`): una consulta por cada uno.
 
 El sitio de ejemplo (`/s/ceiplajares/page/home`) usa todavía un **único bloque `html`** con
 el hero escrito a mano; hay que pasarlo a estos bloques.

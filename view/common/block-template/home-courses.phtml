@@ -1,0 +1,43 @@
+<?php
+/**
+ * HTML block «Portada: cursos»: the text of the editors and, under it, the courses of
+ * the curriculum, each with the way to its resources.
+ */
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+
+$home = $this->plugin('HomeContent')();
+$stages = $home->courses();
+if (!$stages) {
+    return;
+}
+?>
+<section class="home-courses home-band">
+    <div class="home-courses__text"><?php echo $home->html((string) $block->dataValue('html')); ?></div>
+
+    <div class="home-courses__stages">
+        <?php foreach ($stages as $stage): ?>
+            <div class="home-courses__stage" style="--courses: <?php echo count($stage['courses']); ?>">
+                <h3 class="home-courses__stage-name"><?php echo $escape($stage['label']); ?></h3>
+                <ul class="home-courses__list">
+                    <?php foreach ($stage['courses'] as $course):
+                        $name = $course['title'] . ', ' . sprintf(
+                            $translate($course['count'] === 1 ? '%d recurso' : '%d recursos'),
+                            $course['count']
+                        );
+                        $tag = $course['url'] ? 'a' : 'span';
+                        ?>
+                        <li>
+                            <<?php echo $tag; ?> class="home-course"<?php if ($course['url']): ?> href="<?php echo $escapeAttr($course['url']); ?>"<?php endif; ?>>
+                                <span class="screen-reader-text"><?php echo $escape($name); ?></span>
+                                <span class="home-course__name<?php echo mb_strlen($course['unit']) > 1 ? ' home-course__name--age' : ''; ?>" aria-hidden="true"><span class="home-course__number"><?php echo $escape($course['number']); ?></span><span class="home-course__unit"><?php echo $escape($course['unit']); ?></span></span>
+                                <span class="home-course__count" aria-hidden="true"><?php echo $course['count']; ?></span>
+                            </<?php echo $tag; ?>>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>

@@ -21,7 +21,7 @@ $showBody = in_array('resource-body', $this->components);
     <?php if ($this->heading || $this->linkText): ?>
         <div class="home-latest__header">
             <?php if ($this->heading): ?>
-                <h2 class="audience-rail__title"><?php echo $escape($this->heading); ?></h2>
+                <h2 class="home-title"><?php echo $escape($this->heading); ?></h2>
             <?php endif; ?>
             <?php if ($this->linkText): ?>
                 <a class="home-latest__all" href="<?php echo $escapeAttr($allUrl); ?>"><?php echo $escape($this->linkText); ?></a>
@@ -43,6 +43,7 @@ $showBody = in_array('resource-body', $this->components);
                     <?php endif; ?>
                 </div>
                 <h3 class="home-latest__title"><a href="<?php echo $escapeAttr($resource->siteUrl()); ?>"><?php echo $escape($resource->displayTitle()); ?></a></h3>
+                <?php echo $this->partial('common/rea-seal', ['resource' => $resource, 'class' => 'rea-seal--card']); ?>
                 <?php if ($description !== ''): ?>
                     <p class="home-latest__description"><?php echo $escape($description); ?></p>
                 <?php endif; ?>
