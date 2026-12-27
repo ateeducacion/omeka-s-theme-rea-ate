@@ -244,7 +244,10 @@ class HomeContent extends AbstractHelper
         }
         $document = new \DOMDocument();
         $previous = libxml_use_internal_errors(true);
-        $document->loadHTML('<?xml encoding="UTF-8"><html><body>' . $this->figures($html) . '</body></html>', LIBXML_NONET);
+        $document->loadHTML(
+            '<?xml encoding="UTF-8"><html><body>' . $this->figures($html) . '</body></html>',
+            LIBXML_NONET
+        );
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
