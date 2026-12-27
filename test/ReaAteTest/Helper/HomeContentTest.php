@@ -91,7 +91,8 @@ class HomeContentTest extends TestCase
             . '<li><a href="https://example.org/a">Más</a></li></ul><p>&nbsp;</p>'
         );
 
-        $this->assertSame('<p>Rótulo</p><h1>Un <em>archipiélago</em></h1><p>Año</p>', $this->decoded($hero['html']));
+        $this->assertSame('Un <em>archipiélago</em>', $this->decoded($hero['title']));
+        $this->assertSame('<p>Rótulo</p><p>Año</p>', $this->decoded($hero['html']));
         $this->assertSame([
             ['text' => 'Temáticas', 'url' => '/s/demo/item-set'],
             ['text' => 'Más', 'url' => 'https://example.org/a'],
@@ -103,7 +104,8 @@ class HomeContentTest extends TestCase
     {
         $hero = $this->home()->hero('<h1>A</h1><h2>B</h2><ul><li>uno</li></ul>');
 
-        $this->assertSame('<h1>A</h1><h2>B</h2><ul><li>uno</li></ul>', $hero['html']);
+        $this->assertSame('A', $hero['title']);
+        $this->assertSame('<h2>B</h2><ul><li>uno</li></ul>', $hero['html']);
         $this->assertSame([], $hero['links']);
     }
 
@@ -126,31 +128,12 @@ class HomeContentTest extends TestCase
         $this->assertSame([], $this->queries);
     }
 
-    public function testStagesKeepTheOrderOfTheCurriculum(): void
+    public function testSectionsStartAtEachLevelThreeHeading(): void
     {
-        $row = static fn (string $title, string $notation, string $stage, int $rank, int $count): array => [
-            'title' => $title, 'notation' => $notation, 'stage' => $stage, 'rank' => $rank,
-            'count' => $count, 'url' => $count ? '/' . $notation : null,
-        ];
-        $stages = HomeContent::stages([
-            $row('2º Primaria', 'P02', 'Educación Primaria', 1, 0),
-            $row('1º Primaria', 'P01', 'Educación Primaria', 1, 4),
-            $row('6º Infantil de 5 años', 'I06', 'Educación Infantil', 0, 3),
-            $row('2º Infantil de 1 año', 'I02', 'Educación Infantil', 0, 0),
-            $row('Acceso a la universidad', 'X', 'Otras', 9, 1),
-        ]);
-
-        $this->assertSame(['Infantil', 'Primaria', 'Otras'], array_column($stages, 'label'));
         $this->assertSame(
-            [['1', 'año'], ['5', 'años']],
-            array_map(static fn (array $c): array => [$c['number'], $c['unit']], $stages[0]['courses'])
+            ['html' => '<h2>A</h2>', 'sections' => ['<h3>B</h3><p>uno</p><p>dos</p>', '<h3>C</h3>']],
+            $this->home()->sections('<h2>A</h2><h3>B</h3><p>uno</p><p>dos</p><h3>C</h3><p>&nbsp;</p>')
         );
-        $this->assertSame(
-            [['1', 'º', '/P01'], ['2', 'º', null]],
-            array_map(static fn (array $c): array => [$c['number'], $c['unit'], $c['url']], $stages[1]['courses'])
-        );
-        // A title without a number is shown whole.
-        $this->assertSame('Acceso a la universidad', $stages[2]['courses'][0]['number']);
     }
 
     public function testUnsafeLinksAreDropped(): void
@@ -170,7 +153,7 @@ class HomeContentTest extends TestCase
     {
         $home = $this->home();
 
-        $this->assertSame(['html' => '', 'links' => []], $home->hero(''));
+        $this->assertSame(['title' => '', 'html' => '', 'links' => []], $home->hero(''));
         $this->assertSame('', $home->html('<p>&nbsp;</p>'));
     }
 

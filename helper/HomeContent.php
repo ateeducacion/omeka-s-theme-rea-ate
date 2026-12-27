@@ -5,17 +5,17 @@ use Laminas\View\Helper\AbstractHelper;
 
 /**
  * What the home page blocks show: the text that the editors write in plain HTML, with
- * neither classes nor code, and what the catalogue has now for each course and theme.
+ * neither classes nor code, and how many resources the catalogue has now for each theme.
  *
  * The HTML comes from Omeka's HTML block, already purified when it was saved. What is
- * returned under an `html` key, or by html(), is markup to print as is; everything else
- * is plain text or an address still to be escaped.
+ * returned by html(), or as `title`, `html` or `sections`, is markup to print as is;
+ * everything else is plain text or an address still to be escaped.
  *
  * Usage:
  *   $home = $this->plugin('HomeContent')();
- *   $home->hero($html);  // ['html' => …, 'links' => [['text' => …, 'url' => …]]]
+ *   $home->hero($html);  // ['title' => …, 'html' => …, 'links' => [['text' => …, 'url' => …]]]
+ *   $home->sections($html); // ['html' => …, 'sections' => [html, …]], one per level 3 heading
  *   $home->html($html);  // the same HTML, with its figures and safe links
- *   $home->courses();    // stages, each with its courses and how many resources they have
  *   $home->themes();     // themes that have resources
  */
 class HomeContent extends AbstractHelper
@@ -30,7 +30,7 @@ class HomeContent extends AbstractHelper
     /**
      * The first heading is the title of the page; a list of links at the end, its shortcuts.
      *
-     * @return array{html: string, links: array<array{text: string, url: string}>}
+     * @return array{title: string, html: string, links: array<array{text: string, url: string}>}
      */
     public function hero(string $html): array
     {
@@ -45,94 +45,45 @@ class HomeContent extends AbstractHelper
             }
         }
 
+        $title = '';
         $output = '';
-        $hasTitle = false;
         foreach ($nodes as $node) {
-            $isTitle = !$hasTitle && $this->is($node, self::HEADINGS);
-            $hasTitle = $hasTitle || $isTitle;
-            $output .= $isTitle ? '<h1>' . $this->inner($node) . '</h1>' : $this->outer($node);
+            if ($title === '' && $this->is($node, self::HEADINGS)) {
+                $title = $this->inner($node);
+            } else {
+                $output .= $this->outer($node);
+            }
         }
 
-        return ['html' => $output, 'links' => $links];
+        return ['title' => $title, 'html' => $output, 'links' => $links];
+    }
+
+    /**
+     * A level 3 heading starts a section; what comes before the first one is the introduction.
+     *
+     * @return array{html: string, sections: string[]}
+     */
+    public function sections(string $html): array
+    {
+        $introduction = '';
+        $sections = [];
+        foreach ($this->nodes($html) as $node) {
+            if ($this->is($node, ['h3'])) {
+                $sections[] = $this->outer($node);
+            } elseif ($sections) {
+                $sections[count($sections) - 1] .= $this->outer($node);
+            } else {
+                $introduction .= $this->outer($node);
+            }
+        }
+
+        return ['html' => $introduction, 'sections' => $sections];
     }
 
     /** The HTML of a block, ready to print. */
     public function html(string $html): string
     {
         return implode('', array_map(fn (\DOMElement $node): string => $this->outer($node), $this->nodes($html)));
-    }
-
-    /**
-     * The courses of the curriculum in use, by stage, from the first to the last. Those
-     * without resources are there too, with no address: the path is shown whole.
-     *
-     * @return array<array{label: string, courses: array}> Empty without the curriculum.
-     */
-    public function courses(): array
-    {
-        $view = $this->getView();
-        $anchor = $view->plugin('CurriculumAnchor');
-        $term = (string) $view->themeSetting('curriculum_anchor_level_property') ?: 'lrmi:educationalLevel';
-
-        $rows = [];
-        // Current terms only: retired ones carry skos:changeNote.
-        foreach ($this->search(['resource_class_term' => 'cur:Curso', 'property' => [
-            ['property' => $anchor::CUR_STAGE, 'type' => 'ex'],
-            ['joiner' => 'and', 'property' => 'skos:changeNote', 'type' => 'nex'],
-        ]]) as $course) {
-            $notation = (string) $course->value('skos:notation');
-            $stageValue = $course->value($anchor::CUR_STAGE);
-            $stage = $stageValue ? $stageValue->valueResource() : null;
-            if (!$stage) {
-                continue;
-            }
-            $count = $this->countLinked($term, $course->id());
-            $rows[] = [
-                'title' => (string) $course->displayTitle(),
-                'notation' => $notation,
-                'stage' => (string) $stage->displayTitle(),
-                'rank' => $anchor::stageRank(
-                    (string) $stage->value('skos:notation'),
-                    (string) $stage->value('schema:position'),
-                    $anchor->stageOrder()
-                ),
-                'count' => $count,
-                'url' => $count ? $this->searchUrl($term, $course->id()) : null,
-            ];
-        }
-
-        return self::stages($rows);
-    }
-
-    /**
-     * @param array[] $rows Courses with their title, notation, stage and rank of the stage.
-     * @return array<array{label: string, courses: array}>
-     */
-    public static function stages(array $rows): array
-    {
-        usort($rows, static fn (array $a, array $b): int
-            => [$a['rank'], $a['stage']] <=> [$b['rank'], $b['stage']]
-                ?: strnatcmp($a['notation'] . $a['title'], $b['notation'] . $b['title']));
-
-        $stages = [];
-        foreach ($rows as $row) {
-            // «6º Infantil de 5 años» is known by its age; «3º ESO», by its number.
-            $number = $row['title'];
-            $unit = '';
-            $stage = $row['stage'];
-            if (preg_match('~^(\d+)\s*\.?\s*([ºª°])\s*(\S+)(?:.*?\b(\d+)\s+(años?))?~u', $row['title'], $match)) {
-                $number = $match[4] ?? $match[1];
-                $unit = $match[5] ?? $match[2];
-                $stage = $match[3];
-            }
-            $stages[$row['stage']]['label'] = $stages[$row['stage']]['label'] ?? $stage;
-            $stages[$row['stage']]['courses'][] = [
-                'title' => $row['title'], 'number' => $number, 'unit' => $unit,
-                'count' => $row['count'], 'url' => $row['url'],
-            ];
-        }
-
-        return array_values($stages);
     }
 
     /**

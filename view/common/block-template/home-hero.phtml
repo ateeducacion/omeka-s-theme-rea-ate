@@ -6,21 +6,27 @@ $escapeAttr = $this->plugin('escapeHtmlAttr');
 
 $hero = $this->plugin('HomeContent')()->hero((string) $block->dataValue('html'));
 ?>
-<section class="home-hero home-band">
-    <div class="home-hero__text"><?php echo $hero['html']; ?></div>
-
-    <?php echo $this->partial('common/search-form', [
-        'idPrefix' => 'home-',
-        'class' => 'home-hero__search',
-        'placeholder' => $translate('Buscar por tema, materia o curso'),
-        'buttonText' => $translate('Buscar'),
-    ]); ?>
-
-    <?php if ($hero['links']): ?>
-        <ul class="home-hero__links">
-            <?php foreach ($hero['links'] as $link): ?>
-                <li><a href="<?php echo $escapeAttr($link['url']); ?>"><?php echo $escape($link['text']); ?></a></li>
-            <?php endforeach; ?>
-        </ul>
+<section class="home-hero">
+    <?php if ($hero['title'] !== ''): ?>
+        <h1 class="home-hero__title"><?php echo $hero['title']; ?></h1>
     <?php endif; ?>
+
+    <div class="home-hero__body">
+        <?php echo $hero['html']; ?>
+
+        <?php echo $this->partial('common/search-form', [
+            'idPrefix' => 'home-',
+            'class' => 'home-hero__search',
+            'placeholder' => $translate('Buscar por título o tema'),
+            'buttonText' => $translate('Buscar'),
+        ]); ?>
+
+        <?php if ($hero['links']): ?>
+            <ul class="home-hero__links">
+                <?php foreach ($hero['links'] as $link): ?>
+                    <li><a href="<?php echo $escapeAttr($link['url']); ?>"><?php echo $escape($link['text']); ?></a></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </div>
 </section>

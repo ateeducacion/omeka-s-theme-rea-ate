@@ -1,48 +1,19 @@
 // Block template «Portada: título y buscador» (common/block-template/home-hero) and what
 // the blocks of the home page share.
 
-// The first block touches the header, and the bands reach both edges of the window.
-.page-template-home {
-    #main-content { padding-top: 0; }
-
-    .block:has(> .home-band) { margin-block: 0; }
-    // One pixel over the previous band: no seam between them at fractional sizes.
-    .block:has(> .home-band) + .block > .home-band { margin-top: -1px; }
-}
-
-.home-band {
-    background: var(--ate-surface-dark);
-    color: var(--ate-text-on-dark);
-    // Paints the sides without widening the page, as 100vw would do with a scroll bar.
-    box-shadow: 0 0 0 100vmax var(--ate-surface-dark);
-    clip-path: inset(0 -100vmax);
-
-    a:focus-visible,
-    button:focus-visible {
-        outline: 3px solid var(--ate-text-on-dark);
-        outline-offset: 3px;
-    }
-}
-
 // Text of the editors, and the headings of the blocks.
 .home-title,
-.home-text h2,
-.home-courses__text h2 {
+.home-text h2 {
     margin: 0 0 8px;
     font-size: clamp(1.5rem, 2.4vw, 2rem);
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.015em;
+    color: var(--ate-color-brand-blue-dark);
     text-wrap: balance;
 }
 
-.home-title,
-.home-text h2 { color: var(--ate-color-brand-blue-dark); }
-
-.home-courses__text h2 { color: var(--ate-text-on-dark); }
-
-.home-text,
-.home-courses__text {
+.home-text {
     font-size: 17px;
     line-height: 1.55;
     overflow-wrap: break-word;
@@ -50,45 +21,63 @@
     p { max-width: 68ch; margin: 0 0 8px; color: inherit; }
 }
 
-.home-hero {
-    padding: 40px 0 16px;
+// The first block touches the header.
+.page-template-home {
+    #main-content { padding-top: 0; }
 
-    @media (min-width: $lg) { padding: 56px 0 24px; }
+    .block:has(> .home-hero) { margin-block: 0; }
 }
 
-.home-hero__text {
-    font-size: 18px;
-    line-height: 1.55;
+.home-hero {
+    padding: 36px 0 40px;
+    background: var(--ate-surface-soft);
+    // Paints the sides without widening the page, as 100vw would do with a scroll bar.
+    box-shadow: 0 0 0 100vmax var(--ate-surface-soft);
+    clip-path: inset(0 -100vmax);
+
+    @media (min-width: $lg) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 64px;
+        padding: 72px 0;
+    }
+}
+
+.home-hero__title {
+    margin: 0 0 16px;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--ate-color-brand-blue-dark);
+    text-wrap: balance;
     overflow-wrap: break-word;
 
-    h1 {
-        max-width: 18ch;
-        margin: 0 0 16px;
-        font-size: clamp(2.25rem, 5.2vw, 4.25rem);
-        font-weight: 800;
-        line-height: 1.04;
-        letter-spacing: -0.035em;
-        color: var(--ate-text-on-dark);
-        text-wrap: balance;
-    }
+    @media (min-width: $lg) { margin: 0; }
+}
 
-    p { max-width: 58ch; margin: 0 0 12px; }
+.home-hero__body {
+    min-width: 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--ate-text-body);
+    overflow-wrap: break-word;
 
-    a { color: inherit; }
+    p { max-width: 62ch; margin: 0 0 12px; color: inherit; }
 }
 
 .home-hero__search {
     display: flex;
-    max-width: 820px;
-    margin: 28px 0 0;
-    padding: 6px;
+    margin: 24px 0 0;
+    padding: 5px;
+    border: 1px solid var(--ate-text-muted);
     border-radius: var(--ate-radius-md);
     background: var(--ate-surface-canvas);
 
     // The whole form shows the focus.
     &:focus-within {
-        outline: 3px solid var(--ate-color-brand-yellow);
-        outline-offset: 3px;
+        outline: 3px solid var(--ate-color-brand-blue-mid);
+        outline-offset: 2px;
     }
 
     input[type="text"] {
@@ -96,10 +85,10 @@
         min-width: 0;
         height: auto;
         margin: 0;
-        padding: 10px 16px;
+        padding: 8px 14px;
         border: 0;
         background: transparent;
-        font-size: 18px;
+        font-size: 17px;
         color: var(--ate-text-ink);
 
         &:focus { outline: none; box-shadow: none; }
@@ -108,23 +97,23 @@
 
     button {
         flex: none;
-        min-height: 52px;
+        min-height: 46px;
         margin: 0;
-        padding: 0 32px;
+        padding: 0 24px;
         border: 0;
         border-radius: var(--ate-radius-sm);
-        background: var(--ate-color-brand-blue-mid);
+        background: var(--ate-color-brand-blue-dark);
         color: var(--ate-text-on-dark);
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 700;
         letter-spacing: 0;
         text-transform: none;
         cursor: pointer;
 
         &:hover,
-        &:focus { background: var(--ate-color-brand-blue-dark); color: var(--ate-text-on-dark); }
+        &:focus { background: var(--ate-color-brand-blue-mid); color: var(--ate-text-on-dark); }
 
-        &:focus-visible { outline: 3px solid var(--ate-color-brand-blue-mid); outline-offset: -6px; }
+        &:focus-visible { outline: 3px solid var(--ate-text-on-dark); outline-offset: -6px; }
 
         @media (max-width: $sm) { padding: 0 18px; }
     }
@@ -134,7 +123,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0 24px;
-    margin: 12px 0 0;
+    margin: 8px 0 0;
     padding: 0;
     list-style: none;
 
@@ -143,12 +132,7 @@
         align-items: center;
         min-height: 44px;
         font-size: 16px;
+        font-weight: 600;
         text-underline-offset: 4px;
-
-        &,
-        &:visited,
-        &:hover { color: var(--ate-text-on-dark); }
-
-        &:hover { text-decoration-thickness: 2px; }
     }
 }

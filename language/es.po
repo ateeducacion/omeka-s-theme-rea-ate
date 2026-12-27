@@ -1408,13 +1408,5 @@ msgid "Ordenar"
 msgstr "Ordenar"
 
 #: view/common/block-template/home-hero.phtml
-msgid "Buscar por tema, materia o curso"
-msgstr "Buscar por tema, materia o curso"
-
-#: view/common/block-template/home-courses.phtml
-msgid "%d recurso"
-msgstr "%d recurso"
-
-#: view/common/block-template/home-courses.phtml
-msgid "%d recursos"
-msgstr "%d recursos"
+msgid "Buscar por título o tema"
+msgstr "Buscar por título o tema"

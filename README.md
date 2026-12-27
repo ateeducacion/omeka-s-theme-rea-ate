@@ -138,10 +138,9 @@ tema.
 | Bloque | Plantilla | Qué se escribe | Qué pone el tema |
 |--------|-----------|----------------|------------------|
 | HTML | Portada: título y buscador | Un encabezado (el título), un texto y, si se quiere, una lista final con enlaces: son los accesos directos | El buscador |
-| HTML | Portada: cursos | Un encabezado y un texto | Los cursos vigentes del currículo, por etapas, cada uno con sus recursos. Los que no tienen salen apagados y sin enlace |
+| HTML | Portada: presentación en columnas | Un encabezado y, por cada columna, un *Encabezado 3* y su texto | Las columnas |
 | HTML | Portada: temáticas | Un encabezado y un texto | Las temáticas que tienen recursos, con cuántos |
 | Mostrar una vista previa | Portada: recursos en tarjetas | Las opciones del bloque: búsqueda, límite, título y texto del enlace | La miniatura y el sello «Recurso educativo abierto» de los que lo tienen |
-| HTML | Portada: aviso destacado | Un encabezado y un texto | El fondo destacado |
 
 En cualquiera de los textos, `[recursos]` y `[colecciones]` se sustituyen por los que hay en ese
 momento. Los recuentos solo tienen en cuenta lo público: los recursos del sitio y las colecciones que
@@ -150,7 +149,7 @@ tienen alguno.
 Los enlaces pueden ser direcciones completas o relativas al sitio, como `item-set` o
 `item?fulltext_search=agua`: así la página sirve también en otro sitio.
 
-Sin el currículo o sin temáticas en la instalación, su bloque no se muestra.
+Sin temáticas en la instalación, su bloque no se muestra.
 
 ---
 

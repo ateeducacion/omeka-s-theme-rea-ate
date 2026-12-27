@@ -90,7 +90,7 @@ class HomeBlocksTest extends TestCase
         );
         $declared = $matches[1];
 
-        $this->assertCount(6, $declared);
+        $this->assertCount(5, $declared);
         foreach ($declared as $key) {
             $folder = strpos($key, 'page_') === 0 ? 'page-template' : 'block-template';
             $name = substr($key, strrpos($key, '.') + 1);
@@ -102,23 +102,10 @@ class HomeBlocksTest extends TestCase
     {
         $html = $this->render('home-hero', '<h2>Título</h2><p>Texto</p><ul><li><a href="/item">A &amp; B</a></li></ul>');
 
-        $this->assertSame(1, substr_count($html, '<h1>'));
+        $this->assertSame(1, substr_count($html, '<h1 '));
         $this->assertStringContainsString('id="home-search-form"', $html);
         $this->assertStringContainsString('placeholder=', $html);
         $this->assertStringContainsString('A &amp; B', $html);
-    }
-
-    public function testOnlyCoursesWithResourcesAreLinks(): void
-    {
-        $stage = new Item(1, 'Educación Primaria', ['skos:notation' => ['PRI']]);
-        $html = $this->render('home-courses', '<h2>Cursos</h2>', [
-            new Item(7, '1º Primaria', ['skos:notation' => ['P01'], 'cur:etapa' => [$stage]]),
-            new Item(8, '2º Primaria', ['skos:notation' => ['P02'], 'cur:etapa' => [$stage]]),
-        ]);
-
-        $this->assertSame(1, substr_count($html, '<a '));
-        $this->assertStringContainsString('1º Primaria, 3 recursos', $html);
-        $this->assertStringContainsString('2º Primaria, 0 recursos', $html);
     }
 
     public function testThemesWithoutResourcesAreLeftOut(): void
@@ -129,13 +116,11 @@ class HomeBlocksTest extends TestCase
         $this->assertStringNotContainsString('Vacía', $html);
     }
 
-    /** Without a curriculum or themes there is no heading over nothing. */
+    /** No heading over nothing. */
     public function testBlocksWithNothingToShowPrintNothing(): void
     {
-        foreach (['home-courses', 'home-themes'] as $template) {
-            $this->assertSame('', trim($this->render($template, '<h2>Título</h2>')));
-        }
-        $this->assertSame('', trim($this->render('home-note', '<p>&nbsp;</p>')));
+        $this->assertSame('', trim($this->render('home-themes', '<h2>Título</h2>')));
+        $this->assertSame('', trim($this->render('home-about', '<p>&nbsp;</p>')));
     }
 
     /** The header keeps its form as it was: only the icon in the button. */
