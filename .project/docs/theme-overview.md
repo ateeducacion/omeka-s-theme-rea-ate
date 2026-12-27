@@ -146,10 +146,15 @@ unitarios no pueden ejecutarse desde otra rama sin ese andamiaje.
 
 ## 4. Portada y bloques
 
-La portada real (`/s/ceiplajares/page/home`) **no está compuesta por bloques del tema**:
-es un **único bloque `html`** con el hero escrito a mano en el editor de Omeka. Esto
-significa que buena parte del aspecto de la home vive **en la base de datos, no en el
-repositorio** — un cambio de portada no se ve en el diff del tema.
+La portada se compone con la plantilla de página `home` y las plantillas de bloque
+`home-hero`, `home-stats`, `home-cards` (bloque `html`) y `home-latest` (`browsePreview`),
+declaradas en `config/theme.ini` y descritas en el README. El contenido está en los bloques
+y el diseño, en `view/common/block-template/` y `asset/sass/components/home/`. El helper
+`HomeContent` saca del HTML que escribe el equipo de contenidos (encabezados, listas y
+enlaces) las partes que pinta cada plantilla.
+
+El sitio de ejemplo (`/s/ceiplajares/page/home`) usa todavía un **único bloque `html`** con
+el hero escrito a mano; hay que pasarlo a estos bloques.
 
 Bloques configurados en el sitio de ejemplo:
 
@@ -164,7 +169,8 @@ Bloques configurados en el sitio de ejemplo:
 Componentes del tema que sí participan de la portada:
 
 - **`home-audience-rail.phtml`** — carril de tarjetas por audiencia (profesorado, alumnado,
-  familias). Los tres destinos son ajustes de tema (`home_audience_*_url`).
+  familias). Los tres destinos son ajustes de tema (`home_audience_*_url`). No sale si la
+  página usa la plantilla `home`.
 - **`banner.phtml`** — banner con imagen, encabezado, descripción, posición y alto
   configurables (`banner_*`).
 - **`logos-bar.phtml`** — barra de logos institucionales.
@@ -409,7 +415,7 @@ criterios prioritarios). Existe un scope de commit `a11y` propio.
 |---|---|
 | Copia de plantilla de módulo | `view/search/results.phtml` está anclado a AdvancedSearch **3.4.60**. Son 4 hunks aditivos sin líneas *upstream* modificadas, así que el rebase es mecánico, pero hay que hacerlo en cada actualización. |
 | Caché estático de `AbstractFacet` | Ver §6.3. Cualquier retoque de las facetas agrupadas debe respetar la regla de una sola llamada por campo. |
-| Portada en base de datos | El hero de la home es un bloque `html` manual: no está versionado. |
+| Portada en base de datos | El hero del sitio de ejemplo sigue siendo un bloque `html` manual: falta pasarlo a las plantillas `home-*`. |
 | `results.properties` es de instancia | Si un administrador quita `schema:about` de las propiedades mostradas, el anclaje curricular deja de pintarse. |
 | msgids en español | `Otros niveles` y otras cadenas nuevas son msgids en español dentro de un catálogo cuyos msgids son ingleses. Funciona en `es`, pero cualquier otro locale vería español sin traducir. |
 | Cadenas del JS sin traducir | «Ver todos (N)», «Ver menos» y «Limpiar todo» están **codificadas en español dentro de `advanced-search-list.js`**, sin pasar por `translate()`. Para internacionalizarlas habría que inyectarlas desde PHP como `data-*`. |

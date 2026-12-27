@@ -1399,3 +1399,11 @@ msgstr ""
 #: view/search/sort-selector.phtml
 msgid "Ordenar"
 msgstr ""
+
+#: view/common/block-template/home-hero.phtml
+msgid "Buscar por tema, materia o curso"
+msgstr ""
+
+#: view/common/block-template/home-hero.phtml
+msgid "Último recurso publicado"
+msgstr ""

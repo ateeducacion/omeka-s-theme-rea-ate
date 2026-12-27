@@ -1,0 +1,31 @@
+// Block template «Portada: cifras» (common/block-template/home-stats).
+.home-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 40px;
+    margin: 0;
+    padding: 20px 0;
+    border-top: 1px solid var(--ate-hairline);
+    border-bottom: 1px solid var(--ate-hairline);
+    list-style: none;
+
+    @media (min-width: $lg) { margin: 0 48px; }
+}
+
+.home-stats__item {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.home-stats__number {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--ate-color-brand-blue-dark);
+}
+
+.home-stats__label {
+    font-size: 14px;
+    color: var(--ate-text-muted);
+}

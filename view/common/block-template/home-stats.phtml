@@ -1,0 +1,18 @@
+<?php
+/** HTML block «Portada: cifras»: a list, with each figure in bold. */
+$escape = $this->plugin('escapeHtml');
+$stats = $this->plugin('HomeContent')()->stats((string) $block->dataValue('html'));
+if (!$stats) {
+    return;
+}
+?>
+<ul class="home-stats">
+    <?php foreach ($stats as $stat): ?>
+        <li class="home-stats__item">
+            <?php if ($stat['number'] !== ''): ?>
+                <strong class="home-stats__number"><?php echo $escape($stat['number']); ?></strong>
+            <?php endif; ?>
+            <span class="home-stats__label"><?php echo $escape($stat['label']); ?></span>
+        </li>
+    <?php endforeach; ?>
+</ul>

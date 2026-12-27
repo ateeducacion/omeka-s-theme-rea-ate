@@ -1,0 +1,51 @@
+<?php
+/**
+ * HTML block «Portada: cabecera con buscador». The text is the editors'; the search
+ * form, the illustration and the newest resource are the theme's.
+ */
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+
+$home = $this->plugin('HomeContent')();
+$hero = $home->hero((string) $block->dataValue('html'));
+$image = $this->themeSettingAsset('home_hero_image');
+$newest = $home->newestItem();
+?>
+<section class="home-hero">
+    <div class="home-hero__content">
+        <div class="home-hero__text"><?php echo $hero['html']; ?></div>
+
+        <?php echo $this->partial('common/search-form', [
+            'idPrefix' => 'home-',
+            'class' => 'home-hero__search',
+            'placeholder' => $translate('Buscar por tema, materia o curso'),
+            'buttonText' => $translate('Buscar'),
+        ]); ?>
+
+        <?php if ($hero['buttons']): ?>
+            <ul class="home-hero__buttons">
+                <?php foreach ($hero['buttons'] as $button): ?>
+                    <li><a class="home-hero__button" href="<?php echo $escapeAttr($button['url']); ?>"><?php echo $escape($button['text']); ?></a></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </div>
+
+    <div class="home-hero__visual">
+        <?php if ($image): ?>
+            <img class="home-hero__image home-hero__image--custom" src="<?php echo $escapeAttr($image->assetUrl()); ?>" alt="">
+        <?php else: ?>
+            <img class="home-hero__image" src="<?php echo $escapeAttr($this->assetUrl('img/home-illustration.svg')); ?>" width="600" height="600" alt="">
+        <?php endif; ?>
+        <?php if ($newest): ?>
+            <a class="home-hero__newest" href="<?php echo $escapeAttr($newest->siteUrl()); ?>">
+                <span class="home-hero__newest-icon material-symbols-outlined" aria-hidden="true">new_releases</span>
+                <span class="home-hero__newest-text">
+                    <span class="home-hero__newest-label"><?php echo $escape($translate('Último recurso publicado')); ?></span>
+                    <span class="home-hero__newest-title"><?php echo $escape($newest->displayTitle()); ?></span>
+                </span>
+            </a>
+        <?php endif; ?>
+    </div>
+</section>

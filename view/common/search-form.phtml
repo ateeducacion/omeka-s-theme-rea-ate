@@ -4,6 +4,9 @@
  * one per screen size, and a repeated id leaves labels pointing at another form.
  *
  * @var string|null $idPrefix Prefix of the ids; without it they are Omeka's.
+ * @var string|null $class Class of the form.
+ * @var string|null $placeholder Hint inside the empty field.
+ * @var string|null $buttonText Visible text of the button; without it there is only the icon.
  */
 $translate = $this->plugin('translate');
 $escapeAttr = $this->plugin('escapeHtmlAttr');
@@ -22,8 +25,12 @@ if ($cataloguePath !== null && $this->siteSetting('search_type', 'sitewide') !==
 }
 $searchValue = $queryParam->text($sent, 'fulltext_search') ?: $queryParam->text($sent, $searchName);
 ?>
-<form action="<?php echo $escapeAttr($searchAction); ?>" id="<?php echo $idPrefix; ?>search-form" aria-label="<?php echo $escapeAttr($translate('Search')); ?>" role="search">
+<form action="<?php echo $escapeAttr($searchAction); ?>" id="<?php echo $idPrefix; ?>search-form" aria-label="<?php echo $escapeAttr($translate('Search')); ?>" role="search"<?php if (!empty($class)): ?> class="<?php echo $escapeAttr($class); ?>"<?php endif; ?>>
     <input type="text" id="<?php echo $idPrefix; ?>fulltext-search" name="<?php echo $searchName; ?>" value="<?php echo $escapeAttr($searchValue); ?>"
-        aria-label="<?php echo $escapeAttr($translate('Query')); ?>">
-    <button id="<?php echo $idPrefix; ?>search-submit" type="submit" aria-label="<?php echo $escapeAttr($translate('Search')); ?>" title="<?php echo $escapeAttr($translate('Search')); ?>"><span class="o-icon-search" aria-hidden="true"></span></button>
+        aria-label="<?php echo $escapeAttr($translate('Query')); ?>"<?php if (!empty($placeholder)): ?> placeholder="<?php echo $escapeAttr($placeholder); ?>"<?php endif; ?>>
+    <?php if (!empty($buttonText)): ?>
+        <button id="<?php echo $idPrefix; ?>search-submit" type="submit"><?php echo $this->escapeHtml($buttonText); ?></button>
+    <?php else: ?>
+        <button id="<?php echo $idPrefix; ?>search-submit" type="submit" aria-label="<?php echo $escapeAttr($translate('Search')); ?>" title="<?php echo $escapeAttr($translate('Search')); ?>"><span class="o-icon-search" aria-hidden="true"></span></button>
+    <?php endif; ?>
 </form>
