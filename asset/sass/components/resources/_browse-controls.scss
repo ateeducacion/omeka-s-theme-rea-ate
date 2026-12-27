@@ -58,7 +58,7 @@ body.index.search {
         border-radius: var(--ate-radius-pill);
         background: var(--ate-surface-soft);
         color: var(--ate-text-muted);
-        font-size: 12px;
+        font-size: $font__sm-size;
         font-weight: 500;
         white-space: nowrap;
 
@@ -138,7 +138,7 @@ body.index.search {
         background: var(--ate-color-brand-blue-dark);
         color: var(--ate-text-on-dark);
         font-family: var(--ate-font-body);
-        font-size: 12px;
+        font-size: $font__sm-size;
         font-weight: 700;
         line-height: 1;
         cursor: pointer;
@@ -168,7 +168,7 @@ body.index.search {
         border-radius: var(--ate-radius-pill);
         background: var(--ate-surface-soft);
         color: var(--ate-text-muted);
-        font-size: 12px;
+        font-size: $font__sm-size;
         font-weight: 500;
         white-space: nowrap;
 

@@ -1410,3 +1410,11 @@ msgstr "Ordenar"
 #: view/common/block-template/home-hero.phtml
 msgid "Buscar por título o tema"
 msgstr "Buscar por título o tema"
+
+#: view/layout/layout.phtml
+msgid "Mostrar la descripción"
+msgstr "Mostrar la descripción"
+
+#: view/layout/layout.phtml
+msgid "No se ha podido cargar la descripción."
+msgstr "No se ha podido cargar la descripción."

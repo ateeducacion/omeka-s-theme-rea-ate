@@ -4,7 +4,7 @@
 
 .project-funding__eyebrow {
     display: block;
-    font-size: 10px;
+    font-size: $font__sm-size;
     font-weight: 700;
     letter-spacing: 1.4px;
     text-transform: uppercase;
@@ -44,7 +44,7 @@
 
 .project-funding__description {
     margin: 0;
-    font-size: 12px;
+    font-size: $font__sm-size;
     line-height: 1.55;
     color: var(--ate-text-muted);
     display: -webkit-box;
@@ -57,7 +57,7 @@
     display: block;
     text-align: right;
     margin-top: 6px;
-    font-size: 12px;
+    font-size: $font__sm-size;
     font-weight: 600;
     color: var(--ate-color-brand-blue-mid);
     text-decoration: none;

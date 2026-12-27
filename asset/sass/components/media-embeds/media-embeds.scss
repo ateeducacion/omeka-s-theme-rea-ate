@@ -231,7 +231,7 @@
         border-radius: 6px;
         background: var(--ate-surface-dark);
         color: var(--ate-text-on-dark);
-        font-size: 0.8rem;
+        font-size: $font__sm-size;
         font-weight: 400;
         line-height: 1.4;
         letter-spacing: normal;
@@ -308,7 +308,7 @@
   &__header-text { flex: 1; min-width: 0; }
 
   &__type {
-    font-size: 10px;
+    font-size: $font__sm-size;
     font-weight: 700;
     letter-spacing: 1.2px;
     text-transform: uppercase;
@@ -363,7 +363,7 @@
 
   // Brand name keeps its own casing; letter-spacing only
   &__type {
-    font-size: 10px;
+    font-size: $font__sm-size;
     font-weight: 700;
     letter-spacing: 1.2px;
     color: rgba(255, 255, 255, 0.65);

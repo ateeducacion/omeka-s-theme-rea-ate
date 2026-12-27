@@ -59,6 +59,9 @@ $this->htmlElement('body')->appendAttribute('class', 'user-bar');
 // Expose the API base path so resource-link-info.js does not have to hardcode
 // "/api/items", which breaks whenever Omeka is installed in a subdirectory.
 $this->htmlElement('body')->setAttribute('data-api-items-base', $this->basePath('/api/items'));
+// Texts of the same script, in the language of the site.
+$this->htmlElement('body')->setAttribute('data-resource-info-label', $this->translate('Mostrar la descripción'));
+$this->htmlElement('body')->setAttribute('data-resource-info-error', $this->translate('No se ha podido cargar la descripción.'));
 ?>
 
 <?php echo $this->doctype(); ?>

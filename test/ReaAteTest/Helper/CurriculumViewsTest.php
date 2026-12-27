@@ -6,6 +6,7 @@ namespace ReaAteTest\Helper;
 
 use OmekaTheme\Helper\CurriculumBlock;
 use OmekaTheme\Helper\ResultCardCurriculum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReaAteTest\Helper\Fake\Api;
 use ReaAteTest\Helper\Fake\Item;
@@ -150,6 +151,34 @@ class CurriculumViewsTest extends TestCase
         );
         $this->assertSame('es', $block['lang']);
         $this->assertNull($this->block()['lang']);
+    }
+
+    /** @return array<string, array{string, ?string, bool}> Rights, licence URI, whether the rights stay. */
+    public static function rights(): array
+    {
+        $bySa = 'https://creativecommons.org/licenses/by-sa/4.0/';
+        return [
+            'same licence in English' => ['creative commons: attribution - share alike 4.0', $bySa, false],
+            'same licence in Spanish' => ['Creative Commons Reconocimiento-CompartirIgual 4.0', $bySa, false],
+            'same licence, short name' => ['CC BY-SA 4.0', $bySa, false],
+            'another licence' => ['creative commons: attribution - non commercial 4.0', $bySa, true],
+            'something else' => ['© Gobierno de Canarias', $bySa, true],
+            'a sentence that adds something' => ['CC BY-SA 4.0 salvo las fotos; © de su autora', $bySa, true],
+            'no licence' => ['creative commons: attribution - share alike 4.0', null, true],
+            'a licence without badge' => ['CC BY-SA 4.0', 'https://example.org/licence', true],
+        ];
+    }
+
+    #[DataProvider('rights')]
+    public function testRightsThatRepeatTheLicenceAreLeftOut(string $rights, ?string $license, bool $stay): void
+    {
+        $values = ['dcterms:rights' => [new Value($rights)]];
+        if ($license) {
+            $values['dcterms:license'] = [new Value('', $license)];
+        }
+        $block = $this->block(['anclaje_properties' => 'dcterms:rights'], false, new Item(96, 'Recurso', $values));
+
+        $this->assertSame($stay ? ['dcterms:rights'] : [], array_keys($block['properties']));
     }
 
     public function testTheLocaleFilterAlsoAppliesInsideTheSubjectCards(): void
