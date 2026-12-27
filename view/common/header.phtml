@@ -26,6 +26,12 @@ $navDepth = (int) $this->themeSetting('nav_depth') ? (int) $this->themeSetting('
 			</a>
 		</div>
 
+		<?php // Small screens: opens the search row below. script.js shows it; without JavaScript the row is always open. ?>
+		<button type="button" class="main-header__search-toggle" hidden aria-expanded="false" aria-controls="header-search-mobile"
+			aria-label="<?php echo $this->escapeHtmlAttr($translate('Search')); ?>">
+			<span class="material-symbols-outlined" aria-hidden="true">search</span>
+		</button>
+
 		<?php if ($this->themeSetting('header_menu')): ?>
 		<nav class="main-navigation">
 			<div class="main-navigation__container">
@@ -51,7 +57,7 @@ $navDepth = (int) $this->themeSetting('nav_depth') ? (int) $this->themeSetting('
 		<?php echo $this->partial('common/menu-drawer'); ?>
 		<?php endif; ?>
 
-		<div class="main-header__search-area main-header__search-area--mobile">
+		<div class="main-header__search-area main-header__search-area--mobile" id="header-search-mobile">
 			<div class="main-header__search-form">
 				<?php echo $this->partial('common/search-form', ['idPrefix' => 'mobile-']); ?>
 			</div>

@@ -13,10 +13,14 @@
     letter-spacing: 0;
     color: var(--ate-color-brand-blue-dark);
     padding: 3px 10px 3px 7px;
-    white-space: nowrap;
+    // A long name takes two lines instead of losing its end.
+    max-width: 100%;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
     text-decoration: none;
 
     .material-symbols-outlined {
+        flex: 0 0 auto;
         font-size: 14px;
         color: var(--ate-color-brand-blue-mid);
     }

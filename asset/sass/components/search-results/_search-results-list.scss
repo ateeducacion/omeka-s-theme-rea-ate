@@ -121,6 +121,7 @@ ul.resource-list.search-result-list.list > li.resource.item,
             > .property {
                 margin: 0;
                 flex: 0 0 auto;
+                max-width: 100%; // a long type name wraps inside the card
 
                 dt { display: none; }
                 dd { margin: 0; padding: 0; }

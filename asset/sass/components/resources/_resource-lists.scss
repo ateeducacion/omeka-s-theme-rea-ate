@@ -37,8 +37,8 @@
 
     &--compact { margin-left: 8px; }
 
-    .resource-card__body > &,
-    .resource-row__body > & { align-self: flex-start; }
+    // At the foot of the card, across from the date.
+    .resource-catalog-footer > & { min-height: 44px; margin-left: auto; }
 }
 
 .my-list-link {

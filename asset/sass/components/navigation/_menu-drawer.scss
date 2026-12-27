@@ -142,6 +142,35 @@
         }
     }
 
+    // Advanced search and account, which the top bar shows on wide screens.
+    &__extra {
+        list-style: none;
+        margin: 0;
+        padding: 0 15px 20px;
+        text-align: left;
+
+        li {
+            margin: 0;
+            padding: 0;
+
+            &::before { content: none !important; }
+        }
+
+        a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: $color__secondary-contrast;
+            font-size: 16px;
+            text-decoration: none;
+
+            &:hover,
+            &:focus { text-decoration: underline; }
+        }
+
+        // An open submenu may be longer than the menu and reach these links.
+        .menu-container:has(.expanded) + & { display: none; }
+    }
+
     .menu-item-has-children {
         > a {
             &::after {

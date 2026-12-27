@@ -113,14 +113,14 @@
 
     function buildLrtBadge(rawText) {
         var label   = lrtNormalize(rawText.trim());
-        var MAX     = 35;
-        var clipped = label.length > MAX;
-        var display = clipped ? label.substring(0, 34) + '…' : label;
+        // «Contenidos multimedia: vídeos» shows «Vídeos», as in resource-type-badge.phtml.
+        var parts   = label.match(/^([^:]+:\s+)(\S[\s\S]*)$/);
+        var display = parts ? parts[2].charAt(0).toUpperCase() + parts[2].slice(1) : label;
         var icon    = lrtIcon(label.toLowerCase());
 
         var badge = document.createElement('span');
         badge.className = 'resource-type-badge';
-        if (clipped) badge.title = label;
+        if (parts) badge.title = label;
 
         var iconEl = document.createElement('span');
         iconEl.className = 'material-symbols-outlined';
@@ -128,7 +128,15 @@
         iconEl.textContent = icon;
 
         badge.appendChild(iconEl);
-        badge.appendChild(document.createTextNode(' ' + display));
+        var text = document.createElement('span');
+        if (parts) {
+            var family = document.createElement('span');
+            family.className = 'screen-reader-text';
+            family.textContent = parts[1];
+            text.appendChild(family);
+        }
+        text.appendChild(document.createTextNode(display));
+        badge.appendChild(text);
         return badge;
     }
 

@@ -24,9 +24,14 @@ if ($resourceTypeValue):
     $typeLabel = preg_replace('/([a-z])([A-Z])/', '$1 $2', $typeLabel);
     $typeLabel = ucfirst($typeLabel);
 
-    // Truncate to 35 chars; keep full label for the title attribute.
-    $truncated    = mb_strlen($typeLabel) > 35;
-    $displayLabel = $truncated ? mb_substr($typeLabel, 0, 34) . '…' : $typeLabel;
+    // «Contenidos multimedia: vídeos» shows «Vídeos»: the family stays for screen readers and
+    // in the title. The same rule is in advanced-search-list.js.
+    $family = '';
+    $displayLabel = $typeLabel;
+    if (preg_match('/^([^:]+:\s+)(\S.*)$/us', $typeLabel, $m)) {
+        $family = $m[1];
+        $displayLabel = mb_strtoupper(mb_substr($m[2], 0, 1)) . mb_substr($m[2], 1);
+    }
 
     // Map common resource-type keywords to contextual Material Symbols icons.
     $typeLower = mb_strtolower($typeLabel);
@@ -66,8 +71,8 @@ if ($resourceTypeValue):
 <?php
 $badgeClass = trim('resource-type-badge ' . ($class ?? ''));
 ?>
-<span class="<?php echo $escapeAttr($badgeClass); ?>"<?php if ($truncated): ?> title="<?php echo $escapeAttr($typeLabel); ?>"<?php endif; ?>>
+<span class="<?php echo $escapeAttr($badgeClass); ?>"<?php if ($family !== ''): ?> title="<?php echo $escapeAttr($typeLabel); ?>"<?php endif; ?>>
     <span class="material-symbols-outlined" aria-hidden="true"><?php echo $icon; ?></span>
-    <?php echo $escape($displayLabel); ?>
+    <span><?php if ($family !== ''): ?><span class="screen-reader-text"><?php echo $escape($family); ?></span><?php endif; ?><?php echo $escape($displayLabel); ?></span>
 </span>
 <?php endif; ?>
