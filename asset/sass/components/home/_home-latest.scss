@@ -44,7 +44,10 @@
 
 .home-latest__thumbnail {
     display: grid;
+    // A square image must not make the row taller than its box.
+    grid-template-rows: 100%;
     place-items: center;
+    overflow: hidden;
     height: 170px;
     background: var(--ate-surface-card);
     color: var(--ate-color-brand-blue-mid);
