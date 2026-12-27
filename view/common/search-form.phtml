@@ -25,5 +25,5 @@ $searchValue = $queryParam->text($sent, 'fulltext_search') ?: $queryParam->text(
 <form action="<?php echo $escapeAttr($searchAction); ?>" id="<?php echo $idPrefix; ?>search-form" aria-label="<?php echo $escapeAttr($translate('Search')); ?>" role="search">
     <input type="text" id="<?php echo $idPrefix; ?>fulltext-search" name="<?php echo $searchName; ?>" value="<?php echo $escapeAttr($searchValue); ?>"
         aria-label="<?php echo $escapeAttr($translate('Query')); ?>">
-    <button id="<?php echo $idPrefix; ?>search-submit" type="submit" aria-label="<?php echo $escapeAttr($translate('Submit')); ?>" title="<?php echo $escapeAttr($translate('Submit')); ?>"><span class="o-icon-search" aria-hidden="true"></span></button>
+    <button id="<?php echo $idPrefix; ?>search-submit" type="submit" aria-label="<?php echo $escapeAttr($translate('Search')); ?>" title="<?php echo $escapeAttr($translate('Search')); ?>"><span class="o-icon-search" aria-hidden="true"></span></button>
 </form>

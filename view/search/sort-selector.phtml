@@ -1,0 +1,36 @@
+<?php
+/**
+ * Order of the results. The options come from the search configuration of AdvancedSearch:
+ * without a list there, or with a single order, nothing is printed.
+ *
+ * The module reloads the page on change (search.js); without JavaScript the button sends
+ * the form, with the rest of the query.
+ *
+ * Override of AdvancedSearch 3.4.60, whose select has no name when the configuration
+ * leaves its label empty.
+ *
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \Laminas\Form\Element\Select $select
+ * @var array $params
+ */
+if (count($select->getValueOptions()) <= 1) {
+    return;
+}
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$translate = $this->plugin('translate');
+
+$sent = array_diff_key($this->params()->fromQuery(), ['sort' => true, 'page' => true]);
+$hidden = array_filter(explode('&', http_build_query($sent)));
+?>
+<form method="get" action="" class="search-sort<?= empty($params['as_url']) ? '' : ' as-url' ?>">
+    <?php foreach ($hidden as $pair): ?>
+    <?php [$name, $value] = array_map('urldecode', explode('=', $pair, 2)); ?>
+    <input type="hidden" name="<?= $escapeAttr($name) ?>" value="<?= $escapeAttr($value) ?>">
+    <?php endforeach; ?>
+    <label>
+        <span class="search-sort__label"><?= $escape($translate($select->getLabel() ?: 'Sort by')) ?></span>
+        <?= $this->formSelect($select) ?>
+    </label>
+    <noscript><button type="submit" class="button"><?= $escape($translate('Ordenar')) ?></button></noscript>
+</form>

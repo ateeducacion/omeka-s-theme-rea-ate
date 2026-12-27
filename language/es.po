@@ -1396,3 +1396,17 @@ msgstr "Esta lista no tiene recursos."
 #: helper/ActiveFilters.php
 msgid "ningún recurso en ese intervalo"
 msgstr "ningún recurso en ese intervalo"
+
+#: view/search/search.phtml
+#, php-format
+msgid "Resultados para «%s»"
+msgstr "Resultados para «%s»"
+
+#: view/search/search.phtml
+#, php-format
+msgid "Sin resultados para «%s»"
+msgstr "Sin resultados para «%s»"
+
+#: view/search/sort-selector.phtml
+msgid "Ordenar"
+msgstr "Ordenar"

@@ -1389,3 +1389,17 @@ msgstr ""
 #: helper/ActiveFilters.php
 msgid "ningún recurso en ese intervalo"
 msgstr ""
+
+#: view/search/search.phtml
+#, php-format
+msgid "Resultados para «%s»"
+msgstr ""
+
+#: view/search/search.phtml
+#, php-format
+msgid "Sin resultados para «%s»"
+msgstr ""
+
+#: view/search/sort-selector.phtml
+msgid "Ordenar"
+msgstr ""

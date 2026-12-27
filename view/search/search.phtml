@@ -182,14 +182,22 @@ if ($showMapView) {
 <?php else: // Normal search. ?>
 
     <?php
-    if ($query->isBrowse()) {
-        // No search query.
-        $mainTitle = $translate($searchConfig->subSetting('results', 'label_default') ?: 'Search');
+    $searchedText = trim((string) $query->getQuery());
+    if ($searchedText !== '') {
+        $mainTitle = sprintf($translate($documentCount ? 'Resultados para «%s»' : 'Sin resultados para «%s»'), $searchedText);
+    } elseif (!$query->isSearchQuery()) {
+        // The whole catalogue, or part of it through the facets, which show as chips below.
+        // «Search», which the module saves in the language of the installation, is its default
+        // and not a choice: it says nothing as the title of a catalogue.
+        $label = (string) $searchConfig->subSetting('results', 'label_default');
+        $mainTitle = $translate(in_array($label, ['', 'Search', $translate('Search')], true) ? 'Recursos educativos' : $label);
     } else {
-        $mainTitle = $response->getTotalResults()
+        $mainTitle = $documentCount
             ? $translate($searchConfig->subSetting('results', 'label_results') ?: 'Search results')
             : $translate($searchConfig->subSetting('results', 'label_no_results') ?: 'No results');
     }
+    // The count goes with the title: the module does not have to print it again above the list.
+    $displayPartsHeader = array_diff_key($displayPartsHeader, ['total_results' => true]);
 
     $this->htmlElement('body')->appendAttribute('class', 'search-page resource browse');
     if (!$isPartial) {
@@ -197,8 +205,12 @@ if ($showMapView) {
         $this->plugin('PageMeta')($mainTitle);
     }
     ?>
-    <?php // The page title is hidden to give the results the space: screen readers still need one. ?>
-    <h1 class="screen-reader-text"><?= $escape($mainTitle) ?></h1>
+    <header class="search-heading">
+        <h1 class="search-heading__title"><?= $escape($mainTitle) ?></h1>
+        <?php if ($documentCount): ?>
+        <p class="search-heading__count"><strong><?= (int) $documentCount ?></strong> <?= $escape($translate((int) $documentCount === 1 ? 'recurso' : 'recursos')) ?></p>
+        <?php endif; ?>
+    </header>
 
 <?php endif; ?>
 
@@ -224,7 +236,7 @@ if ($showMapView) {
         <?php if ($displayPartsHeader): ?>
         <div class="search-results-part search-results-header">
             <div id="active-filter-chips" class="active-filter-chips" aria-live="polite"></div>
-            <?= $partial('search/results-header-footer', $variables + ['resultPart' => 'header']) ?>
+            <?= $partial('search/results-header-footer', ['resultPart' => 'header', 'displayParts' => $displayPartsHeader] + $variables) ?>
         </div>
         <?php else: ?>
         <div id="active-filter-chips" class="active-filter-chips" aria-live="polite"></div>
