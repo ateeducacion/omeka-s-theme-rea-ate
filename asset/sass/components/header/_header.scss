@@ -147,6 +147,83 @@
         }
     }
 
+    // One line on small screens: logo, search button and menu. script.js adds
+    // .has-search-toggle; without JavaScript the search row stays open below.
+    &__search-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--ate-radius-md);
+        background: none;
+        color: var(--ate-color-brand-blue-dark);
+
+        .material-symbols-outlined { font-size: 30px; }
+
+        &:hover:not(.disabled),
+        &:focus,
+        &[aria-expanded="true"] {
+            background: var(--ate-surface-soft);
+            color: var(--ate-color-brand-blue-mid);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ate-color-brand-blue-mid);
+            outline-offset: 2px;
+        }
+
+        &[hidden] { display: none; }
+
+        @media (min-width: $lg) { display: none; }
+    }
+
+    &.has-search-toggle {
+        @media (max-width: #{$lg - 1px}) {
+            .main-header__main-bar {
+                flex-wrap: nowrap;
+                min-height: 63px; // 64 with the rule above it
+            }
+
+            .main-header__site-title {
+                flex: 0 1 auto;
+                min-width: 0;
+                max-width: none;
+                margin-right: auto;
+            }
+
+            .main-header__site-name { font-size: 14px; }
+
+            // The logo already carries the name as its alternative text.
+            @media (max-width: 359px) {
+                img + .main-header__site-name { display: none; }
+            }
+
+            .main-navigation { flex: 0 0 auto; }
+            .main-navigation__toggle { margin: 0 0 0 8px; }
+
+            // Over the page, so that opening it moves nothing.
+            .main-header__search-area--mobile {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                padding: 12px 15px;
+                background: $color__white;
+                box-shadow: 0 6px 12px rgba(12, 44, 132, 0.12);
+
+                @media (min-width: $md) { padding: 12px 30px; }
+
+                input { height: 44px; }
+            }
+
+            &.search-open .main-header__search-area--mobile { display: block; }
+        }
+    }
+
     // Compact search in main-bar (desktop, hidden until .header-scrolled)
     &__search-area--compact {
         display: none;

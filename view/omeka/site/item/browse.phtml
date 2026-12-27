@@ -260,6 +260,7 @@ if ($isList) {
             $summary = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $body)));
 
             $addedDate = $this->plugin('AddedDate')($item, 'resource-days-ago');
+            $saveButton = trim($this->partial('common/save-to-list', ['resource' => $item]));
 
             $canUpdate = $showToolbox && $item->userIsAllowed('update');
             $canDelete = $showToolbox && $item->userIsAllowed('delete');
@@ -304,7 +305,6 @@ if ($isList) {
                             <a href="<?php echo $escapeAttr($resourceUrl); ?>"><?php echo $escape($title); ?></a>
                         </h2>
                         <?php echo $this->partial('common/rea-seal', ['resource' => $item, 'class' => 'rea-seal--card']); ?>
-                        <?php echo $this->partial('common/save-to-list', ['resource' => $item]); ?>
 
                         <div class="resource-card__meta">
                             <?php if ($educationalLevel): ?>
@@ -322,9 +322,10 @@ if ($isList) {
                             <p class="resource-card__summary"><?php echo $escape($summary); ?></p>
                         <?php endif; ?>
 
-                        <?php if ($addedDate || $adminActions): ?>
+                        <?php if ($addedDate || $saveButton !== '' || $adminActions): ?>
                             <div class="resource-catalog-footer">
                                 <?php echo $addedDate; ?>
+                                <?php echo $saveButton; ?>
 
                                 <?php if ($adminActions): ?>
                                     <?php echo $this->partial('common/resource-admin-actions', $adminActions); ?>
@@ -373,15 +374,15 @@ if ($isList) {
                         <h2 class="resource-row__title">
                             <a href="<?php echo $escapeAttr($resourceUrl); ?>"><?php echo $escape($title); ?></a>
                         </h2>
-                        <?php echo $this->partial('common/save-to-list', ['resource' => $item]); ?>
 
                         <?php if ($summary !== ''): ?>
                             <p class="resource-row__summary"><?php echo $escape($summary); ?></p>
                         <?php endif; ?>
 
-                        <?php if ($addedDate || $adminActions): ?>
+                        <?php if ($addedDate || $saveButton !== '' || $adminActions): ?>
                             <div class="resource-catalog-footer">
                                 <?php echo $addedDate; ?>
+                                <?php echo $saveButton; ?>
 
                                 <?php if ($adminActions): ?>
                                     <?php echo $this->partial('common/resource-admin-actions', $adminActions); ?>

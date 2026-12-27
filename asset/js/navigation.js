@@ -249,7 +249,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
 // Trap focus.
 function getFocusableElements(container) {
-	return container.querySelectorAll('.main-navigation__toggle, #menu-backer, .in-viewport > li > a');
+	// The links after the menu hide while one of its submenus is open.
+	const extra = mmTargets.length ? '' : ', .menu-drawer__extra a';
+	return container.querySelectorAll('.main-navigation__toggle, #menu-backer, .in-viewport > li > a' + extra);
 }
 
 function trapFocus(container) {
@@ -344,6 +346,7 @@ function closeMenuDrawer() {
 	mmDrawer.setAttribute('aria-hidden', 'true');
 	mmDrawer.setAttribute('inert', '');
 	mmToggli.classList.remove( 'open' );
+	mmToggli.setAttribute('aria-expanded', 'false');
 	mmToggli.focus();
 
 	if (typeof cleanupTrap === 'function') {

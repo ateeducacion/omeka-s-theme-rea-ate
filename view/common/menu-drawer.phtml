@@ -29,5 +29,16 @@ $previousText = $this->translate('Previous');
 
 		</div><!-- .menu-container -->
 
+		<?php // What the top bar offers on wide screens, which small ones do not show. ?>
+		<ul class="menu-drawer__extra">
+			<li><a href="<?php echo $escAttr($this->url('site/resource', ['site-slug' => $this->currentSite()->slug(), 'controller' => 'item', 'action' => 'search'])); ?>"><?php echo $escHtml($this->translate('Advanced search')); ?></a></li>
+			<?php if ($this->identity()): ?>
+			<li><a href="<?php echo $escAttr($this->url('admin')); ?>"><?php echo $escHtml($this->translate('Admin Panel')); ?></a></li>
+			<li><a href="<?php echo $escAttr($this->url('logout', [], true)); ?>"><?php echo $escHtml($this->translate('Logout')); ?></a></li>
+			<?php else: ?>
+			<li><a href="<?php echo $escAttr($this->url('login')); ?>"><?php echo $escHtml($this->translate('Login')); ?></a></li>
+			<?php endif; ?>
+		</ul>
+
 	</div><!-- .wrap -->
 </nav><!-- menu-drawer -->

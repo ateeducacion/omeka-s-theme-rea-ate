@@ -21,6 +21,13 @@
             display: none;
         }
 
+        // 44 px to press, without a bigger drawing.
+        &::before {
+            content: '';
+            position: absolute;
+            inset: -8px -5px;
+        }
+
         span {
             display: block;
             position: absolute;

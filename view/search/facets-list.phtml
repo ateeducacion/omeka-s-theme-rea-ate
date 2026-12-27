@@ -107,7 +107,7 @@ $facetPartialByType = [
             ?>
             <input id="search-refine" name="refine" class="search-refine autosuggest" autocomplete="off" data-autosuggest-url="<?= $escapeAttr($suggestUrl) ?>" data-autosuggest-fill-input="1" value="<?= $escape($query->getQueryRefine()) ?>"<?= $labelRefine ? ' data-placeholder="' . $escapeAttr($translate($labelRefine)) . '"' : '' ?>/>
             <?php if (!$displayButtonSubmit): ?>
-            <button id="search-refine-submit" class="button search-refine" type="submit"><?= $escape($translate('Submit')) ?></button>
+            <button id="search-refine-submit" class="button search-refine" type="submit"><?= $escape($translate('Search')) ?></button>
             <?php endif; ?>
         </div>
         <?php endif; ?>

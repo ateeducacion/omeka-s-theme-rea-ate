@@ -19,6 +19,11 @@ const freedomScripts = () => {
         } else if (scrollPos === 0) {
             mainHeader.classList.remove('header-scrolled');
         }
+        placeMenuDrawer();
+    }
+
+    // Right below the header, whose height changes on scroll and between screens.
+    function placeMenuDrawer() {
         if (menuDrawer) {
             menuDrawer.style.top = mainHeader.offsetHeight + 'px';
             menuDrawer.style.height = 'calc(100% - ' + mainHeader.offsetHeight + 'px)';
@@ -64,7 +69,10 @@ const freedomScripts = () => {
     }
 
     if (window.ResizeObserver) {
-        new ResizeObserver(refreshBodyPaddingTop).observe(mainHeader);
+        new ResizeObserver(() => {
+            refreshBodyPaddingTop();
+            placeMenuDrawer();
+        }).observe(mainHeader);
     }
 
     function getUserBarHeight() {
@@ -243,6 +251,39 @@ const freedomScripts = () => {
     };
     hideHeroDuplicate(document.querySelector('.item-hero .rea-seal'), 'schema:additionalType');
     hideHeroDuplicate(document.querySelector('.item-hero__title'), 'dcterms:title');
+
+    // Small screens: the search row folds behind a button, so the header takes one line.
+    const searchToggle = document.querySelector('.main-header__search-toggle');
+    const searchArea = document.getElementById('header-search-mobile');
+    if (searchToggle && searchArea) {
+        const setSearchOpen = (open) => {
+            mainHeader.classList.toggle('search-open', open);
+            searchToggle.setAttribute('aria-expanded', String(open));
+        };
+        const isInside = (node) => searchArea.contains(node) || searchToggle.contains(node);
+
+        mainHeader.classList.add('has-search-toggle');
+        searchToggle.hidden = false;
+        searchToggle.addEventListener('click', () => {
+            const open = !mainHeader.classList.contains('search-open');
+            setSearchOpen(open);
+            if (open) {
+                searchArea.querySelector('input').focus();
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && mainHeader.classList.contains('search-open')) {
+                setSearchOpen(false);
+                searchToggle.focus();
+            }
+        });
+        // It covers the page: close it when the visitor goes on with something else.
+        ['focusin', 'click'].forEach((name) => document.addEventListener(name, (event) => {
+            if (!isInside(event.target)) {
+                setSearchOpen(false);
+            }
+        }));
+    }
 
     // Prevent empty search form submission
     document.querySelectorAll('.main-header__search-form form').forEach(function(form) {

@@ -95,6 +95,7 @@ body.index.search {
         position: absolute;
         top: 12px;
         left: 12px;
+        max-width: calc(100% - 24px);
         z-index: 1;
     }
 
