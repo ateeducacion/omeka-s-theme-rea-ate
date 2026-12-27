@@ -535,10 +535,6 @@ msgstr ""
 msgid "Copy this text:"
 msgstr ""
 
-#: view/common/resource-page-block-layout/media-embeds.phtml:125
-msgid "Download the original file to your device."
-msgstr ""
-
 #: view/common/resource-page-block-layout/media-embeds.phtml:129
 msgid "Link copied"
 msgstr ""

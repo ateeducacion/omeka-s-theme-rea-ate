@@ -538,10 +538,6 @@ msgstr "Descargar"
 msgid "Copy this text:"
 msgstr "Copia este texto:"
 
-#: view/common/resource-page-block-layout/media-embeds.phtml:125
-msgid "Download the original file to your device."
-msgstr "Descarga el archivo original en tu equipo."
-
 #: view/common/resource-page-block-layout/media-embeds.phtml:129
 msgid "Link copied"
 msgstr "Enlace copiado"

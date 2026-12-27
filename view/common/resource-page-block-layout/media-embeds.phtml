@@ -61,6 +61,24 @@ $downloadNameOf = fn ($media): ?string => $this->plugin('DownloadName')(
     count($resourceMedia) > 1 ? $mediaMarkup->title($media, $resourceTitle) : null,
     $media->extension()
 );
+
+// «PDF · 562 KB»: what the visitor needs to know before downloading.
+$fileFacts = function ($media): string {
+    $facts = [];
+    $extension = trim((string) $media->extension());
+    if ($extension !== '') {
+        $facts[] = mb_strtoupper($extension);
+    }
+    $kilobytes = (int) $media->size() / 1024;
+    if ($kilobytes >= 1024 * 1024) {
+        $facts[] = str_replace(',0', '', number_format($kilobytes / 1024 / 1024, 1, ',', '')) . ' GB';
+    } elseif ($kilobytes >= 1024) {
+        $facts[] = str_replace(',0', '', number_format($kilobytes / 1024, 1, ',', '')) . ' MB';
+    } elseif ($kilobytes > 0) {
+        $facts[] = max(1, (int) round($kilobytes)) . ' KB';
+    }
+    return implode(' · ', $facts);
+};
 ?>
 <?php if ($resourceMedia): ?>
 <div class="media-embeds">
@@ -116,16 +134,20 @@ $downloadNameOf = fn ($media): ?string => $this->plugin('DownloadName')(
                     <?php if ($type === 'file'): ?>
                     <div class="media-card-footer">
                         <?php
-                        $downloadLabel = $this->translate('Descargar') . ': ' . $media->displayTitle();
+                        $fileTitle = $mediaMarkup->title($media, $resourceTitle);
+                        $facts = $fileFacts($media);
                         $tipId = 'media-' . $media->id() . '-tip-';
                         $downloadName = $downloadNameOf($media);
                         ?>
+                        <div class="media-file">
+                            <p class="media-file__name"><?php echo $escape($fileTitle); ?></p>
+                            <?php if ($facts !== ''): ?>
+                            <p class="media-file__facts"><?php echo $escape($facts); ?></p>
+                            <?php endif; ?>
+                        </div>
                         <div class="media-actions" data-copy-fallback-message="<?php echo $escAttr($this->translate('Copy this text:')); ?>">
-                            <a href="<?php echo $escAttr($media->originalUrl()); ?>" download<?php echo $downloadName ? '="' . $escAttr($downloadName) . '"' : ''; ?> class="media-action media-download"
-                                aria-label="<?php echo $escAttr($downloadLabel); ?>"
-                                aria-describedby="<?php echo $tipId; ?>download">
-                                <span class="material-symbols-outlined" aria-hidden="true">download</span>
-                                <span class="media-action-tooltip" role="tooltip" id="<?php echo $tipId; ?>download"><?php echo $escape($this->translate('Download the original file to your device.')); ?></span>
+                            <a href="<?php echo $escAttr($media->originalUrl()); ?>" download<?php echo $downloadName ? '="' . $escAttr($downloadName) . '"' : ''; ?> class="media-download">
+                                <?php echo $escape($this->translate('Descargar')); ?><span class="screen-reader-text">: <?php echo $escape(trim($fileTitle . ' ' . $facts)); ?></span>
                             </a>
                             <button type="button" class="media-action media-copy"
                                 data-copy-text="<?php echo $escAttr($media->originalUrl()); ?>"
