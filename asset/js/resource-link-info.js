@@ -59,7 +59,7 @@ const resourceLinkInfoScript = () => {
         toggleBtn.type = 'button';
         toggleBtn.className = 'resource-link-info__btn';
         toggleBtn.setAttribute('aria-expanded', 'false');
-        toggleBtn.setAttribute('aria-label', 'Show resource info');
+        toggleBtn.setAttribute('aria-label', document.body.dataset.resourceInfoLabel || 'Mostrar la descripción');
         toggleBtn.textContent = '+';
         wrapper.appendChild(toggleBtn);
 
@@ -130,7 +130,7 @@ const resourceLinkInfoScript = () => {
                             panel.replaceChildren(fragment);
                         })
                         .catch(function () {
-                            renderMessage(panel, 'Error loading info.', 'resource-link-info__error');
+                            renderMessage(panel, document.body.dataset.resourceInfoError || 'No se ha podido cargar la descripción.', 'resource-link-info__error');
                         })
                         .finally(function () {
                             clearTimeout(timeout);

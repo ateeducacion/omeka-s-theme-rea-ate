@@ -1399,3 +1399,11 @@ msgstr ""
 #: view/search/sort-selector.phtml
 msgid "Ordenar"
 msgstr ""
+
+#: view/layout/layout.phtml
+msgid "Mostrar la descripción"
+msgstr ""
+
+#: view/layout/layout.phtml
+msgid "No se ha podido cargar la descripción."
+msgstr ""
