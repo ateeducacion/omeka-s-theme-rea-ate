@@ -32,6 +32,6 @@
     "> 1% in US"
   ],
   "dependencies": {
-    "sass": "^2.1.0"
+    "sass": "^2.3.0"
   }
 }
