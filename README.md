@@ -104,8 +104,8 @@ npm ci
 ### Home
 
 - **Portada con bloques** (ver [Portada](#portada)): plantilla de página «Portada» y plantillas de
-  bloque para la cabecera con buscador, las cifras, las tarjetas y los recursos recientes. El
-  contenido se cambia desde el editor de páginas, sin HTML a mano ni desactivar el purificador
+  bloque para la cabecera con buscador, el mosaico de recursos, la presentación, las temáticas con
+  icono y los recursos en tarjetas. El contenido se cambia desde el editor de páginas, sin HTML a mano ni desactivar el purificador
 - Sin esa plantilla, rail de audiencias (Profesorado / Alumnado / Familias) con URLs configurables
   desde el panel de tema
 
@@ -138,9 +138,17 @@ tema.
 | Bloque | Plantilla | Qué se escribe | Qué pone el tema |
 |--------|-----------|----------------|------------------|
 | HTML | Portada: título y buscador | Un encabezado (el título), un texto y, si se quiere, una lista final con enlaces: son los accesos directos | El buscador |
+| Medio incrustado | Portada: mosaico de recursos | Seis recursos, elegidos del catálogo | La ilustración de la portada de cada uno, con su enlace |
 | HTML | Portada: presentación en columnas | Un encabezado y, por cada columna, un *Encabezado 3* y su texto | Las columnas |
-| HTML | Portada: temáticas | Un encabezado y un texto | Las temáticas que tienen recursos, con cuántos |
+| HTML | Portada: temáticas | Un encabezado y un texto | Las temáticas que tienen recursos, con su icono y cuántos, y el acceso a todo el catálogo |
 | Mostrar una vista previa | Portada: recursos en tarjetas | Las opciones del bloque: búsqueda, límite, título y texto del enlace | La miniatura y el sello «Recurso educativo abierto» de los que lo tienen |
+
+El mosaico va justo después del bloque del título: en pantallas anchas se coloca a su lado. El primer
+recurso sale más grande. De cada portada solo se ve la ilustración, que en el diseño común está abajo a
+la derecha; conviene elegir recursos con ese diseño. El recorte está en `_home-mosaic.scss`.
+
+El icono de cada temática depende de su identificador (`dcterms:identifier`), no de su nombre, y se cambia
+en `helper/HomeContent.php`. Las temáticas nuevas salen con uno genérico hasta que se les asigne el suyo.
 
 En cualquiera de los textos, `[recursos]` y `[colecciones]` se sustituyen por los que hay en ese
 momento. Los recuentos solo tienen en cuenta lo público: los recursos del sitio y las colecciones que

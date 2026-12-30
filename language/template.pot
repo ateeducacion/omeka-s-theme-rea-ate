@@ -1411,3 +1411,11 @@ msgstr ""
 #: view/layout/layout.phtml
 msgid "No se ha podido cargar la descripción."
 msgstr ""
+
+#: view/common/block-template/home-mosaic.phtml
+msgid "Algunos recursos"
+msgstr ""
+
+#: view/common/block-template/home-themes.phtml
+msgid "Todo el catálogo"
+msgstr ""

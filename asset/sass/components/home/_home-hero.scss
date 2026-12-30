@@ -25,35 +25,24 @@
 .page-template-home {
     #main-content { padding-top: 0; }
 
-    .block:has(> .home-hero) { margin-block: 0; }
+    .block:has(> .home-hero, > .home-mosaic, > .home-about, > .home-themes) { margin-block: 0; }
 }
 
 .home-hero {
-    padding: 36px 0 40px;
-    background: var(--ate-surface-soft);
-    // Paints the sides without widening the page, as 100vw would do with a scroll bar.
-    box-shadow: 0 0 0 100vmax var(--ate-surface-soft);
-    clip-path: inset(0 -100vmax);
+    padding: 36px 0 32px;
 
-    @media (min-width: $lg) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 64px;
-        padding: 72px 0;
-    }
+    @media (min-width: $lg) { padding: 64px 0; }
 }
 
 .home-hero__title {
-    margin: 0 0 16px;
-    font-size: clamp(2rem, 4vw, 3.5rem);
+    margin: 0 0 20px;
+    font-size: clamp(2rem, 3.9vw, 3.375rem);
     font-weight: 800;
     line-height: 1.08;
     letter-spacing: -0.03em;
     color: var(--ate-color-brand-blue-dark);
     text-wrap: balance;
     overflow-wrap: break-word;
-
-    @media (min-width: $lg) { margin: 0; }
 }
 
 .home-hero__body {
