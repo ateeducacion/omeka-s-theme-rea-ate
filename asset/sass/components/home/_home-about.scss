@@ -1,9 +1,13 @@
 // Block template «Portada: presentación en columnas» (common/block-template/home-about).
 .home-about {
-    margin: 40px 0;
+    padding: 36px 0;
+    background: var(--ate-surface-soft);
+    // Paints the sides without widening the page, as 100vw would do with a scroll bar.
+    box-shadow: 0 0 0 100vmax var(--ate-surface-soft);
+    clip-path: inset(0 -100vmax);
     color: var(--ate-text-body-soft);
 
-    @media (min-width: $lg) { margin: 64px 0; }
+    @media (min-width: $lg) { padding: 60px 0; }
 
     h3 {
         margin: 0 0 8px;

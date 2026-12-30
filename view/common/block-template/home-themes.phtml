@@ -9,15 +9,26 @@ $themes = $home->themes();
 if (!$themes) {
     return;
 }
+// The last one is the whole catalogue: some resources have no theme.
+$pills = $themes;
+$pills[] = [
+    'label' => $translate('Todo el catálogo'),
+    'count' => $home->countItems(),
+    'url' => $this->plugin('Catalogue')()->url(),
+    'icon' => 'apps',
+];
 ?>
 <section class="home-themes">
     <div class="home-text"><?php echo $home->html((string) $block->dataValue('html')); ?></div>
     <ul class="home-themes__list">
-        <?php foreach ($themes as $theme): ?>
+        <?php foreach ($pills as $pill): ?>
             <li>
-                <a class="home-themes__link" href="<?php echo $escapeAttr($theme['url']); ?>">
-                    <span><?php echo $escape($theme['label']); ?></span>
-                    <span class="home-themes__count"><?php echo $theme['count']; ?><span class="screen-reader-text"> <?php echo $escape($translate($theme['count'] === 1 ? 'recurso' : 'recursos')); ?></span></span>
+                <a class="home-themes__link" href="<?php echo $escapeAttr($pill['url']); ?>">
+                    <span class="home-themes__icon"><span class="material-symbols-outlined" aria-hidden="true"><?php echo $escape($pill['icon']); ?></span></span>
+                    <span class="home-themes__text">
+                        <span class="home-themes__name"><?php echo $escape($pill['label']); ?></span>
+                        <span class="home-themes__count"><?php echo number_format($pill['count'], 0, ',', '.'); ?> <?php echo $escape($translate($pill['count'] === 1 ? 'recurso' : 'recursos')); ?></span>
+                    </span>
                 </a>
             </li>
         <?php endforeach; ?>

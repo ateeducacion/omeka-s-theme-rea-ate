@@ -1,0 +1,37 @@
+<?php
+/**
+ * «Media» block «Portada: mosaico de recursos»: the covers of the resources that the editors
+ * choose, each one a link to its resource. Beside the title when it follows «home-hero».
+ */
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+
+$tiles = [];
+foreach ($attachments as $attachment) {
+    // A resource may be deleted or made private after choosing it.
+    $item = $attachment->item();
+    if (!$item || !$item->isPublic()) {
+        continue;
+    }
+    $media = $attachment->media();
+    $image = $media ? $media->thumbnailDisplayUrl('large') : $item->thumbnailDisplayUrl('large');
+    if ($image) {
+        $tiles[] = ['image' => $image, 'title' => (string) $item->displayTitle(), 'url' => $item->siteUrl()];
+    }
+}
+// Six fill the mosaic, with the first one larger; fewer make even rows.
+$tiles = array_slice($tiles, 0, 6);
+if (!$tiles) {
+    return;
+}
+?>
+<ul class="home-mosaic<?php echo count($tiles) === 6 ? ' home-mosaic--full' : ''; ?>" aria-label="<?php echo $escapeAttr($translate('Algunos recursos')); ?>">
+    <?php foreach ($tiles as $tile): ?>
+        <li>
+            <a class="home-mosaic__link" href="<?php echo $escapeAttr($tile['url']); ?>" title="<?php echo $escapeAttr($tile['title']); ?>">
+                <img src="<?php echo $escapeAttr($tile['image']); ?>" alt="<?php echo $escapeAttr($tile['title']); ?>">
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>

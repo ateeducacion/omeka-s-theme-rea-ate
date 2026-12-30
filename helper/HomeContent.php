@@ -22,6 +22,32 @@ class HomeContent extends AbstractHelper
 {
     private const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 
+    /** Icon (Material Symbols) of each theme, by its identifier: its name may change. */
+    private const ICONS = [
+        'tematica:actividad-fisica-y-deporte' => 'sprint',
+        'tematica:artes-dibujo-y-musica' => 'palette',
+        'tematica:ciencias-de-la-naturaleza' => 'biotech',
+        'tematica:ciencias-sociales' => 'public',
+        'tematica:competencia-digital-y-medios' => 'devices',
+        'tematica:cultura-clasica' => 'account_balance',
+        'tematica:economia-y-emprendimiento' => 'savings',
+        'tematica:emociones-y-convivencia' => 'diversity_3',
+        'tematica:comunidad-educativa-y-orientacion' => 'family_restroom',
+        'tematica:filosofia-y-valores' => 'psychology',
+        'tematica:igualdad-y-educacion-afectivo-sexual' => 'handshake',
+        'tematica:inclusion-y-atencion-a-la-diversidad' => 'accessibility_new',
+        'tematica:lengua-y-literatura' => 'menu_book',
+        'tematica:lenguas-extranjeras' => 'translate',
+        'tematica:matematicas' => 'calculate',
+        'tematica:medio-ambiente-y-sostenibilidad' => 'eco',
+        'tematica:patrimonio-de-canarias' => 'museum',
+        'tematica:salud-y-habitos-saludables' => 'nutrition',
+        'tematica:tecnologia-programacion-y-robotica' => 'smart_toy',
+    ];
+
+    /** Icon of a theme that is not in the list. */
+    private const ICON = 'label';
+
     public function __invoke(): self
     {
         return $this;
@@ -89,7 +115,7 @@ class HomeContent extends AbstractHelper
     /**
      * The themes with resources (dcterms:relation, OERManager ADR-0004), by name.
      *
-     * @return array<array{label: string, count: int, url: string}>
+     * @return array<array{label: string, count: int, url: string, icon: string}>
      */
     public function themes(): array
     {
@@ -106,6 +132,7 @@ class HomeContent extends AbstractHelper
                     'label' => (string) $theme->displayTitle(),
                     'count' => $count,
                     'url' => $this->searchUrl($term, $theme->id()),
+                    'icon' => self::ICONS[(string) $theme->value('dcterms:identifier')] ?? self::ICON,
                 ];
             }
         }

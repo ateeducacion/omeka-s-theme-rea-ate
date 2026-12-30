@@ -1,51 +1,71 @@
 // Block template «Portada: temáticas» (common/block-template/home-themes).
 .home-themes {
-    color: var(--ate-text-body-soft);
     margin: 48px 0;
+    color: var(--ate-text-body-soft);
 
-    @media (min-width: $lg) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-        gap: 48px;
-        margin: 72px 0;
-    }
+    @media (min-width: $lg) { margin: 72px 0; }
 }
 
 .home-themes__list {
-    margin: 16px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+    gap: 14px 16px;
+    margin: 24px 0 0;
     padding: 0;
     list-style: none;
-    columns: 2 300px;
-    column-gap: 48px;
 
-    @media (min-width: $lg) { margin-top: 0; }
-
-    li { break-inside: avoid; }
+    li { display: flex; margin: 0; }
 }
 
 .home-themes__link {
+    flex: 1;
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--ate-hairline);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.35;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 84px;
+    padding: 10px 24px 10px 12px;
+    border-radius: 42px;
+    background: color-mix(in srgb, var(--ate-color-brand-blue-mid) 8%, var(--ate-surface-canvas));
+    line-height: 1.25;
     text-decoration: none;
+    transition: background-color 0.15s ease;
 
     &,
     &:visited { color: var(--ate-color-brand-blue-dark); }
 
-    &:hover > :first-child { text-decoration: underline; text-underline-offset: 4px; }
+    &:hover {
+        background: color-mix(in srgb, var(--ate-color-brand-blue-mid) 16%, var(--ate-surface-canvas));
+        text-decoration: none;
+    }
 
-    &:focus-visible { outline: 2px solid var(--ate-color-brand-blue-mid); outline-offset: 2px; }
+    &:focus-visible { outline: 3px solid var(--ate-color-brand-blue-mid); outline-offset: 2px; }
+}
+
+.home-themes__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--ate-surface-canvas);
+    color: var(--ate-color-brand-blue-mid);
+
+    .material-symbols-outlined { font-size: 32px; }
+}
+
+.home-themes__text { min-width: 0; overflow-wrap: break-word; }
+
+.home-themes__name {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
 }
 
 .home-themes__count {
-    flex: none;
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
     color: var(--ate-text-body-soft);
 }

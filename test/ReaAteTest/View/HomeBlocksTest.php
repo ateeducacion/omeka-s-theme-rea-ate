@@ -90,7 +90,7 @@ class HomeBlocksTest extends TestCase
         );
         $declared = $matches[1];
 
-        $this->assertCount(5, $declared);
+        $this->assertCount(6, $declared);
         foreach ($declared as $key) {
             $folder = strpos($key, 'page_') === 0 ? 'page-template' : 'block-template';
             $name = substr($key, strrpos($key, '.') + 1);
@@ -114,6 +114,82 @@ class HomeBlocksTest extends TestCase
 
         $this->assertStringContainsString('Aves &lt;del&gt;', $html);
         $this->assertStringNotContainsString('Vacía', $html);
+    }
+
+    /** The icon goes with the identifier, not with the name; a new theme has the general one. */
+    public function testEachThemeHasItsIcon(): void
+    {
+        $html = $this->render('home-themes', '<h2>Temáticas</h2>', [
+            new Item(7, 'Otro nombre', ['dcterms:identifier' => ['tematica:matematicas']]),
+            new Item(9, 'Nueva', ['dcterms:identifier' => ['tematica:nueva']]),
+        ]);
+
+        $this->assertSame(['calculate', 'label', 'apps'], $this->icons($html));
+        $this->assertStringContainsString('Todo el catálogo', $html);
+    }
+
+    /** @return string[] */
+    private function icons(string $html): array
+    {
+        preg_match_all('~material-symbols-outlined" aria-hidden="true">([a-z0-9_]+)<~', $html, $matches);
+
+        return $matches[1];
+    }
+
+    /** A resource deleted, private or without a picture leaves no hole; six fill the mosaic. */
+    public function testMosaicShowsTheChosenResources(): void
+    {
+        $html = $this->mosaic([
+            $this->attachment('A <b>'), $this->attachment(null), $this->attachment('Privado', false),
+            $this->attachment('Sin imagen', true, null), $this->attachment('B'),
+        ]);
+        $this->assertSame(2, substr_count($html, '<img '));
+        $this->assertStringContainsString('alt="A &lt;b&gt;"', $html);
+        $this->assertStringNotContainsString('Privado', $html);
+        $this->assertStringNotContainsString('home-mosaic--full', $html);
+
+        $html = $this->mosaic(array_fill(0, 7, $this->attachment('A')));
+        $this->assertSame(6, substr_count($html, '<img '));
+        $this->assertStringContainsString('home-mosaic--full', $html);
+
+        $this->assertSame('', trim($this->mosaic([])));
+    }
+
+    private function mosaic(array $attachments): string
+    {
+        return (new Renderer([]))->render('common/block-template/home-mosaic', ['attachments' => $attachments]);
+    }
+
+    private function attachment(?string $title, bool $public = true, ?string $image = '/a.jpg'): object
+    {
+        $item = $title === null ? null : new class($title, $public, $image) extends Item {
+            public function __construct(string $title, private bool $public, private ?string $image)
+            {
+                parent::__construct(1, $title, []);
+            }
+            public function isPublic(): bool
+            {
+                return $this->public;
+            }
+            public function thumbnailDisplayUrl(string $type): ?string
+            {
+                return $this->image;
+            }
+        };
+
+        return new class($item) {
+            public function __construct(private ?object $item)
+            {
+            }
+            public function item(): ?object
+            {
+                return $this->item;
+            }
+            public function media(): ?object
+            {
+                return null;
+            }
+        };
     }
 
     /** No heading over nothing. */

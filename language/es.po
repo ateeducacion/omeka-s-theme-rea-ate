@@ -1418,3 +1418,11 @@ msgstr "Mostrar la descripción"
 #: view/layout/layout.phtml
 msgid "No se ha podido cargar la descripción."
 msgstr "No se ha podido cargar la descripción."
+
+#: view/common/block-template/home-mosaic.phtml
+msgid "Algunos recursos"
+msgstr "Algunos recursos"
+
+#: view/common/block-template/home-themes.phtml
+msgid "Todo el catálogo"
+msgstr "Todo el catálogo"

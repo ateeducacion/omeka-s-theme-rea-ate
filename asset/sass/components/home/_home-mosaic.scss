@@ -1,0 +1,73 @@
+// Block template «Portada: mosaico de recursos» (common/block-template/home-mosaic).
+
+// Beside the title when it is the block that follows it.
+.page-template-home .blocks-inner:has(> .block > .home-hero):has(> .block > .home-mosaic) {
+    @media (min-width: $lg) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 56px;
+
+        > * { grid-column: 1 / -1; min-width: 0; }
+        > .block:has(> .home-hero):has(+ .block > .home-mosaic) { grid-column: 1; align-self: center; }
+        > .block:has(> .home-hero) + .block:has(> .home-mosaic) { grid-column: 2; align-self: center; }
+    }
+}
+
+.home-mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 0 40px;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: $lg) { margin: 64px 0; }
+
+    li {
+        overflow: hidden;
+        aspect-ratio: 3 / 2;
+        margin: 0;
+        border-radius: var(--ate-radius-sm);
+        background: var(--ate-surface-card);
+    }
+}
+
+.home-mosaic--full {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    li:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+}
+
+.home-mosaic__link {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    // The covers share a design: the picture is in a frame at the lower right, 45 % of the
+    // width and 50 % of the height, from 43.5 % and 36.5 %. Only that part is shown, less
+    // half a point on each side so that the frame does not show.
+    img {
+        position: absolute;
+        top: -75.5%;
+        left: -100%;
+        width: 227.3%;
+        max-width: none;
+        height: 204.1%;
+        object-fit: cover;
+    }
+
+    &:hover img { filter: brightness(1.08); }
+
+    // Drawn over the picture, which would hide the outline of the link.
+    &:focus-visible { outline: none; }
+
+    &:focus-visible::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 3px solid var(--ate-color-brand-blue-dark);
+        border-radius: var(--ate-radius-sm);
+        box-shadow: inset 0 0 0 3px var(--ate-surface-canvas);
+    }
+}
