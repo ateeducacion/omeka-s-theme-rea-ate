@@ -131,6 +131,7 @@ package:
 		--exclude='compile-translations.sh' \
 		--exclude='Makefile' \
 		--exclude='AGENTS.md' \
+		--exclude='CLAUDE.md' \
 		--exclude='DESIGN.md' \
 		--exclude='/test' \
 		--exclude='/vendor' \
