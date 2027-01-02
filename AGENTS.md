@@ -69,6 +69,6 @@ no upstream metadata. Preview updates with
 The weekly/manual update workflow opens reviewable PRs, never merges them. GitHub
 Actions must be allowed to create PRs; PRs created with `GITHUB_TOKEN` do not trigger
 normal PR workflows automatically. Review skill diffs as behavior changes.
-Maintainer preference overrides vendored pinning advice: use `actions/checkout@v7`,
-`devantler-tech/actions/update-agent-skills@v13.3.3` (floating `v13` when available),
-and `peter-evans/create-pull-request@v8`, with version tags rather than SHAs.
+Maintainer preference overrides vendored pinning advice: actions use version tags
+(`actions/checkout@v7`, `peter-evans/create-pull-request@v8`), except
+`erseco/update-agent-skills`, pinned to the commit SHA of a reviewed release.
